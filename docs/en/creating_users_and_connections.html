@@ -255,6 +255,25 @@ it in a new <strong>Connection Outer Tab</strong> as we can see in the next ch
 Right-clicking a row opens a context menu (<em>Connect</em>/<em>Edit</em>/<em>Delete</em> —
 <em>Delete</em> is omitted for a connection that is already open), and right-clicking empty space
 in the list offers <em>New Connection</em>/<em>Refresh</em>.</p>
+<h4>Connecting without saving</h4>
+<p>In a new connection's form, <em>Connect without saving</em> opens it straight away without adding it to
+the list. Nothing is stored beyond a hidden temporary entry that is removed once no tab uses it and every time
+OmniDB starts.</p>
+<h4>Opening a database from a URL</h4>
+<p>OmniDB can be pointed at a database with a URL (PostgreSQL, MySQL, MariaDB, SQL Server, Oracle, Firebird and
+SQLite are understood):</p>
+<ul>
+<li>desktop app: <code>OmniDB --connect postgresql://user@host:5432/db</code> (a bare URL argument works too),
+or a link of the form <code>omnidb://connect?url=postgresql%3A%2F%2Fuser%40host%2Fdb</code> (macOS and the Windows
+installer register the <code>omnidb://</code> scheme; on Linux, register it in your own <code>.desktop</code> file).
+A second launch hands the URL to the running app;</li>
+<li>web version: open <code>https://your-server/workspace/?connect=postgresql://user@host/db</code>; the URL
+survives the login page.</li>
+</ul>
+<p>If a saved connection already points at that server, port and database (and user, when the URL names one),
+it is opened. Otherwise the new-connection form opens pre-filled, and you can save it or use
+<em>Connect without saving</em>. The URL is never saved or used to connect on its own. For PostgreSQL, a URL with
+extra parameters such as <code>sslmode</code> is stored as a connection string.</p>
 <h4>Using AWS IAM authentication</h4>
 <p>For Amazon RDS and Aurora (PostgreSQL, MySQL, MariaDB), tick <em>Use AWS IAM authentication</em>
 in the connection's form. Instead of a password, OmniDB then signs a short-lived token (valid for 15

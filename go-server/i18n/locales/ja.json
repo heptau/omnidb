@@ -334,6 +334,8 @@
   "connections.detail_empty": "左側から接続を選択するか、新しく作成してください。",
   "connections.connection_name": "接続名",
   "connections.test_connection": "接続をテスト",
+  "connections.connect_without_saving": "保存せずに接続",
+  "connections.connect_without_saving_hint": "このセッションでのみ接続を開きます。何も保存されません。",
   "connections.connection_type": "接続タイプ",
   "connections.select_type": "タイプを選択",
   "connections.environment": "環境",

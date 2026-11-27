@@ -259,7 +259,7 @@ func handleWorkspacePage(upstream *url.URL) http.HandlerFunc {
 		cookie := r.Header.Get("Cookie")
 		who, err := resolveIdentity(upstream, cookie)
 		if err != nil || !who.Authenticated {
-			http.Redirect(w, r, "/omnidb_login/", http.StatusFound)
+			http.Redirect(w, r, "/omnidb_login/"+connectQuerySuffix(r), http.StatusFound)
 			return
 		}
 
@@ -304,10 +304,10 @@ func handleCheckSession(upstream *url.URL) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		who, err := resolveIdentity(upstream, r.Header.Get("Cookie"))
 		if err != nil || !who.Authenticated {
-			http.Redirect(w, r, "/omnidb_login/", http.StatusFound)
+			http.Redirect(w, r, "/omnidb_login/"+connectQuerySuffix(r), http.StatusFound)
 			return
 		}
-		http.Redirect(w, r, "/workspace/", http.StatusFound)
+		http.Redirect(w, r, "/workspace/"+connectQuerySuffix(r), http.StatusFound)
 	}
 }
 

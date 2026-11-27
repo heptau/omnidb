@@ -132,20 +132,44 @@ func fetchTechnologies(db *sql.DB) ([]string, error) {
 // every connection until the user drags something for the first time, plus any
 // created afterwards -- keep sorting by id after the arranged ones, so a brand
 // new connection lands at the bottom of the list instead of somewhere random.
+//
+// Temporary connections (the "connect without saving" ones, see
+// connect_url.go) are never part of this list -- they must not show up in the
+// Connections sidebar, the VCS export, etc. fetchConnectionsWithTemporary is
+// the variant that includes the user's own, for the open-tabs database list.
 func fetchConnectionsForUser(db *sql.DB, userID int64) ([]appConnection, error) {
+	return fetchConnectionsFiltered(db, userID, false)
+}
+
+// fetchConnectionsWithTemporary is fetchConnectionsForUser plus userID's own
+// temporary connections.
+func fetchConnectionsWithTemporary(db *sql.DB, userID int64) ([]appConnection, error) {
+	return fetchConnectionsFiltered(db, userID, true)
+}
+
+func fetchConnectionsFiltered(db *sql.DB, userID int64, includeTemporary bool) ([]appConnection, error) {
+	tempFilter := "c.temporary = 0"
+	args := []any{userID, userID}
+	if includeTemporary {
+		tempFilter = "(c.temporary = 0 or c.user_id = ?3)"
+		args = append(args, userID)
+	}
 	rows, err := db.Query(`
 		select `+appConnectionColumns+`
 		from OmniDB_app_connection c
 		join OmniDB_app_technology t on t.id = c.technology_id
-		left join OmniDB_app_connectionorder o on o.connection_id = c.id and o.user_id = ?
-		where c.user_id = ? or c.public = 1
+		left join OmniDB_app_connectionorder o on o.connection_id = c.id and o.user_id = ?1
+		where (c.user_id = ?2 or c.public = 1) and `+tempFilter+`
 		order by case when o.position is null then 1 else 0 end, o.position, c.id
-	`, userID, userID)
+	`, args...)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
+	return scanConnectionRows(rows)
+}
 
+func scanConnectionRows(rows *sql.Rows) ([]appConnection, error) {
 	var out []appConnection
 	for rows.Next() {
 		c, err := scanAppConnection(rows)
@@ -325,6 +349,10 @@ type saveConnectionInput struct {
 	OAuthSecret string
 	// ReadOnly: see appConnection.
 	ReadOnly bool
+	// Temporary marks a "connect without saving" connection: hidden from the
+	// Connections list, never public, and purged once no tab uses it (see
+	// purgeTemporaryConnections). Only honored for a new connection.
+	Temporary bool
 }
 
 // saveConnection mirrors save_connection's insert/update branch. Unlike the
@@ -371,6 +399,14 @@ func saveConnection(db *sql.DB, userID int64, in saveConnectionInput) (connID in
 	}
 
 	if in.ID == -1 {
+		if in.Temporary {
+			in.Public = false
+			// Opportunistic cleanup: earlier temporary connections nothing
+			// uses any more.
+			if err := purgeTemporaryConnections(db, userID, false); err != nil {
+				return 0, err
+			}
+		}
 		encAWSSecret, err := encryptSecret(in.AWSSecretAccessKey)
 		if err != nil {
 			return 0, err
@@ -388,12 +424,12 @@ func saveConnection(db *sql.DB, userID int64, in saveConnectionInput) (connID in
 				(user_id, technology_id, server, port, database, username, password, alias,
 				 ssh_server, ssh_port, ssh_user, ssh_password, ssh_key, use_tunnel, conn_string, public, environment,
 				 auth_method, aws_region, aws_profile, aws_access_key_id, aws_secret_access_key,
-				 oauth_config, oauth_secret, read_only)
-			values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+				 oauth_config, oauth_secret, read_only, temporary)
+			values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 		`, userID, techID, in.Server, in.Port, in.Database, in.Username, encPassword, in.Alias,
 			in.SSHServer, in.SSHPort, in.SSHUser, encSSHPassword, encSSHKey, in.UseTunnel, in.ConnString, in.Public, in.Environment,
 			in.AuthMethod, in.AWSRegion, in.AWSProfile, in.AWSAccessKeyID, encAWSSecret,
-			oauthJSON, encOAuthSecret, in.ReadOnly)
+			oauthJSON, encOAuthSecret, in.ReadOnly, in.Temporary)
 		if err != nil {
 			return 0, err
 		}
@@ -566,4 +602,40 @@ func saveConnectionOrder(db *sql.DB, userID int64, connIDs []int64) error {
 		position++
 	}
 	return tx.Commit()
+}
+
+// purgeTemporaryConnections deletes "connect without saving" connections:
+// userID's own that no tab uses any more, or -- with all set (server start,
+// when no tab can be open) -- every user's. userID is ignored when all is set.
+func purgeTemporaryConnections(db *sql.DB, userID int64, all bool) error {
+	query := `select id from OmniDB_app_connection where temporary = 1
+		and (user_id = ? and id not in (select connection_id from OmniDB_app_tab))`
+	args := []any{userID}
+	if all {
+		query = `select id from OmniDB_app_connection where temporary = 1`
+		args = nil
+	}
+	rows, err := db.Query(query, args...)
+	if err != nil {
+		return err
+	}
+	var ids []int64
+	for rows.Next() {
+		var id int64
+		if err := rows.Scan(&id); err != nil {
+			rows.Close()
+			return err
+		}
+		ids = append(ids, id)
+	}
+	rows.Close()
+	if err := rows.Err(); err != nil {
+		return err
+	}
+	for _, id := range ids {
+		if err := cascadeDeleteConnection(db, id); err != nil {
+			return err
+		}
+	}
+	return nil
 }

@@ -229,6 +229,7 @@ func fetchExistingTabs(db *sql.DB, userID int64) ([]existingTab, error) {
 		from OmniDB_app_tab t
 		join OmniDB_app_connection c on c.id = t.connection_id
 		where t.user_id = ?
+		  and c.temporary = 0
 		  and (c.public = 1 or c.user_id = ?)
 		order by
 			(select max(last_used) from OmniDB_app_tab

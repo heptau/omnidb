@@ -365,6 +365,14 @@ export function showConnectionList(p_show_section, p_change_group, p_callback) {
 			updateConnectionsTitleInfo();
 			updateConnectionSelectionHighlight();
 
+			// A "connect URL" waiting for the list to settle (see
+			// prefillNewConnection): the render above resets the detail pane.
+			if (v_pending_prefill) {
+				var v_prefill = v_pending_prefill;
+				v_pending_prefill = null;
+				applyPrefill(v_prefill);
+			}
+
 			if (p_callback) p_callback();
 		},
 		null,
@@ -907,12 +915,16 @@ export function testConnection(p_password = null) {
 	);
 }
 
-export function saveConnection() {
-	var v_was_new = v_connections_data.current_id === -1;
-	var v_saved_id = v_connections_data.current_id;
-
-	var input = JSON.stringify({
-		id: v_connections_data.current_id,
+/**
+ * The connection form as a save_connection request body.
+ *
+ * @param {number} p_id Connection id, -1 for a new one.
+ * @param {Record<string, any>} [p_extra] Extra request fields.
+ * @returns {string}
+ */
+function connectionFormPayload(p_id, p_extra = {}) {
+	return JSON.stringify({
+		id: p_id,
 		type: el("conn_form_type").value,
 		public: el("conn_form_public").checked,
 		environment: el("conn_form_environment").value,
@@ -935,7 +947,68 @@ export function saveConnection() {
 			password: el("conn_form_ssh_password").value,
 			key: el("conn_form_ssh_key").value,
 		},
+		...p_extra,
 	});
+}
+
+/**
+ * "Connect without saving": stores the form as a temporary connection (hidden
+ * from the Connections list, purged once no tab uses it -- see
+ * go-server/connect_url.go) and opens a tab on it.
+ */
+export function connectWithoutSaving() {
+	execAjax(
+		"/save_connection/",
+		connectionFormPayload(-1, { temporary: true }),
+		function (p_return) {
+			var v_id = p_return.v_data;
+			getDatabaseList(false, function () {
+				switchSection("database");
+				v_connTabControl.tag.createConnTab(v_id);
+			});
+		},
+		null,
+		"box",
+	);
+}
+
+/**
+ * Opens the empty new-connection form pre-filled from a "connect URL" result
+ * (go-server/connect_url.go's form).
+ *
+ * @param {{type: string, server: string, port: string, database: string, user: string, password: string, title: string, connstring: string}} p_form
+ */
+export function prefillNewConnection(p_form) {
+	v_pending_prefill = p_form;
+	switchSection("connections");
+	// Applied when the list has re-rendered, which resets the detail pane.
+	startConnectionManagement();
+}
+
+/** @type {Parameters<typeof prefillNewConnection>[0] | null} */
+var v_pending_prefill = null;
+
+/** @param {NonNullable<typeof v_pending_prefill>} p_form */
+function applyPrefill(p_form) {
+	newConnection();
+	el("conn_form_type").value = p_form.type;
+	el("conn_form_title").value = p_form.title;
+	el("conn_form_connstring").value = p_form.connstring;
+	el("conn_form_server").value = p_form.server;
+	el("conn_form_port").value = p_form.port;
+	el("conn_form_database").value = p_form.database;
+	el("conn_form_user").value = p_form.user;
+	el("conn_form_user_pass").value = p_form.password;
+	// Re-evaluates which fields apply to the engine and whether Save/Test/
+	// Connect-without-saving can be enabled yet.
+	updateModalEditConnectionState({ target: el("conn_form_type") });
+}
+
+export function saveConnection() {
+	var v_was_new = v_connections_data.current_id === -1;
+	var v_saved_id = v_connections_data.current_id;
+
+	var input = connectionFormPayload(v_connections_data.current_id);
 
 	execAjax(
 		"/save_connection/",
@@ -1259,6 +1332,7 @@ function showConnectionDetail(p_conn_obj, p_is_new) {
 				: '<i class="technology-icon node-' + escapeHtml(p_conn_obj.technology) + '"></i>';
 
 	el("conn_form_button_connect").style.display = p_is_new ? "none" : "";
+	el("conn_form_button_connect_once").style.display = p_is_new ? "" : "none";
 
 	updateDeleteButtonState(p_conn_obj);
 	updateConnectionSelectionHighlight();
@@ -1473,6 +1547,7 @@ export function newConnection() {
 
 	el("conn_form_button_test_connection").setAttribute("disabled", true);
 	el("conn_form_button_save_connection").setAttribute("disabled", true);
+	el("conn_form_button_connect_once").setAttribute("disabled", true);
 	el("conn_form_type").value = "postgresql";
 	el("conn_form_title").value = "";
 	el("conn_form_environment").value = "";
@@ -1941,6 +2016,7 @@ export function updateAWSIAMFields() {
 		if (v_access_key && el("conn_form_aws_access_key_id").value.trim() === "") {
 			el("conn_form_button_test_connection").setAttribute("disabled", true);
 			el("conn_form_button_save_connection").setAttribute("disabled", true);
+			el("conn_form_button_connect_once").setAttribute("disabled", true);
 		}
 	}
 	refreshAWSConfigGrantRow(v_on && !v_access_key);
@@ -2067,9 +2143,11 @@ export function updateModalEditConnectionFields(p_disable_list, p_enable_list, p
 	if (v_has_invalid) {
 		el("conn_form_button_test_connection").setAttribute("disabled", true);
 		el("conn_form_button_save_connection").setAttribute("disabled", true);
+		el("conn_form_button_connect_once").setAttribute("disabled", true);
 	} else {
 		el("conn_form_button_test_connection").removeAttribute("disabled");
 		el("conn_form_button_save_connection").removeAttribute("disabled");
+		el("conn_form_button_connect_once").removeAttribute("disabled");
 	}
 }
 

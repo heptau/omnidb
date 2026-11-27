@@ -27,6 +27,7 @@ import {
   newGroup,
   renameGroup,
   saveConnection,
+  connectWithoutSaving,
   testConnection,
   toggleConnectionsPublic,
   updateAWSIAMFields,
@@ -200,6 +201,7 @@ bind('conn_form_ssh_key_input', 'change', updateConnectionKey)
 bind('conn_form_button_connect', 'click', () => connectSelectedConnection())
 bind('conn_form_button_test_connection', 'click', () => testConnection())
 bind('conn_form_button_save_connection', 'click', () => saveConnection())
+bind('conn_form_button_connect_once', 'click', () => connectWithoutSaving())
 
 // --- about modal -----------------------------------------------------------
 bind('about_link_website', 'click', () => showWebsite('OmniDB', 'https://www.omnidb.net'))

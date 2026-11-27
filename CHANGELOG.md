@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Open a database from a URL: `OmniDB --connect postgresql://user@host/db` (or a bare URL argument), the `omnidb://connect?url=<url>`
+  link (macOS Launch Services, Windows installer registry entry), and `?connect=<url>` on the workspace address of the web
+  version (survives the login redirect). PostgreSQL, MySQL, MariaDB, SQL Server, Oracle, Firebird and SQLite URLs are
+  understood. A saved connection that already points at the same server/port/database (and user, when the URL names one)
+  is simply opened; otherwise the new-connection form opens pre-filled. A second launch hands its URL to the running
+  app instead of starting another server.
+- "Connect without saving" button in the new-connection form: opens a tab on the entered connection without adding it to
+  the Connections list (it is kept as a hidden temporary connection, deleted once no tab uses it and on every server start).
+- PostgreSQL schema tree node: "Export as DBML" now also exists on a single schema and saves
+  `<database>.<schema>.dbml` with only that schema's tables (relationships leading outside it are omitted).
+
+### Changed
+
+- The DBML export query is synced with pg_dbml 1.2.0: partitioned tables are exported once (partitions are folded
+  into the parent), expression and `INCLUDE` indexes, schema-qualified and negative defaults, generated columns and
+  duplicate foreign keys are now rendered correctly.
+
 ## [5.5.1] - 2026-11-12
 
 ### Changed
@@ -17,6 +36,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   early; the push to the fork authenticates through `gh` rather than prompting for git credentials.
 
 ### Fixed
+
+- Windows installer/exe reported version `1.0.0` (so winget showed 5.5.1 as an available upgrade of an already current install): the build now writes `info.productVersion` from `VERSION` into `wails-app/wails.json`.
 
 - Edit Data: clicking into the empty "+" row (or any cell) and leaving it without typing no longer registers a
   change, which used to create a phantom pending insert of an all-NULL row.

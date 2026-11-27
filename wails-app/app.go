@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"os"
 	"os/exec"
 	"sync"
 )
@@ -16,6 +17,8 @@ type App struct {
 	relayToken     string // shared secret for the savedialog.go relay and go-server's /internal/shutdown/ — see requireRelayAuth
 	lang           string // native menu bar language — see menu_i18n.go and savedialog.go's /notify-language
 	langMu         sync.RWMutex
+	args           []string     // command line minus the database URL, forwarded to the server — see backend.go
+	connect        connectState // database URL to open once the workspace is up — see connecturl.go
 }
 
 // NewApp creates a new App application struct. lang starts as a best-effort
@@ -25,7 +28,13 @@ type App struct {
 // started yet at this point — see main.go), and arrives later via
 // savedialog.go's /notify-language relay once a workspace page is served.
 func NewApp() *App {
-	return &App{lang: detectOSLanguage()}
+	a := &App{lang: detectOSLanguage()}
+	var rest []string
+	var connect string
+	connect, rest = extractConnectURL(os.Args[1:])
+	a.args = rest
+	a.connect.setPending(connect)
+	return a
 }
 
 // currentLang returns the native menu bar's current language.

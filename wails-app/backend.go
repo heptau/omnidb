@@ -56,7 +56,7 @@ func (a *App) startBackend() {
 	// OmniDB.app --args -d /some/throwaway/dir` for isolated test runs) on
 	// top of the required -A. Without this, a caller-supplied -d is
 	// silently dropped and the server falls back to the real ~/.omnidb.
-	args := append([]string{"-A"}, os.Args[1:]...)
+	args := append([]string{"-A"}, a.args...)
 	cmd := exec.Command(serverPath, args...)
 
 	// Tells go-server/export_save_dialog.go, go-server/open_external_url.go,
@@ -131,7 +131,7 @@ func (a *App) streamServerOutput(pipe io.Reader, watchForReadyURL bool) {
 			a.backendURL = u.Scheme + "://" + u.Host
 			a.backendMu.Unlock()
 			wailsruntime.EventsEmit(a.ctx, "backend:log", "Opening OmniDB...")
-			wailsruntime.EventsEmit(a.ctx, "backend:ready", line)
+			wailsruntime.EventsEmit(a.ctx, "backend:ready", withConnectParam(line, a.connect.takePending()))
 			continue
 		}
 		if watchForReadyURL && strings.HasPrefix(line, "http") {

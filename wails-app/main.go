@@ -35,7 +35,24 @@ func main() {
 		// (false) otherwise, and WailsContext.m disables the button whenever
 		// !zoomable. An empty *mac.Options is enough: DisableZoom's zero
 		// value is already false.
-		Mac: &mac.Options{},
+		Mac: &mac.Options{
+			// omnidb:// links (see wails.json's protocols).
+			OnUrlOpen: app.openConnectURL,
+		},
+		// A second launch (a click on an omnidb:// link on Windows/Linux,
+		// `OmniDB --connect URL`) hands its URL to the running instance
+		// instead of starting another server on the same database.
+		SingleInstanceLock: &options.SingleInstanceLock{
+			UniqueId: "net.omnidb.app",
+			OnSecondInstanceLaunch: func(data options.SecondInstanceData) {
+				connect, _ := extractConnectURL(data.Args)
+				if connect == "" {
+					app.bringToFront()
+					return
+				}
+				app.openConnectURL(connect)
+			},
+		},
 		Bind: []interface{}{
 			app,
 		},

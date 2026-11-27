@@ -534,7 +534,7 @@ func handleGetDatabaseList(upstream *url.URL) http.HandlerFunc {
 		}
 		defer db.Close()
 
-		conns, err := fetchConnectionsForUser(db, int64(who.UserID))
+		conns, err := fetchConnectionsWithTemporary(db, int64(who.UserID))
 		if err != nil {
 			writeDatabaseError(w, err.Error())
 			return

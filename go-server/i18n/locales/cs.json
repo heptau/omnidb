@@ -334,6 +334,8 @@
   "connections.detail_empty": "Vyberte připojení vlevo, nebo vytvořte nové.",
   "connections.connection_name": "Název připojení",
   "connections.test_connection": "Otestovat připojení",
+  "connections.connect_without_saving": "Připojit bez uložení",
+  "connections.connect_without_saving_hint": "Otevře připojení jen pro tuto relaci, nic se neukládá.",
   "connections.connection_type": "Typ připojení",
   "connections.select_type": "Vybrat typ",
   "connections.environment": "Prostředí",

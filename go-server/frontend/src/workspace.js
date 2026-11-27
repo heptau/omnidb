@@ -57,6 +57,7 @@ import { getTreePostgresql, postgresqlTerminateBackend } from "./tree_context_fu
 import { getAllSnippets } from "./tree_context_functions/tree_snippets.js";
 import { getTreeSqlite } from "./tree_context_functions/tree_sqlite.js";
 import { t } from "./i18n.js";
+import { handleStartupConnectParam } from "./connect_url.js";
 
 // Declared here because these were implicit globals: assigned without
 // `var` anywhere in this file, so they leaked onto `window` and were
@@ -144,9 +145,13 @@ function initWorkspace() {
 		// Creating `Add` tab in the outer tab list.
 		v_connTabControl.createAddTab();
 
+		// Launched with a database URL (?connect=...): that decides what to
+		// show, so the Welcome fallback below must not steal the section.
+		var v_opened_from_url = handleStartupConnectParam();
+
 		// Nothing was restored -- land on Welcome instead of an empty
 		// Database section.
-		if (v_connTabControl.tabList.length === 0) {
+		if (!v_opened_from_url && v_connTabControl.tabList.length === 0) {
 			switchSection("welcome");
 		}
 	});

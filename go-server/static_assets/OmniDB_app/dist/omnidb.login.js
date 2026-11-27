@@ -451,7 +451,9 @@
       JSON.stringify({ p_username: user.value, p_pwd: pwd.value }),
       function(p_return) {
         if (p_return.v_data >= 0) {
-          window.open(v_url_folder + "/workspace", "_self");
+          const connect = new URLSearchParams(window.location.search).get("connect");
+          const query = connect ? "?connect=" + encodeURIComponent(connect) : "";
+          window.open(v_url_folder + "/workspace/" + query, "_self");
         } else if (p_return.v_data == -2) {
           showAlert$1(t("login.invalid_token"));
         } else {

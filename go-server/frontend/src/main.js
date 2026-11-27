@@ -57,6 +57,7 @@ import * as pluginHook from './plugin_hook.js'
 import * as users from './users.js'
 import * as shortcuts from './shortcuts.js'
 import * as connections from './connections.js'
+import * as connectUrl from './connect_url.js'
 import * as commandHistory from './command_history.js'
 import * as consoleTab from './console.js'
 import * as terminal from './terminal.js'
@@ -74,6 +75,7 @@ import * as virtualGrid from './VirtualGrid.js'
 import './dom_event_bindings.js'
 
 exposeGlobals(
+  connectUrl,
   treeSnippets,
   treePostgresql,
   treeOracle,

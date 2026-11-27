@@ -334,6 +334,8 @@
   "connections.detail_empty": "Sélectionnez une connexion à gauche, ou créez-en une nouvelle.",
   "connections.connection_name": "Nom de la connexion",
   "connections.test_connection": "Tester la connexion",
+  "connections.connect_without_saving": "Se connecter sans enregistrer",
+  "connections.connect_without_saving_hint": "Ouvre la connexion pour cette session uniquement ; rien n'est enregistré.",
   "connections.connection_type": "Type de connexion",
   "connections.select_type": "Sélectionner le type",
   "connections.environment": "Environnement",

@@ -334,6 +334,8 @@
   "connections.detail_empty": "왼쪽에서 연결을 선택하거나 새로 만드세요.",
   "connections.connection_name": "연결 이름",
   "connections.test_connection": "연결 테스트",
+  "connections.connect_without_saving": "저장하지 않고 연결",
+  "connections.connect_without_saving_hint": "이 세션에서만 연결을 열며 아무것도 저장되지 않습니다.",
   "connections.connection_type": "연결 유형",
   "connections.select_type": "유형 선택",
   "connections.environment": "환경",

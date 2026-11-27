@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/url"
+	"strings"
 )
 
 //go:embed postgresql_export_dbml.sql
@@ -15,9 +16,13 @@ var postgresqlExportDBMLQuery string
 // generated DBML document as a single string. string_agg() returns NULL for
 // a database with no user tables, which comes back as "" rather than an
 // error — an empty schema is a perfectly valid (if boring) export.
-func postgresqlExportDBML(db *sql.DB) (string, error) {
+//
+// schemas limits the export to the given schemas (nil/empty = the whole
+// database); relationships leading outside them are omitted by the query.
+// Partitions are always folded into their partitioned parent.
+func postgresqlExportDBML(db *sql.DB, schemas []string) (string, error) {
 	var out sql.NullString
-	if err := db.QueryRow(postgresqlExportDBMLQuery).Scan(&out); err != nil {
+	if err := db.QueryRow(postgresqlExportDBMLQuery, strings.Join(schemas, ","), "hide").Scan(&out); err != nil {
 		return "", err
 	}
 	return out.String, nil
@@ -40,6 +45,8 @@ func postgresqlExportDBML(db *sql.DB) (string, error) {
 type exportDBMLRequest struct {
 	baseRequest
 	PDatabase string `json:"p_database"`
+	// PSchema, when set, exports only that schema ("<database>.<schema>.dbml").
+	PSchema string `json:"p_schema"`
 }
 
 // handleExportDBMLPostgreSQL runs postgresqlExportDBML against the
@@ -84,12 +91,25 @@ func handleExportDBMLPostgreSQL(upstream *url.URL, fallback http.Handler) http.H
 		}
 		defer db.Close()
 
-		dbml, err := postgresqlExportDBML(db)
+		var schemas []string
+		name := info.Database
+		if reqBody.PSchema != "" {
+			// The query splits its schema list on commas, so a schema whose
+			// name contains one cannot be selected individually.
+			if strings.Contains(reqBody.PSchema, ",") {
+				writeBadRequest(w)
+				return
+			}
+			schemas = []string{reqBody.PSchema}
+			name += "." + reqBody.PSchema
+		}
+
+		dbml, err := postgresqlExportDBML(db, schemas)
 		if err != nil {
 			writeDatabaseError(w, err.Error())
 			return
 		}
 
-		writeExportTextFile(w, upstream, who.UserID, dbml, "dbml", info.Database+".dbml")
+		writeExportTextFile(w, upstream, who.UserID, dbml, "dbml", name+".dbml")
 	}
 }

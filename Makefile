@@ -168,6 +168,11 @@ _sync_version:
 	@echo "Syncing version $(VERSION) to all files..."
 	$(SED_CMD) "s/omnidbShortVersion = \".*\"/omnidbShortVersion = \"$(VERSION)\"/g" go-server/version.go
 	$(SED_CMD) "s|<small>v[0-9.]*</small>|<small>v$(VERSION)</small>|g" wails-app/frontend/index.html
+	@# Without info.productVersion Wails falls back to "1.0.0" for the Windows
+	@# exe resource and the NSIS installer's DisplayVersion (what winget reads).
+	@grep -q '"productVersion"' wails-app/wails.json \
+		&& $(SED_CMD) 's/"productVersion": *"[^"]*"/"productVersion": "$(VERSION)"/' wails-app/wails.json \
+		|| $(SED_CMD) 's/^\( *\)"productName": "OmniDB",/\1"productName": "OmniDB",\n\1"productVersion": "$(VERSION)",/' wails-app/wails.json
 
 # 1. Common preparation
 # NOTE: deliberately does NOT wipe $(BUILD_DIR) — `make release` builds every

@@ -223,6 +223,19 @@ func migrateAppDB(db *sql.DB) error {
 		return fmt.Errorf("check OmniDB_app_connection.read_only: %w", err)
 	}
 
+	// "Connect without saving" flag (v5.6.0+) -- see connect_url.go. A
+	// temporary connection is hidden from the Connections list and purged
+	// when no tab uses it; none can survive a restart (no tab does).
+	var hasTemporary string
+	err = db.QueryRow(`select name from pragma_table_info('OmniDB_app_connection') where name = 'temporary'`).Scan(&hasTemporary)
+	if err == sql.ErrNoRows {
+		if _, err := db.Exec(`alter table OmniDB_app_connection add column "temporary" integer NOT NULL DEFAULT 0`); err != nil {
+			return fmt.Errorf("add temporary to OmniDB_app_connection: %w", err)
+		}
+	} else if err != nil {
+		return fmt.Errorf("check OmniDB_app_connection.temporary: %w", err)
+	}
+
 	// Add indent format columns to OmniDB_app_userdetails if missing.
 	for _, c := range []struct {
 		name string

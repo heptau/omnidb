@@ -450,6 +450,13 @@ export function getTreePostgresql(p_div) {
 		cm_schema: {
 			elements: [
 				{
+					text: t("tree.export_dbml"),
+					icon: "fas cm-all fa-file-export",
+					action: function (node) {
+						exportDBMLPostgresql(node);
+					},
+				},
+				{
 					text: t("tree.render_graph"),
 					icon: "fab cm-all fa-hubspot",
 					action: function (node) {},
@@ -3374,7 +3381,7 @@ export function getObjectDescriptionPostgresql(p_node) {
 }
 
 /**
- * Exports the whole database as a DBML document (pg_dbml's introspection
+ * Exports the whole database (or, from a schema node, only that schema) as a DBML document (pg_dbml's introspection
  * query, see go-server/postgresql_export_dbml.sql) and hands the result to
  * the same native-save-dialog flow the query-export toolbar uses (see
  * inner_query_tab.js's v_export_data) -- reused as-is rather than
@@ -3400,6 +3407,8 @@ export function exportDBMLPostgresql(p_node) {
 			p_database_index: v_connTabControl.selectedTab.tag.selectedDatabaseIndex,
 			p_tab_id: v_connTabControl.selectedTab.id,
 			p_database: p_node.tag.database,
+			// A schema node exports just that schema; a database node the whole database.
+			p_schema: p_node.tag.type === "schema" ? p_node.tag.schema : "",
 		}),
 		function (p_return) {
 			deliverExportFile(p_return.v_data);

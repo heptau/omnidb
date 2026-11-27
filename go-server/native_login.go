@@ -335,7 +335,7 @@ func handleSignInAutomatic(w http.ResponseWriter, r *http.Request, upstream *url
 		return
 	}
 
-	http.Redirect(w, r, "/", http.StatusFound)
+	http.Redirect(w, r, "/"+connectQuerySuffix(r), http.StatusFound)
 }
 
 type signInRequest struct {

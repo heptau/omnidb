@@ -67,7 +67,11 @@ export function signIn() {
     JSON.stringify({ p_username: user.value, p_pwd: pwd.value }),
     function (p_return) {
       if (p_return.v_data >= 0) {
-        window.open(v_url_folder + '/workspace', '_self')
+        // A database URL the login page was opened with (?connect=) rides along
+        // to the workspace, which then opens it.
+        const connect = new URLSearchParams(window.location.search).get('connect')
+        const query = connect ? '?connect=' + encodeURIComponent(connect) : ''
+        window.open(v_url_folder + '/workspace/' + query, '_self')
       } else if (p_return.v_data == -2) {
         showAlert(t('login.invalid_token'))
       } else {

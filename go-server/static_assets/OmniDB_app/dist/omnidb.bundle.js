@@ -14412,6 +14412,13 @@ ${t2 ? `    <#ArrowNext [${t2}] />
       cm_schema: {
         elements: [
           {
+            text: t$1("tree.export_dbml"),
+            icon: "fas cm-all fa-file-export",
+            action: function(node) {
+              exportDBMLPostgresql(node);
+            }
+          },
+          {
             text: t$1("tree.render_graph"),
             icon: "fab cm-all fa-hubspot",
             action: function(node) {
@@ -17242,7 +17249,9 @@ ${t2 ? `    <#ArrowNext [${t2}] />
       JSON.stringify({
         p_database_index: v_connTabControl.selectedTab.tag.selectedDatabaseIndex,
         p_tab_id: v_connTabControl.selectedTab.id,
-        p_database: p_node.tag.database
+        p_database: p_node.tag.database,
+        // A schema node exports just that schema; a database node the whole database.
+        p_schema: p_node.tag.type === "schema" ? p_node.tag.schema : ""
       }),
       function(p_return) {
         deliverExportFile(p_return.v_data);
@@ -38161,6 +38170,49 @@ ${r2.message}`).join("\n\n");
     nodeOpenErrorSqlite,
     refreshTreeSqlite
   }, Symbol.toStringTag, { value: "Module" }));
+  function openConnectURL(p_url) {
+    execAjax$2(
+      "/resolve_connect_url/",
+      JSON.stringify({ url: p_url }),
+      /** @param {any} p_return */
+      function(p_return) {
+        var v_result = p_return.v_data;
+        if (v_result.status === "found") {
+          switchSection("database");
+          v_connTabControl.tag.createConnTab(v_result.conn_id);
+        } else {
+          prefillNewConnection(v_result.form);
+        }
+      },
+      null,
+      "box"
+    );
+  }
+  function handleStartupConnectParam() {
+    var v_url = new URL(window.location.href);
+    var v_connect = v_url.searchParams.get("connect");
+    if (!v_connect) return false;
+    v_url.searchParams.delete("connect");
+    try {
+      window.history.replaceState(null, "", v_url.pathname + v_url.search + v_url.hash);
+    } catch (e2) {
+    }
+    openConnectURL(v_connect);
+    return true;
+  }
+  function openConnectURLFromShell(p_url) {
+    if (typeof p_url !== "string" || p_url === "") {
+      showAlert$1("Invalid connection URL");
+      return;
+    }
+    openConnectURL(p_url);
+  }
+  const connectUrl = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+    __proto__: null,
+    handleStartupConnectParam,
+    openConnectURL,
+    openConnectURLFromShell
+  }, Symbol.toStringTag, { value: "Module" }));
   var v_edges;
   var v_nodes;
   function initWorkspace() {
@@ -38185,7 +38237,8 @@ ${r2.message}`).join("\n\n");
     getAllSnippets();
     getDatabaseList(true, function() {
       v_connTabControl.createAddTab();
-      if (v_connTabControl.tabList.length === 0) {
+      var v_opened_from_url = handleStartupConnectParam();
+      if (!v_opened_from_url && v_connTabControl.tabList.length === 0) {
         switchSection("welcome");
       }
     });
@@ -39531,6 +39584,11 @@ ${r2.message}`).join("\n\n");
         el$2("conn_list_public_counter").innerHTML = v_total_public_conn;
         updateConnectionsTitleInfo();
         updateConnectionSelectionHighlight();
+        if (v_pending_prefill) {
+          var v_prefill = v_pending_prefill;
+          v_pending_prefill = null;
+          applyPrefill(v_prefill);
+        }
         if (p_callback) p_callback();
       },
       null,
@@ -39955,11 +40013,9 @@ ${r2.message}`).join("\n\n");
       true
     );
   }
-  function saveConnection() {
-    var v_was_new = v_connections_data.current_id === -1;
-    var v_saved_id = v_connections_data.current_id;
-    var input = JSON.stringify({
-      id: v_connections_data.current_id,
+  function connectionFormPayload(p_id, p_extra = {}) {
+    return JSON.stringify({
+      id: p_id,
       type: el$2("conn_form_type").value,
       public: el$2("conn_form_public").checked,
       environment: el$2("conn_form_environment").value,
@@ -39981,8 +40037,47 @@ ${r2.message}`).join("\n\n");
         user: el$2("conn_form_ssh_user").value,
         password: el$2("conn_form_ssh_password").value,
         key: el$2("conn_form_ssh_key").value
-      }
+      },
+      ...p_extra
     });
+  }
+  function connectWithoutSaving() {
+    execAjax$2(
+      "/save_connection/",
+      connectionFormPayload(-1, { temporary: true }),
+      function(p_return) {
+        var v_id = p_return.v_data;
+        getDatabaseList(false, function() {
+          switchSection("database");
+          v_connTabControl.tag.createConnTab(v_id);
+        });
+      },
+      null,
+      "box"
+    );
+  }
+  function prefillNewConnection(p_form) {
+    v_pending_prefill = p_form;
+    switchSection("connections");
+    startConnectionManagement();
+  }
+  var v_pending_prefill = null;
+  function applyPrefill(p_form) {
+    newConnection();
+    el$2("conn_form_type").value = p_form.type;
+    el$2("conn_form_title").value = p_form.title;
+    el$2("conn_form_connstring").value = p_form.connstring;
+    el$2("conn_form_server").value = p_form.server;
+    el$2("conn_form_port").value = p_form.port;
+    el$2("conn_form_database").value = p_form.database;
+    el$2("conn_form_user").value = p_form.user;
+    el$2("conn_form_user_pass").value = p_form.password;
+    updateModalEditConnectionState({ target: el$2("conn_form_type") });
+  }
+  function saveConnection() {
+    var v_was_new = v_connections_data.current_id === -1;
+    var v_saved_id = v_connections_data.current_id;
+    var input = connectionFormPayload(v_connections_data.current_id);
     execAjax$2(
       "/save_connection/",
       input,
@@ -40208,6 +40303,7 @@ ${r2.message}`).join("\n\n");
     el$2("omnidb__connections__detail_form").classList.add("omnidb__connections__detail-form--active");
     el$2("conn_detail_icon").innerHTML = p_is_new ? '<i class="fas fa-plug"></i>' : p_conn_obj.technology === "terminal" ? '<i class="fas fa-terminal"></i>' : '<i class="technology-icon node-' + escapeHtml(p_conn_obj.technology) + '"></i>';
     el$2("conn_form_button_connect").style.display = p_is_new ? "none" : "";
+    el$2("conn_form_button_connect_once").style.display = p_is_new ? "" : "none";
     updateDeleteButtonState(p_conn_obj);
     updateConnectionSelectionHighlight();
   }
@@ -40398,6 +40494,7 @@ ${r2.message}`).join("\n\n");
     adjustTechSelector();
     el$2("conn_form_button_test_connection").setAttribute("disabled", true);
     el$2("conn_form_button_save_connection").setAttribute("disabled", true);
+    el$2("conn_form_button_connect_once").setAttribute("disabled", true);
     el$2("conn_form_type").value = "postgresql";
     el$2("conn_form_title").value = "";
     el$2("conn_form_environment").value = "";
@@ -40747,6 +40844,7 @@ ${r2.message}`).join("\n\n");
       if (v_access_key && el$2("conn_form_aws_access_key_id").value.trim() === "") {
         el$2("conn_form_button_test_connection").setAttribute("disabled", true);
         el$2("conn_form_button_save_connection").setAttribute("disabled", true);
+        el$2("conn_form_button_connect_once").setAttribute("disabled", true);
       }
     }
     refreshAWSConfigGrantRow(v_on && !v_access_key);
@@ -40840,9 +40938,11 @@ ${r2.message}`).join("\n\n");
     if (v_has_invalid) {
       el$2("conn_form_button_test_connection").setAttribute("disabled", true);
       el$2("conn_form_button_save_connection").setAttribute("disabled", true);
+      el$2("conn_form_button_connect_once").setAttribute("disabled", true);
     } else {
       el$2("conn_form_button_test_connection").removeAttribute("disabled");
       el$2("conn_form_button_save_connection").removeAttribute("disabled");
+      el$2("conn_form_button_connect_once").removeAttribute("disabled");
     }
   }
   function updateConnectionKey(e2) {
@@ -40904,6 +41004,7 @@ ${r2.message}`).join("\n\n");
     adjustTechSelector,
     applyOAuthPreset,
     connectSelectedConnection,
+    connectWithoutSaving,
     deleteConnection,
     deleteGroup,
     deleteGroupConfirm,
@@ -40920,6 +41021,7 @@ ${r2.message}`).join("\n\n");
     newGroup,
     newGroupConfirm,
     oauthPresetChanged,
+    prefillNewConnection,
     renameGroup,
     renameGroupConfirm,
     saveConnection,
@@ -46387,6 +46489,7 @@ ${r2.message}`).join("\n\n");
   bind("conn_form_button_connect", "click", () => connectSelectedConnection());
   bind("conn_form_button_test_connection", "click", () => testConnection());
   bind("conn_form_button_save_connection", "click", () => saveConnection());
+  bind("conn_form_button_connect_once", "click", () => connectWithoutSaving());
   bind("about_link_website", "click", () => showWebsite("OmniDB", "https://www.omnidb.net"));
   bind("about_link_github", "click", () => showWebsite("GitHub", "https://github.com/heptau/omnidb"));
   bindAll(
@@ -46466,6 +46569,7 @@ ${r2.message}`).join("\n\n");
   bind("txt_confirm_new_pwd", "input", () => updatePasswordButtonState());
   initI18n();
   exposeGlobals(
+    connectUrl,
     treeSnippets,
     treePostgresql,
     treeOracle,

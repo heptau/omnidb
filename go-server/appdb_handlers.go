@@ -349,6 +349,7 @@ type saveConnectionRequest struct {
 	Public      bool              `json:"public"`
 	Environment string            `json:"environment"`
 	ReadOnly    bool              `json:"read_only"`
+	Temporary   bool              `json:"temporary"`
 	AuthMethod  string            `json:"auth_method"`
 	AWS         awsRequestData    `json:"aws"`
 	OAuth       oauthRequestData  `json:"oauth"`
@@ -377,7 +378,8 @@ func handleSaveConnection(upstream *url.URL) http.HandlerFunc {
 		}
 		defer db.Close()
 
-		_, err = saveConnection(db, int64(who.UserID), saveConnectionInput{
+		savedID, err := saveConnection(db, int64(who.UserID), saveConnectionInput{
+			Temporary:   req.Temporary && req.ID == -1,
 			ID:          req.ID,
 			Technology:  req.Type,
 			Server:      req.Server,
@@ -409,7 +411,9 @@ func handleSaveConnection(upstream *url.URL) http.HandlerFunc {
 			writeEnvelope(w, connectionLookupErrorMessage(err), true, -1)
 			return
 		}
-		writeEnvelope(w, "", false, -1)
+		// The id is what "connect without saving" needs to open a tab; the
+		// regular save ignores it.
+		writeEnvelope(w, savedID, false, -1)
 	}
 }
 

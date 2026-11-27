@@ -436,6 +436,7 @@ func run() error {
 	// still proxying to Django removed, they haven't since Fáze 7/8a.
 	mux.Handle("/get_connections/", handleGetConnections(upstream))
 	mux.Handle("/save_connection/", handleSaveConnection(upstream))
+	mux.Handle("/resolve_connect_url/", handleResolveConnectURL(upstream))
 	mux.Handle("/save_connection_order/", handleSaveConnectionOrder(upstream))
 	mux.Handle("/test_connection/", handleTestConnection(upstream))
 	mux.Handle("/delete_connection/", handleDeleteConnection(upstream))
@@ -582,6 +583,11 @@ func run() error {
 		if appdb, err := openAppDB(upstream); err != nil {
 			log.Printf("app database: %v", err)
 		} else {
+			// No tab can be open yet, so every "connect without saving"
+			// connection left over from the last run is garbage.
+			if err := purgeTemporaryConnections(appdb, 0, true); err != nil {
+				log.Printf("purge temporary connections: %v", err)
+			}
 			appdb.Close()
 			startScheduler(upstream)
 		}
