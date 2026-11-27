@@ -47,10 +47,10 @@ awk -v ver="$VERSION" '
   found { print }
 ' CHANGELOG.md > build/release-notes.md
 
-echo "==> Syncing version into go-server/version.go and wails-app/frontend/index.html..."
+echo "==> Syncing version into go-server/version.go, wails-app/frontend/index.html and wails-app/wails.json..."
 make _sync_version VERSION="$VERSION"
 
-git add VERSION CHANGELOG.md go-server/version.go wails-app/frontend/index.html
+git add VERSION CHANGELOG.md go-server/version.go wails-app/frontend/index.html wails-app/wails.json
 git commit -m "chore(release): v${VERSION}"
 git push origin HEAD
 
