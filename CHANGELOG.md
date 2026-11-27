@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   into the parent), expression and `INCLUDE` indexes, schema-qualified and negative defaults, generated columns and
   duplicate foreign keys are now rendered correctly.
 - Dependencies updated within their current major versions (Go modules incl. pgx, go-mssqldb, mysql driver, modernc sqlite, AWS SDK and Wails 2.17; npm packages incl. chart.js, sass, bootstrap, vite 6.4.6). Vite 8 was left out as a major upgrade.
+- winget manifest now includes the app icon (`Icons`), so front-ends such as winstall.app can show it.
 
 ## [5.5.1] - 2026-11-12
 

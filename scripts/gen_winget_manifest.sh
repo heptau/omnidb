@@ -28,6 +28,16 @@ SCHEMA_VERSION="1.6.0"
 SHA_SETUP=$(grep "  OmniDB-win-x64-setup.exe$" "$CHECKSUM_FILE" | awk '{print $1}')
 [[ -n "$SHA_SETUP" ]] || { echo "Error: missing checksum for OmniDB-win-x64-setup.exe in ${CHECKSUM_FILE}"; exit 1; }
 
+# App icon shown by winstall.app and other winget front-ends (manifest "Icons",
+# schema >= 1.4). Pinned to the release tag so the hash stays valid.
+ICON_FILE="wails-app/build/appicon.png"
+[[ -f "$ICON_FILE" ]] || { echo "Error: ${ICON_FILE} not found"; exit 1; }
+if command -v sha256sum >/dev/null 2>&1; then
+  SHA_ICON=$(sha256sum "$ICON_FILE" | awk '{print toupper($1)}')
+else
+  SHA_ICON=$(shasum -a 256 "$ICON_FILE" | awk '{print toupper($1)}')
+fi
+
 mkdir -p "$OUT_DIR"
 
 cat > "${OUT_DIR}/${PACKAGE_ID}.yaml" <<EOF
@@ -80,6 +90,11 @@ Tags:
   - postgresql
   - sql
   - database-management
+Icons:
+  - IconUrl: https://raw.githubusercontent.com/heptau/omnidb/v${VERSION}/wails-app/build/appicon.png
+    IconFileType: png
+    IconResolution: custom
+    IconSha256: ${SHA_ICON}
 ManifestType: defaultLocale
 ManifestVersion: ${SCHEMA_VERSION}
 EOF
