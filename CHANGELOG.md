@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.5.2] - 2026-11-27
+
 ### Added
 
 - Open a database from a URL: `OmniDB --connect postgresql://user@host/db` (or a bare URL argument), the `omnidb://connect?url=<url>`
