@@ -7587,7 +7587,7 @@ select.form-control {
   color: var(--text-secondary) !important;
 }
 
-/*! name: vanilla-calendar-pro v3.4.0 | url: https://github.com/uvarov-frontend/vanilla-calendar-pro */
+/*! name: vanilla-calendar-pro v3.4.2 | url: https://github.com/uvarov-frontend/vanilla-calendar-pro */
 [data-vc=calendar] {
   position: relative;
   box-sizing: border-box;
@@ -7918,7 +7918,7 @@ select.form-control {
   font-weight: 700;
 }
 
-/*! name: vanilla-calendar-pro v3.4.0 | url: https://github.com/uvarov-frontend/vanilla-calendar-pro */
+/*! name: vanilla-calendar-pro v3.4.2 | url: https://github.com/uvarov-frontend/vanilla-calendar-pro */
 [data-vc-theme=light].vc {
   background-color: var(--vc-bg, #fff);
   color: var(--vc-color, #0f172a);
@@ -8191,7 +8191,7 @@ select.form-control {
     color: var(--vc-date-selected-outside-color, #64748b);
   }
 }
-/*! name: vanilla-calendar-pro v3.4.0 | url: https://github.com/uvarov-frontend/vanilla-calendar-pro */
+/*! name: vanilla-calendar-pro v3.4.2 | url: https://github.com/uvarov-frontend/vanilla-calendar-pro */
 [data-vc-theme=dark].vc {
   background-color: var(--vc-bg, #0f172a);
   color: var(--vc-color, #fff);

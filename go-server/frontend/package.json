@@ -18,7 +18,7 @@
     "sass": "^1.102.0",
     "simple-icons": "^16.28.0",
     "typescript": "^7.0.2",
-    "vite": "^6.4.3"
+    "vite": "^6.4.6"
   },
   "dependencies": {
     "@popperjs/core": "^2.11.8",
