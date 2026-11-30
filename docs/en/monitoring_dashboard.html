@@ -207,6 +207,11 @@ its editor. Built-in units cannot be edited or deleted, only shown or hidden.</l
 Ratio</em>, <em>Index Cache Miss Ratio</em>, <em>Seq Scan Ratio</em>, <em>Long Transaction</em>,
 <em>Long Query</em>, <em>Long Autovacuum</em> and <em>Checkpoints</em>. MySQL: <em>Thread
 Count</em>. They need nothing extra installed in the database.</p>
+<p>PostgreSQL 19 adds four more units that are not on a new dashboard by default — tick them in
+<em>Manage Units</em>: <em>Lock Waits</em> (<code>pg_stat_lock</code>), <em>Recovery Replay Delay</em>
+(<code>pg_stat_recovery</code>), <em>Running REPACK</em> (<code>pg_stat_progress_repack</code>) and
+<em>Autovacuum Priority</em> (<code>pg_stat_autovacuum_scores</code>). On an older server they report that
+PostgreSQL 19 is required.</p>
 <h4>Writing custom Monitoring Units</h4>
 <p>A custom unit is a single SQL query that runs on a timer — with the same connection and
 permissions your SQL editor has. There is no separate scripting language to learn.</p>

@@ -22,11 +22,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Editor autocomplete knows the keywords `CONCURRENTLY`, `ENFORCED`, `NULLS`, `REPACK`, `RESPECT`, `SEQUENCES`,
+  `SERIALIZE` and `WAIT`.
+- Live PostgreSQL integration tests for the version-gated behaviour (`go test -run PostgreSQL` with
+  `OMNIDB_TEST_PG_ADDR`), plus `scripts/test-postgres-versions.sh` to run them against several majors in Docker.
 - PostgreSQL: the server version is now also sent to the client as the numeric `server_version_num`, and the two duplicate
   server-version helpers in the backend were merged into one (groundwork for PostgreSQL 19 support).
 
 ### Fixed
 
+- PostgreSQL: generated DDL wrote generated columns as `GENERATED ALWAYS AS length(name) STORED` (a syntax error) when
+  the expression was a plain function call; the expression is now always parenthesised.
 - PostgreSQL: the major version is now recognised for pre-release servers (`19devel`, `19beta1`, `19rc1`), which previously
   broke the version-gated tree nodes and documentation links.
 - PostgreSQL 18+: generated DDL no longer emits a duplicate `ADD CONSTRAINT … NOT NULL` for the new catalogued NOT NULL

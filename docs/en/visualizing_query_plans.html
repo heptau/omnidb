@@ -158,6 +158,11 @@ query. Also, the textual visualization will show much more information, and the
 costs are not estimated as in those provided by the <code>EXPLAIN</code> command; they are
 real costs.</p>
 <p><img alt="The textual Explain Analyze view" src="../assets/img/ui-explain-analyze-text.webp"/></p>
+<p>The <em>Explain options</em> button next to them chooses which options both buttons use:
+<code>VERBOSE</code>, <code>COSTS</code>, <code>BUFFERS</code>, <code>TIMING</code>, <code>SETTINGS</code>,
+<code>WAL</code>, <code>MEMORY</code>, <code>SERIALIZE</code>, <code>GENERIC_PLAN</code> and, on PostgreSQL 19,
+<code>IO</code>. Options the connected server is too old for are disabled, and the choice is remembered in the
+browser. With the defaults the buttons send what they always did.</p>
 <h4>Tree visualization</h4>
 <p>Both <em>Explain</em> and <em>Explain Analyze</em> modes also can graphically represent the
 textual output into a <em>tree</em> diagram. Each circle represent a node executed by
