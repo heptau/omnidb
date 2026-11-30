@@ -12,6 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - PostgreSQL 19: the SQL templates follow the new syntax — a **Repack Table** action (`REPACK`, the successor to
   `VACUUM FULL`/`CLUSTER`, shown only on 19+), `ALL SEQUENCES` / `ALL TABLES EXCEPT` for publications, `REFRESH SEQUENCES`,
   `SERVER`, `retain_dead_tuples` and `max_retention_duration` for subscriptions, and `ALTER CONSTRAINT … [NOT] ENFORCED`.
+- Query editor (PostgreSQL): an **Explain options** button next to Explain / Explain Analyze chooses the EXPLAIN options
+  they use — VERBOSE, COSTS, BUFFERS, TIMING, SETTINGS, WAL, MEMORY, SERIALIZE, GENERIC_PLAN and, on PostgreSQL 19+, IO.
+  Options the connected server is too old for are disabled; the defaults send exactly what the buttons always did.
 - PostgreSQL 19 monitoring units, available from "Manage Units" (not added to existing dashboards): **Lock Waits**
   (`pg_stat_lock`), **Recovery Replay Delay** (`pg_stat_recovery`), **Running REPACK** (`pg_stat_progress_repack`) and
   **Autovacuum Priority** (`pg_stat_autovacuum_scores`). On an older server they report that PostgreSQL 19 is required.

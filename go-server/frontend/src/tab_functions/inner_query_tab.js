@@ -46,6 +46,7 @@ import { t } from "../i18n.js";
 import { applyResultFilter, cancelSQL, checkQueryStatus, escapeHtml, escapeHtmlAttribute, getStatementAtCursor, querySQL } from "../query.js";
 import { createTabControl } from "../tabs.js";
 import { getExplain } from "../tree_context_functions/tree_postgresql.js";
+import { openExplainOptionsDialog } from "../explain_options.js";
 import { buildSnippetContextMenuObjects } from "../tree_context_functions/tree_snippets.js";
 import {
 	adjustQueryTabObjects,
@@ -206,6 +207,9 @@ export var v_createQueryTabFunction = function (p_table, p_tab_db_id) {
 		'<button id="bt_analyze_' +
 		v_tab.id +
 		'" class="dbms_object postgresql_object btn btn-sm omnidb__theme__btn--secondary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t("editor.explain_analyze")) + '" style="display: none;"><i class="fas fa-search-plus fa-light"></i></button>' +
+		'<button id="bt_explain_options_' +
+		v_tab.id +
+		'" class="dbms_object postgresql_object btn btn-sm omnidb__theme__btn--secondary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t("explain_options.button_title")) + '" style="display: none;"><i class="fas fa-sliders-h fa-light"></i></button>' +
 		'<div class="dbms_object postgresql_object omnidb__form-check form-check form-check-inline"><input id="check_autocommit_' +
 		v_tab.id +
 		'" class="form-check-input" type="checkbox" checked="checked"><label class="form-check-label dbms_object postgresql_object custom_checkbox query_info" for="check_autocommit_' +
@@ -635,6 +639,7 @@ export var v_createQueryTabFunction = function (p_table, p_tab_db_id) {
 		bt_indent: /** @type {HTMLElement} */ (document.getElementById("bt_indent_" + v_tab.id)),
 		bt_explain: /** @type {HTMLElement} */ (document.getElementById("bt_explain_" + v_tab.id)),
 		bt_analyze: /** @type {HTMLElement} */ (document.getElementById("bt_analyze_" + v_tab.id)),
+		bt_explain_options: /** @type {HTMLElement} */ (document.getElementById("bt_explain_options_" + v_tab.id)),
 		bt_history: /** @type {HTMLElement} */ (document.getElementById("bt_history_" + v_tab.id)),
 		bt_cancel: /** @type {HTMLElement} */ (document.getElementById("bt_cancel_" + v_tab.id)),
 		bt_export: /** @type {HTMLElement} */ (document.getElementById("bt_export_" + v_tab.id)),
@@ -750,6 +755,10 @@ export var v_createQueryTabFunction = function (p_table, p_tab_db_id) {
 	v_tag.bt_history.addEventListener("click", () => showCommandList());
 	v_tag.bt_explain.addEventListener("click", () => getExplain(0));
 	v_tag.bt_analyze.addEventListener("click", () => getExplain(1));
+	v_tag.bt_explain_options.addEventListener("click", () => {
+		const tree = v_connTabControl.selectedTab.tag.tree;
+		openExplainOptionsDialog((tree && tree.tag && tree.tag.version_num) || 0);
+	});
 	// bt_export used to be looked up by an id no element carried, so this tag
 	// entry was permanently null. The button has the id now.
 	v_tag.bt_export.addEventListener("click", () => v_tag.exportData());

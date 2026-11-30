@@ -28,6 +28,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
+import { buildExplainPrefix } from "../explain_sql.js";
+import { loadExplainOptions } from "../explain_options.js";
 import { addBookmarkMenu } from "../bookmarks.js";
 import { addImportMenu } from "../import_data.js";
 import { addGenerateMenu } from "../generate_sql.js";
@@ -8751,24 +8753,15 @@ export function getExplain(p_mode) {
 	//     querySQL(0, true, v_query, getExplainReturn, true);
 	// }
 	else {
-		// Component context is unset, defaults to default.
-		if (v_explain_control.context === "default") {
-			if (p_mode == 0) {
-				v_query = "explain " + v_query;
-			} else if (p_mode == 1) {
-				v_query = "explain (analyze, buffers) " + v_query;
-			}
+		// Component context is unset, defaults to default. The options come from
+		// the "Explain options" dialog; the defaults give exactly the plain
+		// `explain` / `explain (analyze, buffers)` this always sent.
+		var v_tree_tag = v_connTabControl.selectedTab.tag.tree && v_connTabControl.selectedTab.tag.tree.tag;
+		var v_version_num = (v_tree_tag && v_tree_tag.version_num) || 0;
+		v_query =
+			buildExplainPrefix(p_mode == 1, v_explain_control.context !== "default", loadExplainOptions(), v_version_num) + v_query;
 
-			querySQL(0, true, v_query, getExplainReturn, true);
-		} else {
-			if (p_mode == 0) {
-				v_query = "explain (format json) " + v_query;
-			} else if (p_mode == 1) {
-				v_query = "explain (analyze, buffers, format json) " + v_query;
-			}
-
-			querySQL(0, true, v_query, getExplainReturn, true);
-		}
+		querySQL(0, true, v_query, getExplainReturn, true);
 	}
 }
 

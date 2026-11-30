@@ -9006,7 +9006,7 @@ ${t2 ? `    <#ArrowNext [${t2}] />
       "fas node-all fa-times"
     );
   }
-  const STORAGE_KEY = "omnidb.vcs_dir";
+  const STORAGE_KEY$1 = "omnidb.vcs_dir";
   const KINDS = ["snippets", "monitoring", "schedules"];
   function el$9(tag, className, text) {
     const e2 = document.createElement(tag);
@@ -9016,14 +9016,14 @@ ${t2 ? `    <#ArrowNext [${t2}] />
   }
   function savedDir() {
     try {
-      return localStorage.getItem(STORAGE_KEY) || "";
+      return localStorage.getItem(STORAGE_KEY$1) || "";
     } catch {
       return "";
     }
   }
   function rememberDir(dir) {
     try {
-      localStorage.setItem(STORAGE_KEY, dir);
+      localStorage.setItem(STORAGE_KEY$1, dir);
     } catch {
     }
   }
@@ -12848,6 +12848,166 @@ ${t2 ? `    <#ArrowNext [${t2}] />
     __proto__: null,
     v_createGraphTabFunction
   }, Symbol.toStringTag, { value: "Module" }));
+  const DEFAULT_EXPLAIN_OPTIONS = {
+    verbose: false,
+    costs: true,
+    settings: false,
+    buffers: true,
+    // EXPLAIN ANALYZE has always asked for BUFFERS in OmniDB
+    timing: true,
+    wal: false,
+    memory: false,
+    io: false,
+    generic_plan: false,
+    serialize: "NONE"
+  };
+  const EXPLAIN_OPTION_INFO = {
+    verbose: { since: 0 },
+    costs: { since: 0 },
+    buffers: { since: 0 },
+    timing: { since: 0, analyze: true },
+    settings: { since: 12e4 },
+    wal: { since: 13e4, analyze: true },
+    generic_plan: { since: 16e4, plainOnly: true },
+    serialize: { since: 17e4, analyze: true },
+    memory: { since: 17e4 },
+    io: { since: 19e4, analyze: true }
+  };
+  function explainOptionAvailable(name, versionNum) {
+    return versionNum >= EXPLAIN_OPTION_INFO[name].since;
+  }
+  function buildExplainPrefix(analyze, json, opts, versionNum) {
+    const parts = [];
+    if (analyze) parts.push("analyze");
+    if (opts.verbose) parts.push("verbose");
+    if (!opts.costs) parts.push("costs off");
+    if (analyze && opts.buffers) parts.push("buffers");
+    if (analyze && !opts.timing) parts.push("timing off");
+    if (opts.settings && explainOptionAvailable("settings", versionNum)) parts.push("settings");
+    if (analyze && opts.wal && explainOptionAvailable("wal", versionNum)) parts.push("wal");
+    if (opts.memory && explainOptionAvailable("memory", versionNum)) parts.push("memory");
+    if (analyze && opts.io && explainOptionAvailable("io", versionNum)) parts.push("io");
+    if (analyze && opts.serialize !== "NONE" && explainOptionAvailable("serialize", versionNum)) {
+      parts.push("serialize " + (opts.serialize === "BINARY" ? "binary" : "text"));
+    }
+    if (!analyze && opts.generic_plan && explainOptionAvailable("generic_plan", versionNum)) parts.push("generic_plan");
+    if (json) parts.push("format json");
+    return parts.length ? "explain (" + parts.join(", ") + ") " : "explain ";
+  }
+  function normalizeExplainOptions(saved) {
+    const out = { ...DEFAULT_EXPLAIN_OPTIONS };
+    if (!saved || typeof saved !== "object") return out;
+    const s2 = (
+      /** @type {Record<string, unknown>} */
+      saved
+    );
+    for (
+      const k2 of
+      /** @type {Array<keyof ExplainOptions>} */
+      Object.keys(DEFAULT_EXPLAIN_OPTIONS)
+    ) {
+      if (k2 === "serialize") {
+        if (s2.serialize === "NONE" || s2.serialize === "TEXT" || s2.serialize === "BINARY") out.serialize = s2.serialize;
+      } else if (typeof s2[k2] === "boolean") {
+        /** @type {unknown} */
+        out[k2] = s2[k2];
+      }
+    }
+    return out;
+  }
+  const STORAGE_KEY = "omnidb.explain_options";
+  function loadExplainOptions() {
+    try {
+      return normalizeExplainOptions(JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"));
+    } catch (_2) {
+      return normalizeExplainOptions(null);
+    }
+  }
+  function saveExplainOptions(opts) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(opts));
+    } catch (_2) {
+    }
+  }
+  function majorOf(since) {
+    return String(Math.floor(since / 1e4));
+  }
+  function openExplainOptionsDialog(versionNum) {
+    const current = loadExplainOptions();
+    const boxes = {};
+    let serializeSelect = null;
+    const form = document.createElement("div");
+    for (
+      const name of
+      /** @type {Array<keyof typeof DEFAULT_EXPLAIN_OPTIONS>} */
+      Object.keys(EXPLAIN_OPTION_INFO)
+    ) {
+      const info = EXPLAIN_OPTION_INFO[name];
+      const available = explainOptionAvailable(name, versionNum);
+      const row = document.createElement("div");
+      row.className = "form-check mb-1";
+      const label = document.createElement("label");
+      label.className = "form-check-label";
+      const notes = [];
+      if (info.analyze) notes.push("ANALYZE");
+      if (info.plainOnly) notes.push("not ANALYZE");
+      if (!available) notes.push("PostgreSQL " + majorOf(info.since) + "+");
+      label.textContent = name.toUpperCase() + (notes.length ? "  (" + notes.join(", ") + ")" : "");
+      if (name === "serialize") {
+        row.className = "mb-1 d-flex align-items-center gap-2";
+        serializeSelect = document.createElement("select");
+        serializeSelect.className = "form-select form-select-sm w-auto";
+        for (const v2 of ["NONE", "TEXT", "BINARY"]) {
+          const o2 = document.createElement("option");
+          o2.value = v2;
+          o2.textContent = v2;
+          serializeSelect.appendChild(o2);
+        }
+        serializeSelect.value = current.serialize;
+        serializeSelect.disabled = !available;
+        row.append(label, serializeSelect);
+      } else {
+        const box = document.createElement("input");
+        box.type = "checkbox";
+        box.className = "form-check-input";
+        box.checked = /** @type {boolean} */
+        current[name];
+        box.disabled = !available;
+        boxes[name] = box;
+        label.prepend(box, " ");
+        row.append(label);
+      }
+      form.appendChild(row);
+    }
+    const hint = document.createElement("div");
+    hint.className = "small text-muted mt-2";
+    hint.textContent = t$1("explain_options.hint");
+    form.appendChild(hint);
+    showConfirm(
+      "",
+      function() {
+        const next = { ...current };
+        for (const [name, box] of Object.entries(boxes)) {
+          if (!box.disabled) next[name] = box.checked;
+        }
+        if (serializeSelect && !serializeSelect.disabled) next.serialize = serializeSelect.value;
+        saveExplainOptions(normalizeExplainOptions(next));
+      },
+      null,
+      function() {
+        setMessageModalTitle(t$1("explain_options.title"));
+        const content = (
+          /** @type {HTMLElement} */
+          document.getElementById("modal_message_content")
+        );
+        content.style.whiteSpace = "normal";
+        content.innerHTML = "";
+        content.appendChild(form);
+      },
+      false,
+      t$1("explain_options.save")
+    );
+  }
   function addBookmarkFromNode(p_node) {
     execAjax$2(
       "/add_bookmark/",
@@ -21878,21 +22038,10 @@ ${t2 ? `    <#ArrowNext [${t2}] />
     if (v_query.trim() == "") {
       showAlert$1(t$1("common.provide_a_string"));
     } else {
-      if (v_explain_control.context === "default") {
-        if (p_mode == 0) {
-          v_query = "explain " + v_query;
-        } else if (p_mode == 1) {
-          v_query = "explain (analyze, buffers) " + v_query;
-        }
-        querySQL(0, true, v_query, getExplainReturn, true);
-      } else {
-        if (p_mode == 0) {
-          v_query = "explain (format json) " + v_query;
-        } else if (p_mode == 1) {
-          v_query = "explain (analyze, buffers, format json) " + v_query;
-        }
-        querySQL(0, true, v_query, getExplainReturn, true);
-      }
+      var v_tree_tag = v_connTabControl.selectedTab.tag.tree && v_connTabControl.selectedTab.tag.tree.tag;
+      var v_version_num = v_tree_tag && v_tree_tag.version_num || 0;
+      v_query = buildExplainPrefix(p_mode == 1, v_explain_control.context !== "default", loadExplainOptions(), v_version_num) + v_query;
+      querySQL(0, true, v_query, getExplainReturn, true);
     }
   }
   function getExplainReturn(p_data) {
@@ -23841,7 +23990,7 @@ ${r2.message}`).join("\n\n");
     );
     v_tab_check_span.id = "tab_check_" + v_tab.id;
     var command_history_modal = "<div class='modal fade' id='modal_command_history_" + v_tab.id + "' tabindex='-1' role='dialog' aria-hidden='true'><div class='modal-dialog omnidb__modal--fluid' role='document'><div class='modal-content'><div class='modal-header'><h5 class='modal-title'>" + escapeHtml(t$1("query.command_history_title")) + "</h5><button id='bt_close_command_history_" + v_tab.id + "' type='button' class='close' data-dismiss='modal' aria-label='" + escapeHtmlAttribute(t$1("common.close")) + "'><span aria-hidden='true'>&times;</span></button></div><div class='modal-body'><div id='command_history_div_" + v_tab.id + "' class='query_command_history'><div id='command_history_header_" + v_tab.id + "' class='query_command_history_header'></div><div id='command_history_grid_" + v_tab.id + "' class='query_command_history_grid' style='width: 100%; height: calc(100vh - 16.5rem); overflow: hidden;'></div></div></div></div></div></div>";
-    var v_html = '<div id="txt_query_' + v_tab.id + '" style="width: 100%; height: 200px;"></div>' + command_history_modal + '<div class="row mb-1"><div class="tab_actions omnidb__tab-actions col-12"><button id="bt_start_' + v_tab.id + '" class="btn btn-sm omnidb__theme__btn--primary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t$1("editor.run")) + '"><i class="fas fa-play fa-light"></i></button><button id="bt_start_stmt_' + v_tab.id + '" class="btn btn-sm omnidb__theme__btn--secondary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t$1("editor.run_statement_at_cursor")) + '"><i class="fas fa-play-circle fa-light"></i></button><button id="bt_indent_' + v_tab.id + '" class="btn btn-sm omnidb__theme__btn--secondary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t$1("editor.indent_sql")) + '"><i class="fas fa-magic fa-light"></i></button><button id="bt_history_' + v_tab.id + '" class="btn btn-sm omnidb__theme__btn--secondary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t$1("query.command_history_title")) + '"><i class="fas fa-history fa-light"></i></button><button id="bt_compare_' + v_tab.id + '" class="btn btn-sm omnidb__theme__btn--secondary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t$1("compare.button_title")) + '"><i class="fas fa-exchange-alt fa-light"></i></button><button id="bt_schedules_' + v_tab.id + '" class="btn btn-sm omnidb__theme__btn--secondary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t$1("schedules.button_title")) + '"><i class="fas fa-calendar-alt fa-light"></i></button><button id="bt_run_script_' + v_tab.id + '" class="btn btn-sm omnidb__theme__btn--secondary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t$1("script.button_title")) + '"><i class="fas fa-file-import fa-light"></i></button><button id="bt_chart_' + v_tab.id + '" class="btn btn-sm omnidb__theme__btn--secondary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t$1("chart.button_title")) + '"><i class="fas fa-chart-bar fa-light"></i></button><button id="bt_local_history_' + v_tab.id + '" class="btn btn-sm omnidb__theme__btn--secondary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t$1("history.button_title")) + '"><i class="fas fa-code-branch fa-light"></i></button><button id="bt_explain_' + v_tab.id + '" class="dbms_object postgresql_object btn btn-sm omnidb__theme__btn--secondary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t$1("editor.explain")) + '" style="display: none;"><i class="fas fa-search fa-light"></i></button><button id="bt_analyze_' + v_tab.id + '" class="dbms_object postgresql_object btn btn-sm omnidb__theme__btn--secondary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t$1("editor.explain_analyze")) + '" style="display: none;"><i class="fas fa-search-plus fa-light"></i></button><div class="dbms_object postgresql_object omnidb__form-check form-check form-check-inline"><input id="check_autocommit_' + v_tab.id + '" class="form-check-input" type="checkbox" checked="checked"><label class="form-check-label dbms_object postgresql_object custom_checkbox query_info" for="check_autocommit_' + v_tab.id + '">' + escapeHtml(t$1("editor.autocommit")) + '</label></div><div class="dbms_object postgresql_object omnidb__tab-status"><i id="query_tab_status_' + v_tab.id + '" title="' + escapeHtmlAttribute(t$1("query.status_not_connected")) + '" class="fas fa-dot-circle tab-status tab-status-closed dbms_object postgresql_object omnidb__tab-status__icon"></i><span id="query_tab_status_text_' + v_tab.id + '" title="' + escapeHtmlAttribute(t$1("query.status_not_connected")) + '" class="tab-status-text query_info dbms_object postgresql_object ms-1">' + escapeHtml(t$1("query.status_not_connected")) + '</span></div><button id="bt_fetch_more_' + v_tab.id + '" class="btn btn-sm omnidb__theme__btn--secondary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t$1("editor.run")) + '" style="display: none;">' + escapeHtml(t$1("editor.fetch_more")) + '</button><button id="bt_fetch_all_' + v_tab.id + '" class="btn btn-sm omnidb__theme__btn--secondary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t$1("editor.run")) + '" style="display: none;">' + escapeHtml(t$1("editor.fetch_all")) + '</button><button id="bt_commit_' + v_tab.id + '" class="dbms_object dbms_object_hidden postgresql_object btn btn-sm omnidb__theme__btn--primary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t$1("editor.run")) + '" style="display: none;">' + escapeHtml(t$1("editor.commit")) + '</button><button id="bt_rollback_' + v_tab.id + '" class="dbms_object dbms_object_hidden postgresql_object btn btn-sm omnidb__theme__btn--secondary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t$1("editor.run")) + '" style="display: none;">' + escapeHtml(t$1("editor.rollback")) + '</button><button id="bt_cancel_' + v_tab.id + '" class="btn btn-sm btn-danger omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t$1("common.cancel")) + '" style="display: none;">' + escapeHtml(t$1("common.cancel")) + '</button><button id="bt_export_' + v_tab.id + '" class="btn btn-sm omnidb__theme__btn--primary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t$1("editor.export_data")) + '"><i class="far fa-file fa-light"></i></button><select id="sel_export_type_' + v_tab.id + '" class="form-control omnidb__tab-actions__select" style="width: 80px;"><option selected="selected" value="csv">CSV</option><option value="tsv">TSV</option><option value="xlsx">XLSX</option><option value="json">JSON</option><option value="xml">XML</option><option value="md">Markdown</option><option value="sql">SQL</option></select></div></div><div id="query_resize_line_' + v_tab.id + '" class="omnidb__resize-line__container" style="width: 100%; height: 5px; cursor: ns-resize;"><div class="resize_line_horizontal" style="height: 0px;"></div><div style="height:5px;"></div></div><div id="query_result_tabs_container' + v_tab.id + '" class="omnidb__query-result-tabs"><div style="position:absolute;top:0.25rem;right:2.75rem;"><div class="omnidb__switch--explain omnidb__switch--explain--sm float-end me-1" title="' + escapeHtmlAttribute(t$1("editor.toggle_explain_tooltip")) + '"><input id="explainContextToggler' + v_tab.id + '" type="checkbox" class="omnidb__switch--explain--input"><label for="explainContextToggler' + v_tab.id + '" class="omnidb__switch--explain--label"><span><i class="fas fa-th"></i></span></label></div></div><button id="bt_expand_query_result_' + v_tab.id + '" style="position:absolute;top:0.25rem;right:0.25rem;" type="button" class="btn btn-sm omnidb__theme__btn--secondary"><i class="fas fa-expand"></i></button><div id="query_result_tabs_' + v_tab.id + '"></div></div>';
+    var v_html = '<div id="txt_query_' + v_tab.id + '" style="width: 100%; height: 200px;"></div>' + command_history_modal + '<div class="row mb-1"><div class="tab_actions omnidb__tab-actions col-12"><button id="bt_start_' + v_tab.id + '" class="btn btn-sm omnidb__theme__btn--primary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t$1("editor.run")) + '"><i class="fas fa-play fa-light"></i></button><button id="bt_start_stmt_' + v_tab.id + '" class="btn btn-sm omnidb__theme__btn--secondary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t$1("editor.run_statement_at_cursor")) + '"><i class="fas fa-play-circle fa-light"></i></button><button id="bt_indent_' + v_tab.id + '" class="btn btn-sm omnidb__theme__btn--secondary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t$1("editor.indent_sql")) + '"><i class="fas fa-magic fa-light"></i></button><button id="bt_history_' + v_tab.id + '" class="btn btn-sm omnidb__theme__btn--secondary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t$1("query.command_history_title")) + '"><i class="fas fa-history fa-light"></i></button><button id="bt_compare_' + v_tab.id + '" class="btn btn-sm omnidb__theme__btn--secondary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t$1("compare.button_title")) + '"><i class="fas fa-exchange-alt fa-light"></i></button><button id="bt_schedules_' + v_tab.id + '" class="btn btn-sm omnidb__theme__btn--secondary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t$1("schedules.button_title")) + '"><i class="fas fa-calendar-alt fa-light"></i></button><button id="bt_run_script_' + v_tab.id + '" class="btn btn-sm omnidb__theme__btn--secondary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t$1("script.button_title")) + '"><i class="fas fa-file-import fa-light"></i></button><button id="bt_chart_' + v_tab.id + '" class="btn btn-sm omnidb__theme__btn--secondary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t$1("chart.button_title")) + '"><i class="fas fa-chart-bar fa-light"></i></button><button id="bt_local_history_' + v_tab.id + '" class="btn btn-sm omnidb__theme__btn--secondary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t$1("history.button_title")) + '"><i class="fas fa-code-branch fa-light"></i></button><button id="bt_explain_' + v_tab.id + '" class="dbms_object postgresql_object btn btn-sm omnidb__theme__btn--secondary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t$1("editor.explain")) + '" style="display: none;"><i class="fas fa-search fa-light"></i></button><button id="bt_analyze_' + v_tab.id + '" class="dbms_object postgresql_object btn btn-sm omnidb__theme__btn--secondary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t$1("editor.explain_analyze")) + '" style="display: none;"><i class="fas fa-search-plus fa-light"></i></button><button id="bt_explain_options_' + v_tab.id + '" class="dbms_object postgresql_object btn btn-sm omnidb__theme__btn--secondary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t$1("explain_options.button_title")) + '" style="display: none;"><i class="fas fa-sliders-h fa-light"></i></button><div class="dbms_object postgresql_object omnidb__form-check form-check form-check-inline"><input id="check_autocommit_' + v_tab.id + '" class="form-check-input" type="checkbox" checked="checked"><label class="form-check-label dbms_object postgresql_object custom_checkbox query_info" for="check_autocommit_' + v_tab.id + '">' + escapeHtml(t$1("editor.autocommit")) + '</label></div><div class="dbms_object postgresql_object omnidb__tab-status"><i id="query_tab_status_' + v_tab.id + '" title="' + escapeHtmlAttribute(t$1("query.status_not_connected")) + '" class="fas fa-dot-circle tab-status tab-status-closed dbms_object postgresql_object omnidb__tab-status__icon"></i><span id="query_tab_status_text_' + v_tab.id + '" title="' + escapeHtmlAttribute(t$1("query.status_not_connected")) + '" class="tab-status-text query_info dbms_object postgresql_object ms-1">' + escapeHtml(t$1("query.status_not_connected")) + '</span></div><button id="bt_fetch_more_' + v_tab.id + '" class="btn btn-sm omnidb__theme__btn--secondary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t$1("editor.run")) + '" style="display: none;">' + escapeHtml(t$1("editor.fetch_more")) + '</button><button id="bt_fetch_all_' + v_tab.id + '" class="btn btn-sm omnidb__theme__btn--secondary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t$1("editor.run")) + '" style="display: none;">' + escapeHtml(t$1("editor.fetch_all")) + '</button><button id="bt_commit_' + v_tab.id + '" class="dbms_object dbms_object_hidden postgresql_object btn btn-sm omnidb__theme__btn--primary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t$1("editor.run")) + '" style="display: none;">' + escapeHtml(t$1("editor.commit")) + '</button><button id="bt_rollback_' + v_tab.id + '" class="dbms_object dbms_object_hidden postgresql_object btn btn-sm omnidb__theme__btn--secondary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t$1("editor.run")) + '" style="display: none;">' + escapeHtml(t$1("editor.rollback")) + '</button><button id="bt_cancel_' + v_tab.id + '" class="btn btn-sm btn-danger omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t$1("common.cancel")) + '" style="display: none;">' + escapeHtml(t$1("common.cancel")) + '</button><button id="bt_export_' + v_tab.id + '" class="btn btn-sm omnidb__theme__btn--primary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t$1("editor.export_data")) + '"><i class="far fa-file fa-light"></i></button><select id="sel_export_type_' + v_tab.id + '" class="form-control omnidb__tab-actions__select" style="width: 80px;"><option selected="selected" value="csv">CSV</option><option value="tsv">TSV</option><option value="xlsx">XLSX</option><option value="json">JSON</option><option value="xml">XML</option><option value="md">Markdown</option><option value="sql">SQL</option></select></div></div><div id="query_resize_line_' + v_tab.id + '" class="omnidb__resize-line__container" style="width: 100%; height: 5px; cursor: ns-resize;"><div class="resize_line_horizontal" style="height: 0px;"></div><div style="height:5px;"></div></div><div id="query_result_tabs_container' + v_tab.id + '" class="omnidb__query-result-tabs"><div style="position:absolute;top:0.25rem;right:2.75rem;"><div class="omnidb__switch--explain omnidb__switch--explain--sm float-end me-1" title="' + escapeHtmlAttribute(t$1("editor.toggle_explain_tooltip")) + '"><input id="explainContextToggler' + v_tab.id + '" type="checkbox" class="omnidb__switch--explain--input"><label for="explainContextToggler' + v_tab.id + '" class="omnidb__switch--explain--label"><span><i class="fas fa-th"></i></span></label></div></div><button id="bt_expand_query_result_' + v_tab.id + '" style="position:absolute;top:0.25rem;right:0.25rem;" type="button" class="btn btn-sm omnidb__theme__btn--secondary"><i class="fas fa-expand"></i></button><div id="query_result_tabs_' + v_tab.id + '"></div></div>';
     v_tab.elementDiv.innerHTML = v_html;
     var v_curr_tabs = createTabControl({ p_div: "query_result_tabs_" + v_tab.id });
     var v_selectDataTabFunc = function() {
@@ -24122,6 +24271,10 @@ ${r2.message}`).join("\n\n");
         /** @type {HTMLElement} */
         document.getElementById("bt_analyze_" + v_tab.id)
       ),
+      bt_explain_options: (
+        /** @type {HTMLElement} */
+        document.getElementById("bt_explain_options_" + v_tab.id)
+      ),
       bt_history: (
         /** @type {HTMLElement} */
         document.getElementById("bt_history_" + v_tab.id)
@@ -24237,6 +24390,10 @@ ${r2.message}`).join("\n\n");
     v_tag.bt_history.addEventListener("click", () => showCommandList());
     v_tag.bt_explain.addEventListener("click", () => getExplain(0));
     v_tag.bt_analyze.addEventListener("click", () => getExplain(1));
+    v_tag.bt_explain_options.addEventListener("click", () => {
+      const tree = v_connTabControl.selectedTab.tag.tree;
+      openExplainOptionsDialog(tree && tree.tag && tree.tag.version_num || 0);
+    });
     v_tag.bt_export.addEventListener("click", () => v_tag.exportData());
     document.getElementById("bt_close_command_history_" + v_tab.id).addEventListener(
       "click",
