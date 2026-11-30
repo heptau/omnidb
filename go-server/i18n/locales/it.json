@@ -739,6 +739,7 @@
   "tree.update_records": "Aggiorna record",
   "tree.user_mappings": "Mappature utente",
   "tree.vacuum_table": "Pulisci tabella (VACUUM)",
+  "tree.repack_table": "Ricostruisci tabella (REPACK)",
   "tree.process_list": "Elenco processi",
   "common.query": "Query",
   "connections.create_connections_first": "Crea prima le connessioni.",

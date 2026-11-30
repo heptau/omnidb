@@ -736,6 +736,7 @@
   "tree.update_records": "レコードの更新",
   "tree.user_mappings": "ユーザーマッピング",
   "tree.vacuum_table": "テーブルのVACUUM",
+  "tree.repack_table": "テーブルのREPACK",
   "tree.process_list": "プロセス一覧",
   "common.query": "クエリ",
   "connections.create_connections_first": "先に接続を作成してください。",

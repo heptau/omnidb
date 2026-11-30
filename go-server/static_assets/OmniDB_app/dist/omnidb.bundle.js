@@ -14057,6 +14057,30 @@ ${t2 ? `    <#ArrowNext [${t2}] />
     getProperties
   }, Symbol.toStringTag, { value: "Module" }));
   var i$7, j, tmp, v_list$6, v_node$6, v_options, v_publications, v_tables;
+  function addRepackTableAction(tree) {
+    if (!tree.tag.repack_table) return;
+    var v_actions = tree.contextMenu.cm_table.elements.find(function(e2) {
+      return e2.submenu && e2.submenu.elements.some(function(x2) {
+        return x2.text === t$1("tree.vacuum_table");
+      });
+    });
+    if (!v_actions || v_actions.submenu.elements.some(function(x2) {
+      return x2.text === t$1("tree.repack_table");
+    })) return;
+    var v_idx = v_actions.submenu.elements.findIndex(function(x2) {
+      return x2.text === t$1("tree.vacuum_table");
+    });
+    v_actions.submenu.elements.splice(v_idx + 1, 0, {
+      text: t$1("tree.repack_table"),
+      icon: "fas cm-all fa-recycle",
+      action: function(node) {
+        tabSQLTemplate(
+          t$1("tree.repack_table"),
+          node.tree.tag.repack_table.replace("#table_name#", node.tag.schema + "." + node.text)
+        );
+      }
+    });
+  }
   function tabSQLTemplate(p_tab_name, p_template, p_showTip = true) {
     v_connTabControl.tag.createQueryTab(p_tab_name);
     v_connTabControl.selectedTab.tag.tabControl.selectedTab.tag.editor.setValue(p_template);
@@ -17827,6 +17851,7 @@ ${t2 ? `    <#ArrowNext [${t2}] />
           drop_partition: p_return.v_data.v_database_return.drop_partition,
           vacuum: p_return.v_data.v_database_return.vacuum,
           vacuum_table: p_return.v_data.v_database_return.vacuum_table,
+          repack_table: p_return.v_data.v_database_return.repack_table,
           analyze: p_return.v_data.v_database_return.analyze,
           analyze_table: p_return.v_data.v_database_return.analyze_table,
           delete: p_return.v_data.v_database_return.delete,
@@ -17869,6 +17894,7 @@ ${t2 ? `    <#ArrowNext [${t2}] />
           alter_statistics: p_return.v_data.v_database_return.alter_statistics,
           drop_statistics: p_return.v_data.v_database_return.drop_statistics
         };
+        addRepackTableAction(node.tree);
         node.setText(p_return.v_data.v_database_return.version);
         var node_databases = node.createChildNode(
           t$1("tree.databases"),

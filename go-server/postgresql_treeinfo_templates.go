@@ -1,5 +1,7 @@
 package main
 
+import "strings"
+
 // This file mirrors PostgreSQL.py's ~123 static DDL-wizard templates used
 // by tree_postgresql.py's get_tree_info — the last item of Fáze 8a's
 // PostgreSQL long-tail. These are almost entirely static hint text (with
@@ -899,7 +901,19 @@ TABLE #schema_name#.table_name
 `
 }
 
+// pgTplAlterTable adds PostgreSQL 19's ALTER CONSTRAINT ... [ ENFORCED | NOT
+// ENFORCED ] (now valid for CHECK as well as FOREIGN KEY) on top of the
+// version-specific base template.
 func pgTplAlterTable(verNum int) string {
+	t := pgTplAlterTableBase(verNum)
+	if verNum >= 190000 {
+		const old = "--ALTER CONSTRAINT constraint_name [ DEFERRABLE | NOT DEFERRABLE ] [ INITIALLY DEFERRED | INITIALLY IMMEDIATE ]\n"
+		t = strings.ReplaceAll(t, old, "--ALTER CONSTRAINT constraint_name [ DEFERRABLE | NOT DEFERRABLE ] [ INITIALLY DEFERRED | INITIALLY IMMEDIATE ] [ ENFORCED | NOT ENFORCED ]\n")
+	}
+	return t
+}
+
+func pgTplAlterTableBase(verNum int) string {
 	if verNum < 120000 {
 		return `ALTER TABLE
 --ONLY
@@ -1578,6 +1592,20 @@ func pgTplVacuumTable(verNum int) string {
 `
 }
 
+// pgTplRepackTable is PostgreSQL 19's REPACK (the successor to VACUUM FULL and
+// CLUSTER). Empty below 19 so the client hides the action.
+func pgTplRepackTable(verNum int) string {
+	if verNum < 190000 {
+		return ""
+	}
+	return `REPACK
+--( VERBOSE, ANALYZE, CONCURRENTLY )
+#table_name#
+--(column_name, [, ...])
+--USING INDEX [ index_name ]
+`
+}
+
 const pgTplAnalyze = `ANALYZE`
 
 const pgTplAnalyzeTable = `ANALYZE #table_name#
@@ -1620,9 +1648,20 @@ func pgTplCreatePublication(verNum int) string {
 --WITH ( publish = 'insert, update, delete, truncate' )
 `
 	}
+	if verNum < 190000 {
+		return `CREATE PUBLICATION name
+--FOR TABLE [ ONLY ] table_name [ * ] [, ...]
+--FOR ALL TABLES
+--WITH ( publish = 'insert, update, delete, truncate' )
+--WITH ( publish_via_partition_root = true | false )
+`
+	}
 	return `CREATE PUBLICATION name
 --FOR TABLE [ ONLY ] table_name [ * ] [, ...]
 --FOR ALL TABLES
+--FOR ALL TABLES EXCEPT ( TABLE [ ONLY ] table_name [ * ] [, ...] )
+--FOR ALL SEQUENCES
+--FOR ALL TABLES, ALL SEQUENCES
 --WITH ( publish = 'insert, update, delete, truncate' )
 --WITH ( publish_via_partition_root = true | false )
 `
@@ -1639,10 +1678,24 @@ func pgTplAlterPublication(verNum int) string {
 --RENAME TO new_name
 `
 	}
+	if verNum < 190000 {
+		return `ALTER PUBLICATION #pub_name#
+--ADD TABLE [ ONLY ] table_name [ * ] [, ...]
+--SET TABLE [ ONLY ] table_name [ * ] [, ...]
+--DROP TABLE [ ONLY ] table_name [ * ] [, ...]
+--SET ( publish = 'insert, update, delete, truncate' )
+--SET ( publish_via_partition_root = true | false )
+--OWNER TO { new_owner | CURRENT_USER | SESSION_USER }
+--RENAME TO new_name
+`
+	}
 	return `ALTER PUBLICATION #pub_name#
 --ADD TABLE [ ONLY ] table_name [ * ] [, ...]
 --SET TABLE [ ONLY ] table_name [ * ] [, ...]
 --DROP TABLE [ ONLY ] table_name [ * ] [, ...]
+--SET ALL TABLES
+--SET ALL TABLES EXCEPT ( TABLE [ ONLY ] table_name [ * ] [, ...] )
+--SET ALL SEQUENCES
 --SET ( publish = 'insert, update, delete, truncate' )
 --SET ( publish_via_partition_root = true | false )
 --OWNER TO { new_owner | CURRENT_USER | SESSION_USER }
@@ -1658,7 +1711,9 @@ const pgTplAddPublicationTable = `ALTER PUBLICATION #pub_name# ADD TABLE table_n
 
 const pgTplDropPublicationTable = `ALTER PUBLICATION #pub_name# DROP TABLE #table_name#`
 
-const pgTplCreateSubscription = `CREATE SUBSCRIPTION name
+func pgTplCreateSubscription(verNum int) string {
+	if verNum < 190000 {
+		return `CREATE SUBSCRIPTION name
 CONNECTION 'conninfo'
 PUBLICATION pub_name [, ...]
 --WITH (
@@ -1670,8 +1725,27 @@ PUBLICATION pub_name [, ...]
 --, connect = { true | false }
 --)
 `
+	}
+	return `CREATE SUBSCRIPTION name
+CONNECTION 'conninfo'
+--SERVER server_name   (use instead of CONNECTION)
+PUBLICATION pub_name [, ...]
+--WITH (
+--copy_data = { true | false }
+--, create_slot = { true | false }
+--, enabled = { true | false }
+--, slot_name = 'name'
+--, synchronous_commit = { on | remote_apply | remote_write | local | off }
+--, connect = { true | false }
+--, retain_dead_tuples = { true | false }
+--, max_retention_duration = milliseconds
+--)
+`
+}
 
-const pgTplAlterSubscription = `ALTER SUBSCRIPTION #sub_name#
+func pgTplAlterSubscription(verNum int) string {
+	if verNum < 190000 {
+		return `ALTER SUBSCRIPTION #sub_name#
 --CONNECTION 'conninfo'
 --SET PUBLICATION pub_name [, ...] [ WITH ( refresh = { true | false } ) ]
 --REFRESH PUBLICATION [ WITH ( copy_data = { true | false } ) ]
@@ -1684,6 +1758,27 @@ const pgTplAlterSubscription = `ALTER SUBSCRIPTION #sub_name#
 --OWNER TO { new_owner | CURRENT_USER | SESSION_USER }
 --RENAME TO new_name
 `
+	}
+	return `ALTER SUBSCRIPTION #sub_name#
+--CONNECTION 'conninfo'
+--SERVER server_name
+--SET PUBLICATION pub_name [, ...] [ WITH ( refresh = { true | false } ) ]
+--ADD PUBLICATION pub_name [, ...] [ WITH ( refresh = { true | false } ) ]
+--DROP PUBLICATION pub_name [, ...] [ WITH ( refresh = { true | false } ) ]
+--REFRESH PUBLICATION [ WITH ( copy_data = { true | false } ) ]
+--REFRESH SEQUENCES
+--ENABLE
+--DISABLE
+--SET (
+--slot_name = 'name'
+--, synchronous_commit = { on | remote_apply | remote_write | local | off }
+--, retain_dead_tuples = { true | false }
+--, max_retention_duration = milliseconds
+--)
+--OWNER TO { new_owner | CURRENT_USER | SESSION_USER }
+--RENAME TO new_name
+`
+}
 
 const pgTplDropSubscription = `DROP SUBSCRIPTION #sub_name#
 --CASCADE
@@ -1950,6 +2045,7 @@ func postgresqlTreeInfoTemplates(verNum int) map[string]string {
 		"drop_partition":                 pgTplDropPartition,
 		"vacuum":                         pgTplVacuum(verNum),
 		"vacuum_table":                   pgTplVacuumTable(verNum),
+		"repack_table":                   pgTplRepackTable(verNum),
 		"analyze":                        pgTplAnalyze,
 		"analyze_table":                  pgTplAnalyzeTable,
 		"delete":                         pgTplDelete,
@@ -1963,8 +2059,8 @@ func postgresqlTreeInfoTemplates(verNum int) map[string]string {
 		"drop_publication":               pgTplDropPublication,
 		"add_pubtable":                   pgTplAddPublicationTable,
 		"drop_pubtable":                  pgTplDropPublicationTable,
-		"create_subscription":            pgTplCreateSubscription,
-		"alter_subscription":             pgTplAlterSubscription,
+		"create_subscription":            pgTplCreateSubscription(verNum),
+		"alter_subscription":             pgTplAlterSubscription(verNum),
 		"drop_subscription":              pgTplDropSubscription,
 		"create_fdw":                     pgTplCreateForeignDataWrapper,
 		"alter_fdw":                      pgTplAlterForeignDataWrapper,

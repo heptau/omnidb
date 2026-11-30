@@ -65,6 +65,24 @@ import { v_startEditData } from "./edit_data.js";
 var i, j, tmp, v_disconsiderSchemas, v_list, v_node, v_options, v_publications, v_tables;
 
 
+function addRepackTableAction(tree) {
+	if (!tree.tag.repack_table) return;
+	var v_actions = tree.contextMenu.cm_table.elements.find(function (e) {
+		return e.submenu && e.submenu.elements.some(function (x) { return x.text === t("tree.vacuum_table"); });
+	});
+	if (!v_actions || v_actions.submenu.elements.some(function (x) { return x.text === t("tree.repack_table"); })) return;
+	var v_idx = v_actions.submenu.elements.findIndex(function (x) { return x.text === t("tree.vacuum_table"); });
+	v_actions.submenu.elements.splice(v_idx + 1, 0, {
+		text: t("tree.repack_table"),
+		icon: "fas cm-all fa-recycle",
+		action: function (node) {
+			tabSQLTemplate(t("tree.repack_table"),
+				node.tree.tag.repack_table.replace("#table_name#", node.tag.schema + "." + node.text),
+			);
+		},
+	});
+}
+
 export function tabSQLTemplate(p_tab_name, p_template, p_showTip = true) {
 	v_connTabControl.tag.createQueryTab(p_tab_name);
 	v_connTabControl.selectedTab.tag.tabControl.selectedTab.tag.editor.setValue(p_template);
@@ -4022,6 +4040,7 @@ export function getTreeDetailsPostgresql(node) {
 				drop_partition: p_return.v_data.v_database_return.drop_partition,
 				vacuum: p_return.v_data.v_database_return.vacuum,
 				vacuum_table: p_return.v_data.v_database_return.vacuum_table,
+				repack_table: p_return.v_data.v_database_return.repack_table,
 				analyze: p_return.v_data.v_database_return.analyze,
 				analyze_table: p_return.v_data.v_database_return.analyze_table,
 				delete: p_return.v_data.v_database_return.delete,
@@ -4064,6 +4083,10 @@ export function getTreeDetailsPostgresql(node) {
 				alter_statistics: p_return.v_data.v_database_return.alter_statistics,
 				drop_statistics: p_return.v_data.v_database_return.drop_statistics,
 			};
+
+			// PostgreSQL 19+: REPACK joins the table actions. The server sends an empty
+			// template for older versions, so the entry is only added when it exists.
+			addRepackTableAction(node.tree);
 
 			node.setText(p_return.v_data.v_database_return.version);
 

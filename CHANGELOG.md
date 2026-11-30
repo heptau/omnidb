@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- PostgreSQL 19: the SQL templates follow the new syntax — a **Repack Table** action (`REPACK`, the successor to
+  `VACUUM FULL`/`CLUSTER`, shown only on 19+), `ALL SEQUENCES` / `ALL TABLES EXCEPT` for publications, `REFRESH SEQUENCES`,
+  `SERVER`, `retain_dead_tuples` and `max_retention_duration` for subscriptions, and `ALTER CONSTRAINT … [NOT] ENFORCED`.
 - Modal dialogs (About OmniDB, connection form, settings, …) can be moved by dragging their title bar; the position resets when the dialog is closed and the title bar can't be dragged out of the window.
 
 ### Changed

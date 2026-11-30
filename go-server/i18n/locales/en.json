@@ -739,6 +739,7 @@
   "tree.update_records": "Update Records",
   "tree.user_mappings": "User Mappings",
   "tree.vacuum_table": "Vacuum Table",
+  "tree.repack_table": "Repack Table",
   "tree.process_list": "Process List",
   "common.query": "Query",
   "connections.create_connections_first": "Create connections first.",

@@ -739,6 +739,7 @@
   "tree.update_records": "Aktualizovat záznamy",
   "tree.user_mappings": "Mapování uživatelů",
   "tree.vacuum_table": "Vyčistit tabulku (VACUUM)",
+  "tree.repack_table": "Přebudovat tabulku (REPACK)",
   "tree.process_list": "Seznam procesů",
   "common.query": "Dotaz",
   "connections.create_connections_first": "Nejprve vytvořte připojení.",

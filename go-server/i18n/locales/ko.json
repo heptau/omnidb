@@ -736,6 +736,7 @@
   "tree.update_records": "레코드 업데이트",
   "tree.user_mappings": "사용자 매핑",
   "tree.vacuum_table": "테이블 VACUUM",
+  "tree.repack_table": "테이블 REPACK",
   "tree.process_list": "프로세스 목록",
   "common.query": "쿼리",
   "connections.create_connections_first": "먼저 연결을 생성하세요.",
