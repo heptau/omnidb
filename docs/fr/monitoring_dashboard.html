@@ -207,6 +207,11 @@ son éditeur. Les unités intégrées ne peuvent être ni modifiées ni supprim�
 Ratio</em>, <em>Index Cache Miss Ratio</em>, <em>Seq Scan Ratio</em>, <em>Long Transaction</em>,
 <em>Long Query</em>, <em>Long Autovacuum</em> et <em>Checkpoints</em>. MySQL : <em>Thread
 Count</em>. Elles ne nécessitent rien de supplémentaire à installer dans la base de données.</p>
+<p>PostgreSQL 19 ajoute quatre unités supplémentaires qui ne figurent pas par défaut sur un nouveau tableau de bord —
+cochez-les dans <em>Manage Units</em> : <em>Lock Waits</em> (<code>pg_stat_lock</code>), <em>Recovery Replay Delay</em>
+(<code>pg_stat_recovery</code>), <em>Running REPACK</em> (<code>pg_stat_progress_repack</code>) et
+<em>Autovacuum Priority</em> (<code>pg_stat_autovacuum_scores</code>). Sur un serveur plus ancien, elles indiquent que
+PostgreSQL 19 est requis.</p>
 <h4>Écrire des unités de supervision personnalisées</h4>
 <p>Une unité personnalisée est une unique requête SQL exécutée selon une minuterie — avec la même connexion et les mêmes
 permissions que votre éditeur SQL. Il n’y a pas de langage de script séparé à apprendre.</p>

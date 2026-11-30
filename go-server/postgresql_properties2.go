@@ -196,8 +196,26 @@ func postgresqlPropertiesEventTrigger(db *sql.DB, name string) ([][2]string, err
 	`, name)
 }
 
-// postgresqlPropertiesPublication has no Django-era equivalent.
+// postgresqlPropertiesPublication has no Django-era equivalent. Columns that
+// only exist on newer servers (via-root 13+, generated columns 18+, sequences
+// and EXCEPT lists 19+) are added to the query only there.
 func postgresqlPropertiesPublication(db *sql.DB, name string) ([][2]string, error) {
+	verNum, err := pgServerVersionNum(db)
+	if err != nil {
+		return nil, err
+	}
+	extra := ""
+	if verNum >= 130000 {
+		extra += `, p.pubviaroot as "Publish via Partition Root"`
+	}
+	if verNum >= 180000 {
+		extra += `, case p.pubgencols when 's' then 'stored' else 'none' end as "Publish Generated Columns"`
+	}
+	if verNum >= 190000 {
+		extra += `, p.puballsequences as "All Sequences"` +
+			`, (select string_agg(r.prrelid::regclass::text, ', ' order by r.prrelid::regclass::text)
+			   from pg_publication_rel r where r.prpubid = p.oid and r.prexcept) as "Excluded Tables"`
+	}
 	return pgPropertiesFromRow(db, `
 		select p.pubname as "Publication",
 			   p.oid as "OID",
@@ -206,7 +224,7 @@ func postgresqlPropertiesPublication(db *sql.DB, name string) ([][2]string, erro
 			   p.pubinsert as "Insert",
 			   p.pubupdate as "Update",
 			   p.pubdelete as "Delete",
-			   p.pubtruncate as "Truncate"
+			   p.pubtruncate as "Truncate"`+extra+`
 		from pg_publication p
 		where quote_ident(p.pubname) = $1
 	`, name)
@@ -215,8 +233,20 @@ func postgresqlPropertiesPublication(db *sql.DB, name string) ([][2]string, erro
 // postgresqlPropertiesSubscription has no Django-era equivalent. Same
 // superuser-visibility note as postgresqlSubscriptions: a non-owner,
 // non-superuser connection simply sees no row here (pgPropertiesFromRow's
-// "object does not exist anymore" error), not a crash.
+// "object does not exist anymore" error), not a crash. PostgreSQL 19 adds the
+// foreign-server connection and the dead-tuple retention settings.
 func postgresqlPropertiesSubscription(db *sql.DB, name string) ([][2]string, error) {
+	verNum, err := pgServerVersionNum(db)
+	if err != nil {
+		return nil, err
+	}
+	extra := ""
+	if verNum >= 190000 {
+		extra += `, (select srvname from pg_foreign_server where oid = s.subserver) as "Server"` +
+			`, s.subretaindeadtuples as "Retain Dead Tuples"` +
+			`, s.submaxretention as "Max Retention Duration (ms)"` +
+			`, s.subretentionactive as "Retention Active"`
+	}
 	return pgPropertiesFromRow(db, `
 		select s.subname as "Subscription",
 			   s.oid as "OID",
@@ -224,7 +254,7 @@ func postgresqlPropertiesSubscription(db *sql.DB, name string) ([][2]string, err
 			   s.subenabled as "Enabled",
 			   s.subconninfo as "Connection Info",
 			   s.subslotname as "Slot Name",
-			   array_to_string(s.subpublications, ',') as "Publications"
+			   array_to_string(s.subpublications, ',') as "Publications"`+extra+`
 		from pg_subscription s
 		inner join pg_database d on d.oid = s.subdbid
 		where d.datname = current_database()

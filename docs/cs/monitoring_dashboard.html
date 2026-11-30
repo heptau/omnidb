@@ -207,6 +207,11 @@ skrývat.</li>
 Ratio</em>, <em>Index Cache Miss Ratio</em>, <em>Seq Scan Ratio</em>, <em>Long Transaction</em>,
 <em>Long Query</em>, <em>Long Autovacuum</em> a <em>Checkpoints</em>. MySQL: <em>Thread
 Count</em>. Nevyžadují v databázi instalovat nic navíc.</p>
+<p>PostgreSQL 19 přidává čtyři další jednotky, které se na nový dashboard nepřidávají automaticky — zaškrtněte je
+v <em>Manage Units</em>: <em>Lock Waits</em> (<code>pg_stat_lock</code>), <em>Recovery Replay Delay</em>
+(<code>pg_stat_recovery</code>), <em>Running REPACK</em> (<code>pg_stat_progress_repack</code>) a
+<em>Autovacuum Priority</em> (<code>pg_stat_autovacuum_scores</code>). Na starším serveru hlásí, že je potřeba
+PostgreSQL 19.</p>
 <h4>Psaní vlastních monitorovacích jednotek</h4>
 <p>Vlastní jednotka je jediný SQL dotaz, který se spouští podle časovače — se stejným připojením
 a oprávněními, jaké má váš SQL editor. Není potřeba se učit žádný zvláštní skriptovací jazyk.</p>

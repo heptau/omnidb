@@ -426,23 +426,55 @@ func postgresqlDDLEventTrigger(db *sql.DB, name string) (string, error) {
 
 // postgresqlDDLPublication synthesizes a CREATE PUBLICATION statement,
 // reusing the existing postgresqlPublicationTables list (postgresql_replication.go)
-// instead of re-querying pg_publication_tables here.
+// instead of re-querying pg_publication_tables here. PostgreSQL 13+ adds
+// publish_via_partition_root, 18+ publish_generated_columns and 19+ ALL
+// SEQUENCES / ALL TABLES EXCEPT; each is emitted only where the server has it.
 func postgresqlDDLPublication(db *sql.DB, name string) (string, error) {
-	var allTables, insert, update, delete, truncate bool
-	err := db.QueryRow(`
-		select puballtables, pubinsert, pubupdate, pubdelete, pubtruncate
-		from pg_publication
-		where quote_ident(pubname) = $1
-	`, name).Scan(&allTables, &insert, &update, &delete, &truncate)
+	verNum, err := pgServerVersionNum(db)
+	if err != nil {
+		return "", err
+	}
+	cols := "false as viaroot, 'n' as gencols, false as allseq, null::text as excluded"
+	if verNum >= 130000 {
+		cols = "p.pubviaroot as viaroot, 'n' as gencols, false as allseq, null::text as excluded"
+	}
+	if verNum >= 180000 {
+		cols = "p.pubviaroot as viaroot, p.pubgencols::text as gencols, false as allseq, null::text as excluded"
+	}
+	if verNum >= 190000 {
+		cols = `p.pubviaroot as viaroot, p.pubgencols::text as gencols, p.puballsequences as allseq,
+			(select string_agg(r.prrelid::regclass::text, ', ' order by r.prrelid::regclass::text)
+			   from pg_publication_rel r where r.prpubid = p.oid and r.prexcept) as excluded`
+	}
+	var allTables, insert, update, delete, truncate, viaRoot, allSequences bool
+	var genCols string
+	var excluded sql.NullString
+	err = db.QueryRow(`
+		select p.puballtables, p.pubinsert, p.pubupdate, p.pubdelete, p.pubtruncate, `+cols+`
+		from pg_publication p
+		where quote_ident(p.pubname) = $1
+	`, name).Scan(&allTables, &insert, &update, &delete, &truncate, &viaRoot, &genCols, &allSequences, &excluded)
 	if err != nil {
 		return "", err
 	}
 
 	var b strings.Builder
 	b.WriteString("CREATE PUBLICATION " + name)
-	if allTables {
-		b.WriteString("\n    FOR ALL TABLES")
-	} else {
+	switch {
+	case allTables || allSequences:
+		var parts []string
+		if allTables {
+			clause := "ALL TABLES"
+			if excluded.Valid && excluded.String != "" {
+				clause += " EXCEPT (TABLE " + excluded.String + ")"
+			}
+			parts = append(parts, clause)
+		}
+		if allSequences {
+			parts = append(parts, "ALL SEQUENCES")
+		}
+		b.WriteString("\n    FOR " + strings.Join(parts, ", "))
+	default:
 		tables, err := postgresqlPublicationTables(db, name)
 		if err != nil {
 			return "", err
@@ -464,30 +496,59 @@ func postgresqlDDLPublication(db *sql.DB, name string) (string, error) {
 	if truncate {
 		actions = append(actions, "truncate")
 	}
-	b.WriteString("\n    WITH (publish = '" + strings.Join(actions, ",") + "');")
+	opts := []string{"publish = '" + strings.Join(actions, ",") + "'"}
+	if viaRoot {
+		opts = append(opts, "publish_via_partition_root = true")
+	}
+	if genCols == "s" {
+		opts = append(opts, "publish_generated_columns = stored")
+	}
+	b.WriteString("\n    WITH (" + strings.Join(opts, ", ") + ");")
 	return b.String(), nil
 }
 
 // postgresqlDDLSubscription synthesizes a CREATE SUBSCRIPTION statement.
 // subconninfo is masked to non-superusers by Postgres itself (returned as
-// an empty string) — nothing extra to hide here.
+// an empty string) — nothing extra to hide here. On PostgreSQL 19 a
+// subscription can take its connection from a foreign server (SERVER instead
+// of CONNECTION) and carries the dead-tuple retention settings.
 func postgresqlDDLSubscription(db *sql.DB, name string) (string, error) {
-	var connInfo, slotName, publications string
-	var enabled bool
-	err := db.QueryRow(`
-		select quote_literal(s.subconninfo), s.subenabled, coalesce(quote_literal(s.subslotname), 'NONE'),
-			   (select string_agg(quote_ident(pub), ', ') from unnest(s.subpublications) as pub)
-		from pg_subscription s
-		inner join pg_database d on d.oid = s.subdbid
-		where d.datname = current_database() and quote_ident(s.subname) = $1
-	`, name).Scan(&connInfo, &enabled, &slotName, &publications)
+	verNum, err := pgServerVersionNum(db)
 	if err != nil {
 		return "", err
 	}
-	return fmt.Sprintf(
-		"CREATE SUBSCRIPTION %s\n    CONNECTION %s\n    PUBLICATION %s\n    WITH (slot_name = %s, enabled = %t);",
-		name, connInfo, publications, slotName, enabled,
-	), nil
+	cols := "null::text as server, false as retain, 0::bigint as maxret"
+	if verNum >= 190000 {
+		cols = "(select quote_ident(srvname) from pg_foreign_server where oid = s.subserver) as server, s.subretaindeadtuples as retain, s.submaxretention::bigint as maxret"
+	}
+	var connInfo, slotName, publications string
+	var enabled, retain bool
+	var server sql.NullString
+	var maxRet int64
+	err = db.QueryRow(`
+		select coalesce(quote_literal(s.subconninfo), ''), s.subenabled, coalesce(quote_literal(s.subslotname), 'NONE'),
+			   (select string_agg(quote_ident(pub), ', ') from unnest(s.subpublications) as pub), `+cols+`
+		from pg_subscription s
+		inner join pg_database d on d.oid = s.subdbid
+		where d.datname = current_database() and quote_ident(s.subname) = $1
+	`, name).Scan(&connInfo, &enabled, &slotName, &publications, &server, &retain, &maxRet)
+	if err != nil {
+		return "", err
+	}
+	source := "CONNECTION " + connInfo
+	if server.Valid && server.String != "" {
+		source = "SERVER " + server.String
+	}
+	// The slot already exists (or there is none), so re-running this must not
+	// try to create one: "slot_name = NONE" is even rejected without it.
+	opts := fmt.Sprintf("slot_name = %s, create_slot = false, enabled = %t", slotName, enabled)
+	if retain {
+		opts += ", retain_dead_tuples = true"
+	}
+	if maxRet > 0 {
+		opts += fmt.Sprintf(", max_retention_duration = %d", maxRet)
+	}
+	return fmt.Sprintf("CREATE SUBSCRIPTION %s\n    %s\n    PUBLICATION %s\n    WITH (%s);", name, source, publications, opts), nil
 }
 
 // postgresqlDDLStatistic mirrors PostgreSQL's own pg_get_statisticsobjdef —

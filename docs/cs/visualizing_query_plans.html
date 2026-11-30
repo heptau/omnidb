@@ -157,6 +157,11 @@ příkaz <code>EXPLAIN (ANALYZE, BUFFERS)</code>. Pozor, tento příkaz dotaz sk
 vizualizace navíc zobrazí mnohem více informací a ceny už nejsou odhadované
 jako u příkazu <code>EXPLAIN</code>, ale skutečné.</p>
 <p><img alt="The textual Explain Analyze view" src="../assets/img/ui-explain-analyze-text.webp"/></p>
+<p>Tlačítko <em>Explain options</em> vedle nich určuje, jaké volby obě tlačítka používají:
+<code>VERBOSE</code>, <code>COSTS</code>, <code>BUFFERS</code>, <code>TIMING</code>, <code>SETTINGS</code>,
+<code>WAL</code>, <code>MEMORY</code>, <code>SERIALIZE</code>, <code>GENERIC_PLAN</code> a v PostgreSQL 19
+<code>IO</code>. Volby, které připojený server nepodporuje, jsou vypnuté a výběr se pamatuje v prohlížeči. S výchozím
+nastavením tlačítka posílají totéž co vždy.</p>
 <h4>Stromová vizualizace</h4>
 <p>Oba režimy, <em>Explain</em> i <em>Explain Analyze</em>, dokážou textový výstup zobrazit
 také graficky jako <em>stromový</em> diagram. Každý kruh představuje uzel provedený

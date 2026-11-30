@@ -157,6 +157,11 @@ barre est sombre et large.</p>
 visualisation textuelle affiche beaucoup plus d’informations, et les coûts ne sont plus des estimations comme
 avec la commande <code>EXPLAIN</code> ; ce sont des coûts réels.</p>
 <p><img alt="The textual Explain Analyze view" src="../assets/img/ui-explain-analyze-text.webp"/></p>
+<p>Le bouton <em>Explain options</em> placé à côté choisit les options utilisées par les deux boutons :
+<code>VERBOSE</code>, <code>COSTS</code>, <code>BUFFERS</code>, <code>TIMING</code>, <code>SETTINGS</code>,
+<code>WAL</code>, <code>MEMORY</code>, <code>SERIALIZE</code>, <code>GENERIC_PLAN</code> et, sous PostgreSQL 19,
+<code>IO</code>. Les options que le serveur connecté ne prend pas en charge sont désactivées et le choix est mémorisé
+dans le navigateur. Avec les valeurs par défaut, les boutons envoient ce qu’ils ont toujours envoyé.</p>
 <h4>Visualisation en arbre</h4>
 <p>Les modes <em>Explain</em> et <em>Explain Analyze</em> peuvent également représenter graphiquement la sortie
 textuelle sous forme de diagramme en <em>arbre</em>. Chaque cercle représente un nœud exécuté par le plan de la

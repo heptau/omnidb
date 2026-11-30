@@ -148,6 +148,11 @@
 <p><img alt="The textual Explain view" src="../assets/img/ui-explain-text.webp"/></p>
 <p>Wenn Sie auf die Schaltfläche <em>Explain Analyze</em> klicken, führt OmniDB einen <code>EXPLAIN (ANALYZE, BUFFERS)</code>-Befehl für Ihre Abfrage aus. Beachten Sie, dass dieser Befehl die Abfrage tatsächlich ausführt. Die textuelle Visualisierung zeigt zudem viel mehr Informationen an, und die Kosten sind keine Schätzungen wie bei denen des <code>EXPLAIN</code>-Befehls — es sind tatsächliche Kosten.</p>
 <p><img alt="The textual Explain Analyze view" src="../assets/img/ui-explain-analyze-text.webp"/></p>
+<p>Die Schaltfläche <em>Explain options</em> daneben legt fest, welche Optionen beide Schaltflächen verwenden:
+<code>VERBOSE</code>, <code>COSTS</code>, <code>BUFFERS</code>, <code>TIMING</code>, <code>SETTINGS</code>,
+<code>WAL</code>, <code>MEMORY</code>, <code>SERIALIZE</code>, <code>GENERIC_PLAN</code> und, ab PostgreSQL 19,
+<code>IO</code>. Optionen, die der verbundene Server nicht unterstützt, sind deaktiviert; die Auswahl wird im Browser
+gespeichert. Mit den Standardwerten senden die Schaltflächen, was sie schon immer gesendet haben.</p>
 <h4>Baum-Visualisierung</h4>
 <p>Beide Modi — <em>Explain</em> und <em>Explain Analyze</em> — können die textuelle Ausgabe auch grafisch als <em>Baumdiagramm</em> darstellen. Jeder Kreis repräsentiert einen vom Abfrageplan ausgeführten Knoten; je größer der Kreis, desto höher die Kosten.</p>
 <p><img alt="The plan as a tree diagram" src="../assets/img/ui-explain-tree1.webp"/></p>

@@ -213,6 +213,11 @@ mostrate o nascoste.</li>
 Ratio</em>, <em>Index Cache Miss Ratio</em>, <em>Seq Scan Ratio</em>, <em>Long Transaction</em>,
 <em>Long Query</em>, <em>Long Autovacuum</em> e <em>Checkpoints</em>. MySQL: <em>Thread
 Count</em>. Non richiedono nulla di aggiuntivo installato nel database.</p>
+<p>PostgreSQL 19 aggiunge quattro unità che non sono presenti per impostazione predefinita in un nuovo dashboard —
+selezionatele in <em>Manage Units</em>: <em>Lock Waits</em> (<code>pg_stat_lock</code>), <em>Recovery Replay Delay</em>
+(<code>pg_stat_recovery</code>), <em>Running REPACK</em> (<code>pg_stat_progress_repack</code>) e
+<em>Autovacuum Priority</em> (<code>pg_stat_autovacuum_scores</code>). Su un server più vecchio segnalano che è
+richiesto PostgreSQL 19.</p>
 <h4>Scrivere unità di monitoraggio personalizzate</h4>
 <p>Un’unità personalizzata è una singola query SQL eseguita a intervalli — con la stessa
 connessione e gli stessi permessi del tuo editor SQL. Non c’è nessun linguaggio di scripting

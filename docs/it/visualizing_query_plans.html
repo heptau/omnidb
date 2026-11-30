@@ -159,6 +159,11 @@ effettivamente la query. Inoltre, la visualizzazione testuale mostrerà molte
 più informazioni, e i costi non saranno stimati come quelli forniti dal
 comando <code>EXPLAIN</code>, ma reali.</p>
 <p><img alt="The textual Explain Analyze view" src="../assets/img/ui-explain-analyze-text.webp"/></p>
+<p>Il pulsante <em>Explain options</em> accanto ad essi sceglie le opzioni usate da entrambi i pulsanti:
+<code>VERBOSE</code>, <code>COSTS</code>, <code>BUFFERS</code>, <code>TIMING</code>, <code>SETTINGS</code>,
+<code>WAL</code>, <code>MEMORY</code>, <code>SERIALIZE</code>, <code>GENERIC_PLAN</code> e, in PostgreSQL 19,
+<code>IO</code>. Le opzioni che il server connesso non supporta sono disattivate e la scelta viene ricordata nel
+browser. Con i valori predefiniti i pulsanti inviano ciò che hanno sempre inviato.</p>
 <h4>Visualizzazione ad albero</h4>
 <p>Sia la modalità <em>Spiega</em> che <em>Spiega ed Esegui</em> possono anche rappresentare
 graficamente l’output testuale in un diagramma ad <em>albero</em>. Ogni cerchio

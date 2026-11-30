@@ -111,4 +111,98 @@ func TestPostgreSQLVersionGatedBehaviour(t *testing.T) {
 			}
 		}
 	})
+
+	t.Run("publication and subscription DDL round-trip", func(t *testing.T) {
+		cleanup := func() {
+			db.Exec(`drop subscription if exists zz_sub`)
+			db.Exec(`drop publication if exists zz_pub`)
+			db.Exec(`drop publication if exists zz_pub_seq`)
+			db.Exec(`drop schema if exists zz_rep cascade`)
+		}
+		cleanup()
+		defer cleanup()
+		stmts := []string{`create schema zz_rep`, `create table zz_rep.a (id int primary key)`, `create table zz_rep.b (id int primary key)`}
+		if verNum >= 130000 {
+			stmts = append(stmts, `create publication zz_pub for table zz_rep.a with (publish_via_partition_root = true)`)
+		} else {
+			stmts = append(stmts, `create publication zz_pub for table zz_rep.a`)
+		}
+		if verNum >= 190000 {
+			stmts = append(stmts, `create publication zz_pub_seq for all tables except (table zz_rep.b), all sequences`)
+		}
+		for _, q := range stmts {
+			if _, err := db.Exec(q); err != nil {
+				t.Fatalf("%s: %v", q, err)
+			}
+		}
+
+		roundTrip := func(pub string, want ...string) {
+			ddl, err := postgresqlDDLPublication(db, pub)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, w := range want {
+				if !strings.Contains(ddl, w) {
+					t.Errorf("%s DDL missing %q:\n%s", pub, w, ddl)
+				}
+			}
+			if _, err := db.Exec(`drop publication ` + pub); err != nil {
+				t.Fatal(err)
+			}
+			if _, err := db.Exec(ddl); err != nil {
+				t.Errorf("%s DDL does not run: %v\n%s", pub, err, ddl)
+			}
+		}
+		if verNum >= 130000 {
+			roundTrip("zz_pub", "FOR TABLE zz_rep.a", "publish_via_partition_root = true")
+		} else {
+			roundTrip("zz_pub", "FOR TABLE zz_rep.a")
+		}
+		if verNum >= 190000 {
+			roundTrip("zz_pub_seq", "FOR ALL TABLES EXCEPT (TABLE zz_rep.b), ALL SEQUENCES")
+			props, err := postgresqlPropertiesPublication(db, "zz_pub_seq")
+			if err != nil {
+				t.Fatal(err)
+			}
+			got := map[string]string{}
+			for _, kv := range props {
+				got[kv[0]] = kv[1]
+			}
+			if got["Excluded Tables"] != "zz_rep.b" || got["All Sequences"] == "" {
+				t.Errorf("publication properties lack the PG19 fields: %v", props)
+			}
+		}
+
+		if verNum >= 190000 {
+			if _, err := db.Exec(`create subscription zz_sub connection 'dbname=postgres' publication zz_pub with (connect = false, slot_name = NONE, enabled = false, retain_dead_tuples = true, max_retention_duration = 5000)`); err != nil {
+				t.Fatalf("create subscription: %v", err)
+			}
+			ddl, err := postgresqlDDLSubscription(db, "zz_sub")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !strings.Contains(ddl, "retain_dead_tuples = true") || !strings.Contains(ddl, "max_retention_duration = 5000") {
+				t.Errorf("subscription DDL lost the PG19 settings:\n%s", ddl)
+			}
+			if _, err := db.Exec(`drop subscription zz_sub`); err != nil {
+				t.Fatal(err)
+			}
+			if _, err := db.Exec(ddl); err != nil {
+				t.Errorf("subscription DDL does not run: %v\n%s", err, ddl)
+			}
+			props, err := postgresqlPropertiesSubscription(db, "zz_sub")
+			if err != nil {
+				t.Fatal(err)
+			}
+			found := false
+			for _, kv := range props {
+				if kv[0] == "Max Retention Duration (ms)" && kv[1] == "5000" {
+					found = true
+				}
+			}
+			if !found {
+				t.Errorf("subscription properties lack the retention settings: %v", props)
+			}
+		}
+	})
 }

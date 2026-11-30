@@ -157,6 +157,11 @@ consulta. Além disso, a visualização textual mostrará muito mais informaç�
 custos não são estimados como os fornecidos pelo comando <code>EXPLAIN</code>; são
 custos reais.</p>
 <p><img alt="The textual Explain Analyze view" src="../assets/img/ui-explain-analyze-text.webp"/></p>
+<p>O botão <em>Explain options</em> ao lado escolhe as opções que ambos os botões usam:
+<code>VERBOSE</code>, <code>COSTS</code>, <code>BUFFERS</code>, <code>TIMING</code>, <code>SETTINGS</code>,
+<code>WAL</code>, <code>MEMORY</code>, <code>SERIALIZE</code>, <code>GENERIC_PLAN</code> e, no PostgreSQL 19,
+<code>IO</code>. As opções que o servidor ligado não suporta ficam desativadas e a escolha é lembrada no navegador.
+Com os valores por omissão, os botões enviam o que sempre enviaram.</p>
 <h4>Visualização em árvore</h4>
 <p>Tanto o modo <em>Explain</em> como o <em>Explain Analyze</em> também podem representar graficamente a
 saída textual num diagrama em <em>árvore</em>. Cada círculo representa um nó executado pelo

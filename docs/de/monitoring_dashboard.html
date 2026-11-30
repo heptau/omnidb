@@ -213,6 +213,11 @@ ausblenden.</li>
 Ratio</em>, <em>Index Cache Miss Ratio</em>, <em>Seq Scan Ratio</em>, <em>Long Transaction</em>,
 <em>Long Query</em>, <em>Long Autovacuum</em> und <em>Checkpoints</em>. MySQL: <em>Thread
 Count</em>. Sie benötigen keine zusätzlichen Installationen in der Datenbank.</p>
+<p>PostgreSQL 19 bringt vier weitere Units mit, die nicht automatisch in ein neues Dashboard aufgenommen werden —
+aktivieren Sie sie unter <em>Manage Units</em>: <em>Lock Waits</em> (<code>pg_stat_lock</code>),
+<em>Recovery Replay Delay</em> (<code>pg_stat_recovery</code>), <em>Running REPACK</em>
+(<code>pg_stat_progress_repack</code>) und <em>Autovacuum Priority</em> (<code>pg_stat_autovacuum_scores</code>).
+Auf einem älteren Server melden sie, dass PostgreSQL 19 erforderlich ist.</p>
 <h4>Eigene Überwachungseinheiten schreiben</h4>
 <p>Eine eigene Einheit ist eine einzelne SQL-Abfrage, die zeitgesteuert läuft — mit derselben Verbindung
 und denselben Berechtigungen wie Ihr SQL-Editor. Eine separate Skriptsprache müssen Sie nicht lernen.</p>

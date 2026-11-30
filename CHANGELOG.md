@@ -22,6 +22,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- PostgreSQL: the properties and generated DDL of publications and subscriptions know the newer settings — publish via
+  partition root (13+), published generated columns (18+), `ALL SEQUENCES` and `ALL TABLES EXCEPT` (19+), and for
+  subscriptions the foreign `SERVER` connection and the retention settings (19+). The subscription DDL now also sets
+  `create_slot = false`, since its slot already exists.
 - Editor autocomplete knows the keywords `CONCURRENTLY`, `ENFORCED`, `NULLS`, `REPACK`, `RESPECT`, `SEQUENCES`,
   `SERIALIZE` and `WAIT`.
 - Live PostgreSQL integration tests for the version-gated behaviour (`go test -run PostgreSQL` with
