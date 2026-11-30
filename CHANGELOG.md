@@ -12,6 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - PostgreSQL 19: the SQL templates follow the new syntax — a **Repack Table** action (`REPACK`, the successor to
   `VACUUM FULL`/`CLUSTER`, shown only on 19+), `ALL SEQUENCES` / `ALL TABLES EXCEPT` for publications, `REFRESH SEQUENCES`,
   `SERVER`, `retain_dead_tuples` and `max_retention_duration` for subscriptions, and `ALTER CONSTRAINT … [NOT] ENFORCED`.
+- PostgreSQL 19 monitoring units, available from "Manage Units" (not added to existing dashboards): **Lock Waits**
+  (`pg_stat_lock`), **Recovery Replay Delay** (`pg_stat_recovery`), **Running REPACK** (`pg_stat_progress_repack`) and
+  **Autovacuum Priority** (`pg_stat_autovacuum_scores`). On an older server they report that PostgreSQL 19 is required.
 - Modal dialogs (About OmniDB, connection form, settings, …) can be moved by dragging their title bar; the position resets when the dialog is closed and the title bar can't be dragged out of the window.
 
 ### Changed

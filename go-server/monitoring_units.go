@@ -581,6 +581,103 @@ func pgCheckpointsData(db *sql.DB, previous map[string]any) (map[string]any, err
 	return dataResult("Checkpoints", diff, map[string]any{"current_checkpoints": current}), nil
 }
 
+// --- PostgreSQL 19 built-in units (ids 16-19) ---
+//
+// These read views that only exist on PostgreSQL 19+ (pg_stat_lock,
+// pg_stat_recovery, pg_stat_progress_repack, pg_stat_autovacuum_scores), so
+// they are not Default: a new dashboard stays the same on every server, and
+// the user adds them from the unit list. On an older server they fail with a
+// clear message instead of a "relation does not exist" error.
+
+const pg19VersionNum = 190000
+
+func pgRequire19(db *sql.DB, what string) error {
+	verNum, err := pgServerVersionNum(db)
+	if err != nil {
+		return err
+	}
+	if verNum < pg19VersionNum {
+		return fmt.Errorf("%s requires PostgreSQL 19 or newer", what)
+	}
+	return nil
+}
+
+func pgLockWaitsChart(db *sql.DB) (map[string]any, error) {
+	return lineChart(true, "Lock Waits", "Waits per interval", nil, false), nil
+}
+
+// pgLockWaitsData reports how many lock waits (all lock types) happened since
+// the previous poll; pg_stat_lock.waits is a cumulative counter.
+func pgLockWaitsData(db *sql.DB, previous map[string]any) (map[string]any, error) {
+	if err := pgRequire19(db, "Lock Waits (pg_stat_lock)"); err != nil {
+		return nil, err
+	}
+	var current int64
+	if err := db.QueryRow(`SELECT coalesce(sum(waits), 0)::bigint FROM pg_stat_lock`).Scan(&current); err != nil {
+		return nil, err
+	}
+	var diff int64
+	if previous != nil {
+		diff = current - int64ish(previous["current_waits"])
+		if diff < 0 { // statistics were reset in between
+			diff = 0
+		}
+	}
+	return dataResult("Lock Waits", diff, map[string]any{"current_waits": current}), nil
+}
+
+func pgRecoveryReplayDelayChart(db *sql.DB) (map[string]any, error) {
+	return lineChart(true, "Recovery Replay Delay", "Seconds", nil, false), nil
+}
+
+// pgRecoveryReplayDelayData is the age of the last transaction replayed during
+// recovery; 0 on a primary (pg_stat_recovery has no row outside recovery).
+func pgRecoveryReplayDelayData(db *sql.DB, previous map[string]any) (map[string]any, error) {
+	if err := pgRequire19(db, "Recovery Replay Delay (pg_stat_recovery)"); err != nil {
+		return nil, err
+	}
+	var seconds any
+	if err := db.QueryRow(`
+		SELECT coalesce(round(extract(epoch FROM (now() - max(recovery_last_xact_time)))::numeric, 2), 0.0)
+		FROM pg_stat_recovery
+	`).Scan(&seconds); err != nil {
+		return nil, err
+	}
+	return dataResult("Seconds", seconds, nil), nil
+}
+
+func pgRepackActiveChart(db *sql.DB) (map[string]any, error) {
+	return lineChart(true, "Running REPACK / CLUSTER / VACUUM FULL", "Operations", nil, false), nil
+}
+
+func pgRepackActiveData(db *sql.DB, previous map[string]any) (map[string]any, error) {
+	if err := pgRequire19(db, "Running REPACK (pg_stat_progress_repack)"); err != nil {
+		return nil, err
+	}
+	var count any
+	if err := db.QueryRow(`SELECT count(*) FROM pg_stat_progress_repack`).Scan(&count); err != nil {
+		return nil, err
+	}
+	return dataResult("Operations", count, nil), nil
+}
+
+func pgAutovacuumScoreChart(db *sql.DB) (map[string]any, error) {
+	return lineChart(true, "Autovacuum Priority (highest table score)", "Score", nil, false), nil
+}
+
+// pgAutovacuumScoreData is the highest autovacuum score of any table (the
+// value autovacuum sorts by in PostgreSQL 19); above 1 a table is due.
+func pgAutovacuumScoreData(db *sql.DB, previous map[string]any) (map[string]any, error) {
+	if err := pgRequire19(db, "Autovacuum Priority (pg_stat_autovacuum_scores)"); err != nil {
+		return nil, err
+	}
+	var score any
+	if err := db.QueryRow(`SELECT coalesce(round(max(score)::numeric, 2), 0.0) FROM pg_stat_autovacuum_scores`).Scan(&score); err != nil {
+		return nil, err
+	}
+	return dataResult("Score", score, nil), nil
+}
+
 // --- MySQL built-in unit (id 0) ---
 
 func mysqlThreadCountChart(db *sql.DB) (map[string]any, error) {
@@ -630,5 +727,9 @@ var builtinMonitoringUnits = []monitoringUnitDef{
 	{ID: 13, PluginName: "postgresql", DBMS: "postgresql", Title: "Long Query", Type: "timeseries", Interval: 10, Default: true, Chart: pgLongQueryChart, Data: pgLongQueryData},
 	{ID: 14, PluginName: "postgresql", DBMS: "postgresql", Title: "Long Autovacuum", Type: "timeseries", Interval: 10, Default: true, Chart: pgLongAutovacuumChart, Data: pgLongAutovacuumData},
 	{ID: 15, PluginName: "postgresql", DBMS: "postgresql", Title: "Checkpoints", Type: "timeseries", Interval: 10, Default: true, Chart: pgCheckpointsChart, Data: pgCheckpointsData},
+	{ID: 16, PluginName: "postgresql", DBMS: "postgresql", Title: "Lock Waits (PostgreSQL 19+)", Type: "timeseries", Interval: 10, Default: false, Chart: pgLockWaitsChart, Data: pgLockWaitsData},
+	{ID: 17, PluginName: "postgresql", DBMS: "postgresql", Title: "Recovery Replay Delay (PostgreSQL 19+)", Type: "timeseries", Interval: 10, Default: false, Chart: pgRecoveryReplayDelayChart, Data: pgRecoveryReplayDelayData},
+	{ID: 18, PluginName: "postgresql", DBMS: "postgresql", Title: "Running REPACK (PostgreSQL 19+)", Type: "timeseries", Interval: 10, Default: false, Chart: pgRepackActiveChart, Data: pgRepackActiveData},
+	{ID: 19, PluginName: "postgresql", DBMS: "postgresql", Title: "Autovacuum Priority (PostgreSQL 19+)", Type: "timeseries", Interval: 10, Default: false, Chart: pgAutovacuumScoreChart, Data: pgAutovacuumScoreData},
 	{ID: 0, PluginName: "mysql", DBMS: "mysql", Title: "Thread Count", Type: "timeseries", Interval: 10, Default: true, Chart: mysqlThreadCountChart, Data: mysqlThreadCountData},
 }
