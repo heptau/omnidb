@@ -11,6 +11,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Modal dialogs (About OmniDB, connection form, settings, …) can be moved by dragging their title bar; the position resets when the dialog is closed and the title bar can't be dragged out of the window.
 
+### Changed
+
+- PostgreSQL: the server version is now also sent to the client as the numeric `server_version_num`, and the two duplicate
+  server-version helpers in the backend were merged into one (groundwork for PostgreSQL 19 support).
+
+### Fixed
+
+- PostgreSQL: the major version is now recognised for pre-release servers (`19devel`, `19beta1`, `19rc1`), which previously
+  broke the version-gated tree nodes and documentation links.
+- PostgreSQL 18+: generated DDL no longer emits a duplicate `ADD CONSTRAINT … NOT NULL` for the new catalogued NOT NULL
+  constraints, and virtual generated columns are rendered as `GENERATED ALWAYS AS (…)` instead of losing the expression.
+
 ## [5.5.2] - 2026-11-27
 
 ### Added

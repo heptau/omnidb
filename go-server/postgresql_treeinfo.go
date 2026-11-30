@@ -27,6 +27,9 @@ func postgresqlTreeInfo(db *sql.DB) (map[string]any, error) {
 	out := map[string]any{
 		"v_database": databaseName,
 		"version":    version,
+		// Numeric server_version_num so the client can gate features without
+		// parsing the version string (which breaks on "19devel"/"19beta1").
+		"version_num": verNum,
 	}
 	for k, v := range postgresqlTreeInfoTemplates(verNum) {
 		out[k] = v

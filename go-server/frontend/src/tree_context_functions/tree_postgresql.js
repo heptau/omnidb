@@ -3939,6 +3939,7 @@ export function getTreeDetailsPostgresql(node) {
 
 			node.tree.tag = {
 				version: p_return.v_data.v_database_return.version,
+				version_num: p_return.v_data.v_database_return.version_num,
 				//superuser: p_return.v_data.v_database_return.superuser,
 				create_role: p_return.v_data.v_database_return.create_role,
 				alter_role: p_return.v_data.v_database_return.alter_role,
@@ -8654,7 +8655,12 @@ export function nodeOpenErrorPostgresql(p_return, p_node) {
 
 export function getMajorVersionPostgresql(p_version) {
 	var v_version = p_version.split(" (")[0];
-	var tmp = v_version.replace("PostgreSQL ", "").replace("beta", ".").replace("rc", ".").split(".");
+	// "14.9" -> "14", "9.6.5" -> "9.6"; pre-release strings carry no minor part
+	// ("19beta1", "19rc1", "19devel"), so turn the marker into a separator first.
+	var tmp = v_version
+		.replace("PostgreSQL ", "")
+		.replace(/(alpha|beta|rc|devel).*$/, ".")
+		.split(".");
 	tmp.pop();
 	return tmp.join(".");
 }

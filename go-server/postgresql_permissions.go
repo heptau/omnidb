@@ -3,7 +3,6 @@ package main
 import (
 	"database/sql"
 	"fmt"
-	"strconv"
 	"strings"
 )
 
@@ -277,11 +276,10 @@ const pgMembershipOptionsVersion = 160000
 // postgresqlServerVersionNum is server_version_num as an int (0 if it cannot
 // be read), for feature gates like pgMembershipOptionsVersion.
 func postgresqlServerVersionNum(db *sql.DB) int {
-	var s string
-	if err := db.QueryRow(`show server_version_num`).Scan(&s); err != nil {
+	n, err := pgServerVersionNum(db)
+	if err != nil {
 		return 0
 	}
-	n, _ := strconv.Atoi(strings.TrimSpace(s))
 	return n
 }
 

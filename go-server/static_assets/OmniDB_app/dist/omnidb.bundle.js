@@ -17744,6 +17744,7 @@ ${t2 ? `    <#ArrowNext [${t2}] />
         if (node.childNodes.length > 0) node.removeChildNodes();
         node.tree.tag = {
           version: p_return.v_data.v_database_return.version,
+          version_num: p_return.v_data.v_database_return.version_num,
           //superuser: p_return.v_data.v_database_return.superuser,
           create_role: p_return.v_data.v_database_return.create_role,
           alter_role: p_return.v_data.v_database_return.alter_role,
@@ -21803,7 +21804,7 @@ ${t2 ? `    <#ArrowNext [${t2}] />
   }
   function getMajorVersionPostgresql(p_version) {
     var v_version2 = p_version.split(" (")[0];
-    var tmp2 = v_version2.replace("PostgreSQL ", "").replace("beta", ".").replace("rc", ".").split(".");
+    var tmp2 = v_version2.replace("PostgreSQL ", "").replace(/(alpha|beta|rc|devel).*$/, ".").split(".");
     tmp2.pop();
     return tmp2.join(".");
   }
