@@ -538,6 +538,9 @@
 	// double), which is why these traffic-light-styled dialogs looked off.
 	height: 28px !important;
 	padding: 0 !important;
+	// Dialogs can be moved by dragging the title bar (modal_drag.js).
+	cursor: move;
+	user-select: none;
 }
 
 .modal-title {

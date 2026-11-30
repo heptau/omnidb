@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Modal dialogs (About OmniDB, connection form, settings, …) can be moved by dragging their title bar; the position resets when the dialog is closed and the title bar can't be dragged out of the window.
+
 ## [5.5.2] - 2026-11-27
 
 ### Added

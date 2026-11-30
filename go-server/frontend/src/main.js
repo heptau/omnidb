@@ -73,6 +73,8 @@ import * as virtualGrid from './VirtualGrid.js'
 // handlers above, replacing the on*= attributes those elements used to carry.
 // Its <script> tag position guarantees the elements exist by now.
 import './dom_event_bindings.js'
+import { initModalDrag } from './modal_drag.js'
+initModalDrag()
 
 exposeGlobals(
   connectUrl,

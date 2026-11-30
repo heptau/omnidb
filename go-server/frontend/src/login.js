@@ -23,6 +23,8 @@ import * as notificationControl from './notification_control.js'
 import * as ajaxControl from './ajax_control.js'
 import './context_menu_guard.js'
 import { initLoginPage } from './login_page.js'
+import { initModalDrag } from './modal_drag.js'
+initModalDrag()
 
 exposeGlobals(
   notificationControl,

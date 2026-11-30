@@ -46576,7 +46576,70 @@ ${r2.message}`).join("\n\n");
   bind("button_change_password", "click", () => changePassword());
   bind("txt_new_pwd", "input", () => updatePasswordButtonState());
   bind("txt_confirm_new_pwd", "input", () => updatePasswordButtonState());
+  let drag = null;
+  function currentOffset(dialog) {
+    return {
+      x: parseFloat(dialog.dataset.dragX || "0"),
+      y: parseFloat(dialog.dataset.dragY || "0")
+    };
+  }
+  function onPointerDown(e2) {
+    if (e2.button !== 0 || !(e2.target instanceof Element)) return;
+    const header = e2.target.closest(".modal-header");
+    if (!header) return;
+    if (e2.target.closest("button, a, input, select, textarea, .close, .btn-close")) return;
+    const dialog = (
+      /** @type {HTMLElement | null} */
+      header.closest(".modal-dialog")
+    );
+    if (!dialog) return;
+    const { x: x2, y: y2 } = currentOffset(dialog);
+    drag = { dialog, startX: e2.clientX, startY: e2.clientY, baseX: x2, baseY: y2 };
+    document.body.style.userSelect = "none";
+    e2.preventDefault();
+  }
+  function onPointerMove(e2) {
+    if (!drag) return;
+    const { dialog } = drag;
+    let x2 = drag.baseX + e2.clientX - drag.startX;
+    let y2 = drag.baseY + e2.clientY - drag.startY;
+    const rect = dialog.getBoundingClientRect();
+    const cur = currentOffset(dialog);
+    const naturalLeft = rect.left - cur.x;
+    const naturalTop = rect.top - cur.y;
+    const margin = 40;
+    x2 = Math.min(Math.max(x2, margin - rect.width - naturalLeft), window.innerWidth - margin - naturalLeft);
+    y2 = Math.min(Math.max(y2, -naturalTop), window.innerHeight - 28 - naturalTop);
+    dialog.dataset.dragX = String(x2);
+    dialog.dataset.dragY = String(y2);
+    dialog.style.translate = `${x2}px ${y2}px`;
+  }
+  function endDrag() {
+    if (!drag) return;
+    drag = null;
+    document.body.style.userSelect = "";
+  }
+  function resetPosition(e2) {
+    const modal = e2.target;
+    if (!(modal instanceof Element)) return;
+    const dialog = (
+      /** @type {HTMLElement | null} */
+      modal.querySelector(".modal-dialog")
+    );
+    if (!dialog) return;
+    dialog.style.translate = "";
+    delete dialog.dataset.dragX;
+    delete dialog.dataset.dragY;
+  }
+  function initModalDrag() {
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("pointermove", onPointerMove);
+    document.addEventListener("pointerup", endDrag);
+    document.addEventListener("pointercancel", endDrag);
+    document.addEventListener("hidden.bs.modal", resetPosition);
+  }
   initI18n();
+  initModalDrag();
   exposeGlobals(
     connectUrl,
     treeSnippets,

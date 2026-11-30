@@ -6300,6 +6300,8 @@ select.form-control {
   position: relative !important;
   height: 28px !important;
   padding: 0 !important;
+  cursor: move;
+  user-select: none;
 }
 
 .modal-title {

@@ -479,7 +479,70 @@
       v_cancel_button.addEventListener("click", cancelAjax);
     }
   }
+  let drag = null;
+  function currentOffset(dialog) {
+    return {
+      x: parseFloat(dialog.dataset.dragX || "0"),
+      y: parseFloat(dialog.dataset.dragY || "0")
+    };
+  }
+  function onPointerDown(e) {
+    if (e.button !== 0 || !(e.target instanceof Element)) return;
+    const header = e.target.closest(".modal-header");
+    if (!header) return;
+    if (e.target.closest("button, a, input, select, textarea, .close, .btn-close")) return;
+    const dialog = (
+      /** @type {HTMLElement | null} */
+      header.closest(".modal-dialog")
+    );
+    if (!dialog) return;
+    const { x, y } = currentOffset(dialog);
+    drag = { dialog, startX: e.clientX, startY: e.clientY, baseX: x, baseY: y };
+    document.body.style.userSelect = "none";
+    e.preventDefault();
+  }
+  function onPointerMove(e) {
+    if (!drag) return;
+    const { dialog } = drag;
+    let x = drag.baseX + e.clientX - drag.startX;
+    let y = drag.baseY + e.clientY - drag.startY;
+    const rect = dialog.getBoundingClientRect();
+    const cur = currentOffset(dialog);
+    const naturalLeft = rect.left - cur.x;
+    const naturalTop = rect.top - cur.y;
+    const margin = 40;
+    x = Math.min(Math.max(x, margin - rect.width - naturalLeft), window.innerWidth - margin - naturalLeft);
+    y = Math.min(Math.max(y, -naturalTop), window.innerHeight - 28 - naturalTop);
+    dialog.dataset.dragX = String(x);
+    dialog.dataset.dragY = String(y);
+    dialog.style.translate = `${x}px ${y}px`;
+  }
+  function endDrag() {
+    if (!drag) return;
+    drag = null;
+    document.body.style.userSelect = "";
+  }
+  function resetPosition(e) {
+    const modal = e.target;
+    if (!(modal instanceof Element)) return;
+    const dialog = (
+      /** @type {HTMLElement | null} */
+      modal.querySelector(".modal-dialog")
+    );
+    if (!dialog) return;
+    dialog.style.translate = "";
+    delete dialog.dataset.dragX;
+    delete dialog.dataset.dragY;
+  }
+  function initModalDrag() {
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("pointermove", onPointerMove);
+    document.addEventListener("pointerup", endDrag);
+    document.addEventListener("pointercancel", endDrag);
+    document.addEventListener("hidden.bs.modal", resetPosition);
+  }
   initI18n();
+  initModalDrag();
   exposeGlobals(
     notificationControl,
     ajaxControl
