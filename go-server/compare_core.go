@@ -155,7 +155,7 @@ func schemaSyncScript(srcDB *sql.DB, src, dst *schemaModel, d schemaDiff) string
 
 	for _, table := range d.MissingTables {
 		st := src.Tables[strings.ToLower(table)]
-		b.WriteString("\n-- Missing table " + table + "\n")
+		b.WriteString("\n-- Missing table " + commentText(table) + "\n")
 		if src.Technology == dst.Technology {
 			if ddl, err := tableDDL(src.Technology, srcDB, schemaOfModel(src), st.Name); err == nil && strings.TrimSpace(ddl) != "" {
 				ddl = strings.TrimSpace(ddl)
@@ -163,7 +163,7 @@ func schemaSyncScript(srcDB *sql.DB, src, dst *schemaModel, d schemaDiff) string
 					ddl += ";"
 				}
 				if src.Schema != dst.Schema && src.Schema != "" {
-					b.WriteString("-- NOTE: this DDL names the source schema " + src.Schema + "; adjust it for " + dst.Schema + ".\n")
+					b.WriteString("-- NOTE: this DDL names the source schema " + commentText(src.Schema) + "; adjust it for " + commentText(dst.Schema) + ".\n")
 				}
 				b.WriteString(ddl + "\n")
 				continue
@@ -171,35 +171,118 @@ func schemaSyncScript(srcDB *sql.DB, src, dst *schemaModel, d schemaDiff) string
 		}
 		b.WriteString("-- The source is on another engine; columns and type names are copied as they are and may need adjusting.\n")
 		cols := make([]string, len(st.Columns))
+		safe := true
 		for i, c := range st.Columns {
+			safe = safe && safeTypeSQL(c.DataType)
 			cols[i] = "    " + newIdentifier(dst.Technology, rawIdent(src.Technology, c.Name)) + " " + c.DataType
 		}
-		b.WriteString("CREATE TABLE " + ref(table) + " (\n" + strings.Join(cols, ",\n") + "\n);\n")
+		create := "CREATE TABLE " + ref(table) + " (\n" + strings.Join(cols, ",\n") + "\n);"
+		if !safe {
+			b.WriteString("-- A column type is not a plain type name, so the statement is commented out; check it first.\n" + commentOut(create) + "\n")
+			continue
+		}
+		b.WriteString(create + "\n")
 	}
 	for _, c := range d.AddedColumns {
-		b.WriteString("\n" + addColumnStatement(dst.Technology, ref(c.Table), c.Column, c.Source) + "\n")
+		stmt := addColumnStatement(dst.Technology, ref(c.Table), c.Column, c.Source)
+		if !safeTypeSQL(c.Source) {
+			b.WriteString("\n-- The column type is not a plain type name, so the statement is commented out; check it first.\n" + commentOut(stmt) + "\n")
+			continue
+		}
+		b.WriteString("\n" + stmt + "\n")
 	}
 	for _, c := range d.TypeChanges {
 		stmt := changeTypeStatement(dst.Technology, ref(c.Table), c.Column, c.Source)
 		if stmt == "" {
-			b.WriteString("\n-- " + dst.Technology + " cannot change the type of " + c.Table + "." + c.Column + " (" + c.Target + " -> " + c.Source + ") in place.\n")
+			b.WriteString("\n-- " + dst.Technology + " cannot change the type of " + commentText(c.Table+"."+c.Column+" ("+c.Target+" -> "+c.Source+")") + " in place.\n")
 			continue
 		}
-		b.WriteString("\n-- " + c.Table + "." + c.Column + ": " + c.Target + " -> " + c.Source + " (check data and constraints first)\n" + stmt + "\n")
+		note := "\n-- " + commentText(c.Table+"."+c.Column+": "+c.Target+" -> "+c.Source) + " (check data and constraints first)\n"
+		if !safeTypeSQL(c.Source) {
+			b.WriteString(note + "-- The column type is not a plain type name, so the statement is commented out.\n" + commentOut(stmt) + "\n")
+			continue
+		}
+		b.WriteString(note + stmt + "\n")
 	}
 	if len(d.RemovedColumns)+len(d.ExtraTables) > 0 {
 		b.WriteString("\n-- Only in the target (dropping them loses data, so they are commented out):\n")
 		for _, c := range d.RemovedColumns {
-			b.WriteString("-- ALTER TABLE " + ref(c.Table) + " DROP COLUMN " + newIdentifier(dst.Technology, c.Column) + ";\n")
+			b.WriteString(commentOut("ALTER TABLE "+ref(c.Table)+" DROP COLUMN "+newIdentifier(dst.Technology, c.Column)+";") + "\n")
 		}
 		for _, t := range d.ExtraTables {
-			b.WriteString("-- DROP TABLE " + ref(t) + ";\n")
+			b.WriteString(commentOut("DROP TABLE "+ref(t)+";") + "\n")
 		}
 	}
 	if d.empty() {
 		b.WriteString("\n-- The schemas match.\n")
 	}
 	return b.String()
+}
+
+// commentText makes s safe inside a one-line "--" comment: catalog names and
+// values may contain line breaks (a quoted identifier can), and anything
+// after one would no longer be a comment but a statement of the script.
+func commentText(s string) string {
+	return strings.NewReplacer("\r\n", " ", "\r", " ", "\n", " ").Replace(s)
+}
+
+// commentOut turns a (possibly multi-line) statement into comment lines, so
+// that uncommenting it gives back the exact statement.
+func commentOut(stmt string) string {
+	lines := strings.Split(strings.ReplaceAll(stmt, "\r\n", "\n"), "\n")
+	for i, l := range lines {
+		lines[i] = "-- " + strings.ReplaceAll(l, "\r", " ")
+	}
+	return strings.Join(lines, "\n")
+}
+
+// safeTypeSQL reports whether a column type taken from a catalog can be
+// spliced into DDL as it is. A SQLite declared type is arbitrary text (and a
+// SQL Server user-defined type name nearly so), so a type such as
+// "int); drop table t; --" must not end up in the sync script: outside quotes
+// it may not hold a statement separator, comment, line break or a comma or
+// parenthesis that would close or extend the column definition.
+func safeTypeSQL(t string) bool {
+	depth := 0
+	var quote rune
+	for i, r := range t {
+		if quote != 0 {
+			if r == quote {
+				quote = 0
+			} else if r == '\n' || r == '\r' {
+				return false
+			}
+			continue
+		}
+		switch r {
+		case '\'', '"', '`':
+			quote = r
+		case '[':
+			quote = ']'
+		case '(':
+			depth++
+		case ')':
+			depth--
+			if depth < 0 {
+				return false
+			}
+		case ',':
+			if depth == 0 {
+				return false
+			}
+		case ';', '#', '\n', '\r':
+			return false
+		case '-':
+			if strings.HasPrefix(t[i:], "--") {
+				return false
+			}
+		case '/':
+			if strings.HasPrefix(t[i:], "/*") {
+				return false
+			}
+		}
+	}
+	return quote == 0 && depth == 0
 }
 
 // schemaOfModel returns the schema in catalog form for helpers that take one
@@ -375,7 +458,7 @@ func compareTableData(srcDB *sql.DB, srcTech, srcSchema, srcTable string, dstDB 
 	var diff dataDiff
 	diff.KeyColumns = keys
 	var script strings.Builder
-	script.WriteString("-- Data sync of " + dstRef + ": make the target rows equal the source's (" + strings.Join(common, ", ") + ").\n")
+	script.WriteString("-- Data sync of " + commentText(dstRef) + ": make the target rows equal the source's (" + commentText(strings.Join(common, ", ")) + ").\n")
 	sample := func(s string) {
 		if len(diff.Samples) < 60 {
 			diff.Samples = append(diff.Samples, s)
@@ -422,7 +505,7 @@ func compareTableData(srcDB *sql.DB, srcTech, srcSchema, srcTable string, dstDB 
 		if includeDeletes {
 			script.WriteString(stmt + "\n")
 		} else {
-			script.WriteString("-- " + stmt + "\n")
+			script.WriteString(commentOut(stmt) + "\n")
 		}
 	}
 	if diff.Inserts+diff.Updates+diff.Deletes == 0 {
@@ -439,5 +522,5 @@ func schemaSuffix(schema string) string {
 	if schema == "" {
 		return ""
 	}
-	return " (schema " + schema + ")"
+	return " (schema " + commentText(schema) + ")"
 }

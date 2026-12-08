@@ -440,6 +440,7 @@
     }
     return anyEmpty;
   }
+  let pendingConnectURL = null;
   function signIn() {
     const user = userField();
     const pwd = pwdField();
@@ -451,7 +452,7 @@
       JSON.stringify({ p_username: user.value, p_pwd: pwd.value }),
       function(p_return) {
         if (p_return.v_data >= 0) {
-          const connect = new URLSearchParams(window.location.search).get("connect");
+          const connect = pendingConnectURL;
           const query = connect ? "?connect=" + encodeURIComponent(connect) : "";
           window.open(v_url_folder + "/workspace/" + query, "_self");
         } else if (p_return.v_data == -2) {
@@ -464,6 +465,12 @@
     );
   }
   function initLoginPage() {
+    const startURL = new URL(window.location.href);
+    pendingConnectURL = startURL.searchParams.get("connect");
+    if (pendingConnectURL !== null) {
+      startURL.searchParams.delete("connect");
+      window.history.replaceState(null, "", startURL.pathname + startURL.search + startURL.hash);
+    }
     checkSessionMessage();
     markEmptyFields();
     for (const field of [userField(), pwdField()]) {
@@ -503,6 +510,10 @@
   }
   function onPointerMove(e) {
     if (!drag) return;
+    if ((e.buttons & 1) === 0) {
+      endDrag();
+      return;
+    }
     const { dialog } = drag;
     let x = drag.baseX + e.clientX - drag.startX;
     let y = drag.baseY + e.clientY - drag.startY;

@@ -56,7 +56,7 @@ func dumpTable(w io.Writer, db *sql.DB, technology, schema, table string, withDa
 	if !strings.HasSuffix(ddl, ";") {
 		ddl += ";"
 	}
-	if _, err := fmt.Fprintf(w, "-- OmniDB dump of %s (%s), %s\n\n%s\n", tableRef, technology, time.Now().UTC().Format("2006-01-02 15:04:05 UTC"), ddl); err != nil {
+	if _, err := fmt.Fprintf(w, "-- OmniDB dump of %s (%s), %s\n\n%s\n", commentText(tableRef), technology, time.Now().UTC().Format("2006-01-02 15:04:05 UTC"), ddl); err != nil {
 		return err
 	}
 	if !withData {

@@ -46792,6 +46792,10 @@ ${r2.message}`).join("\n\n");
   }
   function onPointerMove(e2) {
     if (!drag) return;
+    if ((e2.buttons & 1) === 0) {
+      endDrag();
+      return;
+    }
     const { dialog } = drag;
     let x2 = drag.baseX + e2.clientX - drag.startX;
     let y2 = drag.baseY + e2.clientY - drag.startY;

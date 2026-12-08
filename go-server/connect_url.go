@@ -146,6 +146,9 @@ func matchSavedConnection(conns []appConnection, userID int64, raw string) (int6
 		if u, err := url.Parse(f.ConnString); err == nil {
 			wantServer, wantPort = u.Hostname(), u.Port()
 			wantDB = strings.TrimPrefix(u.Path, "/")
+			if u.User != nil {
+				wantUser = u.User.Username()
+			}
 		}
 	}
 	if wantPort == "" {

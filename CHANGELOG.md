@@ -25,7 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - PostgreSQL: the properties and generated DDL of publications and subscriptions know the newer settings — publish via
   partition root (13+), published generated columns (18+), `ALL SEQUENCES` and `ALL TABLES EXCEPT` (19+), and for
   subscriptions the foreign `SERVER` connection and the retention settings (19+). The subscription DDL now also sets
-  `create_slot = false`, since its slot already exists.
+  `create_slot = false` and `copy_data = false`, since its slot already exists and its tables already hold the data.
 - Editor autocomplete knows the keywords `CONCURRENTLY`, `ENFORCED`, `NULLS`, `REPACK`, `RESPECT`, `SEQUENCES`,
   `SERIALIZE` and `WAIT`.
 - Live PostgreSQL integration tests for the version-gated behaviour (`go test -run PostgreSQL` with
@@ -35,12 +35,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- "Connect without saving": a temporary connection was deleted as soon as another one was created if its tab had no
+  autosaved query yet (the tab then failed with "connection not found"), and one whose query tab had been autosaved was
+  kept, password and history included, until the next server restart. Temporary connections are now removed once no
+  request has used them for 12 hours (checked hourly) and on every server start; they can no longer be scheduled.
+- Opening a database URL with query parameters (`postgresql://alice@host/db?sslmode=require`) ignored the user name
+  and could open a saved connection of a different user to the same database.
+- Web version: the `?connect=` URL (which may carry a password) is now removed from the login page's address bar and
+  history as well, not only from the workspace's.
 - PostgreSQL: generated DDL wrote generated columns as `GENERATED ALWAYS AS length(name) STORED` (a syntax error) when
   the expression was a plain function call; the expression is now always parenthesised.
 - PostgreSQL: the major version is now recognised for pre-release servers (`19devel`, `19beta1`, `19rc1`), which previously
   broke the version-gated tree nodes and documentation links.
 - PostgreSQL 18+: generated DDL no longer emits a duplicate `ADD CONSTRAINT … NOT NULL` for the new catalogued NOT NULL
   constraints, and virtual generated columns are rendered as `GENERATED ALWAYS AS (…)` instead of losing the expression.
+
+### Security
+
+- Schema/data compare and table dump: a table, column or schema name (or a compared key value) containing a line
+  break escaped from a `--` comment in the generated script, so running the sync script or restoring the dump could
+  execute a statement hidden in a name. Names in comments are now flattened, commented-out statements (DROP, DELETE)
+  are commented line by line, and a column type that is not a plain type name (a SQLite declared type is arbitrary text)
+  is no longer spliced into the schema sync script — that statement is written commented out instead.
 
 ## [5.5.2] - 2026-11-27
 

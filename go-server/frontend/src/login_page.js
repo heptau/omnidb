@@ -54,6 +54,14 @@ function markEmptyFields() {
   return anyEmpty
 }
 
+/**
+ * The ?connect= database URL the login page was opened with. It is taken out
+ * of the address bar at startup (it may carry a password, which must not
+ * linger in the browser history) and kept here until sign-in succeeds.
+ * @type {string | null}
+ */
+let pendingConnectURL = null
+
 export function signIn() {
   const user = userField()
   const pwd = pwdField()
@@ -69,7 +77,7 @@ export function signIn() {
       if (p_return.v_data >= 0) {
         // A database URL the login page was opened with (?connect=) rides along
         // to the workspace, which then opens it.
-        const connect = new URLSearchParams(window.location.search).get('connect')
+        const connect = pendingConnectURL
         const query = connect ? '?connect=' + encodeURIComponent(connect) : ''
         window.open(v_url_folder + '/workspace/' + query, '_self')
       } else if (p_return.v_data == -2) {
@@ -97,6 +105,13 @@ export function signIn() {
  * every element already exists by the time this runs.
  */
 export function initLoginPage() {
+  const startURL = new URL(window.location.href)
+  pendingConnectURL = startURL.searchParams.get('connect')
+  if (pendingConnectURL !== null) {
+    startURL.searchParams.delete('connect')
+    window.history.replaceState(null, '', startURL.pathname + startURL.search + startURL.hash)
+  }
+
   checkSessionMessage()
   markEmptyFields()
 

@@ -38,6 +38,12 @@ function onPointerDown(e) {
 /** @param {PointerEvent} e */
 function onPointerMove(e) {
   if (!drag) return
+  // The button was released outside the window, where no pointerup reaches
+  // the page: end the drag instead of letting the dialog follow the mouse.
+  if ((e.buttons & 1) === 0) {
+    endDrag()
+    return
+  }
   const { dialog } = drag
   let x = drag.baseX + e.clientX - drag.startX
   let y = drag.baseY + e.clientY - drag.startY

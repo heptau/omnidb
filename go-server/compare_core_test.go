@@ -162,3 +162,30 @@ func TestCompareTableDataErrors(t *testing.T) {
 		t.Error("unknown target table")
 	}
 }
+
+func TestSyncScriptCommentsCannotBeEscaped(t *testing.T) {
+	evil := "x\nDROP TABLE accounts;--"
+	if got := commentText(evil); strings.ContainsAny(got, "\r\n") {
+		t.Fatalf("commentText kept a line break: %q", got)
+	}
+	for _, line := range strings.Split(commentOut("DELETE FROM t WHERE k = '"+evil+"';"), "\n") {
+		if !strings.HasPrefix(line, "-- ") {
+			t.Fatalf("commentOut left a live line: %q", line)
+		}
+	}
+}
+
+func TestSafeTypeSQL(t *testing.T) {
+	for _, ok := range []string{"", "integer", "character varying(20)", "numeric(10, 2)", "timestamp(3) without time zone",
+		"integer[]", `"MyType"`, "public.mytype", "enum('a,b','c;d')", "int(11) unsigned", "[dbo].[my type]", "double precision"} {
+		if !safeTypeSQL(ok) {
+			t.Errorf("rejected %q", ok)
+		}
+	}
+	for _, bad := range []string{"int); drop table victim; --", "int, drop column x", "int -- x", "int /* x */",
+		"int\ndrop table x", "int)", "varchar(10", "text default 'x", "int; drop table x", "int # x"} {
+		if safeTypeSQL(bad) {
+			t.Errorf("accepted %q", bad)
+		}
+	}
+}

@@ -1,6 +1,9 @@
 package main
 
-import "testing"
+import (
+	"testing"
+	"time"
+)
 
 func TestParseConnectURL(t *testing.T) {
 	f, err := parseConnectURL("postgres://bob:p%40ss@db.example.com:6432/shop")
@@ -52,6 +55,8 @@ func TestMatchSavedConnection(t *testing.T) {
 		{"postgresql://h2:5433/x", 4}, // saved via connection string
 		{"sqlite:///tmp/a.db", 5},
 		{"postgresql://db:5433/shop", 0},
+		{"postgresql://carol@db/shop?sslmode=require", 0}, // user still compared with query parameters
+		{"postgresql://bob@db/shop?sslmode=require", 2},
 	}
 	for _, c := range cases {
 		got, ok := matchSavedConnection(conns, 7, c.url)
@@ -116,19 +121,23 @@ func TestTemporaryConnectionLifecycle(t *testing.T) {
 		t.Fatal("another user must not see it")
 	}
 
-	// In use by a tab: survives the opportunistic purge.
-	db.Exec(`insert into OmniDB_app_tab (connection_id) values (?)`, id)
+	// Recently used (saveConnection touches it): survives the opportunistic
+	// purge, even without an OmniDB_app_tab row.
 	if err := purgeTemporaryConnections(db, 1, false); err != nil {
 		t.Fatal(err)
 	}
 	if found, _ := has(1, true); !found {
-		t.Fatal("connection with an open tab was purged")
+		t.Fatal("recently used temporary connection was purged")
 	}
-	db.Exec(`delete from OmniDB_app_tab`)
-	if err := purgeTemporaryConnections(db, 1, false); err != nil {
+	// Idle for longer than temporaryConnectionIdle: the periodic sweep
+	// (userID 0) removes it, tab row or not.
+	db.Exec(`insert into OmniDB_app_tab (connection_id) values (?)`, id)
+	defer func() { connectionUseNow = time.Now }()
+	connectionUseNow = func() time.Time { return time.Now().Add(temporaryConnectionIdle + time.Minute) }
+	if err := purgeTemporaryConnections(db, 0, false); err != nil {
 		t.Fatal(err)
 	}
 	if found, _ := has(1, true); found {
-		t.Fatal("unused temporary connection was not purged")
+		t.Fatal("idle temporary connection was not purged")
 	}
 }

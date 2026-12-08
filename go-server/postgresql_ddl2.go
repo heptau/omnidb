@@ -540,8 +540,10 @@ func postgresqlDDLSubscription(db *sql.DB, name string) (string, error) {
 		source = "SERVER " + server.String
 	}
 	// The slot already exists (or there is none), so re-running this must not
-	// try to create one: "slot_name = NONE" is even rejected without it.
-	opts := fmt.Sprintf("slot_name = %s, create_slot = false, enabled = %t", slotName, enabled)
+	// try to create one: "slot_name = NONE" is even rejected without it. Nor
+	// must it copy the published tables' data again into tables that already
+	// hold it (duplicate rows or key violations).
+	opts := fmt.Sprintf("slot_name = %s, create_slot = false, copy_data = false, enabled = %t", slotName, enabled)
 	if retain {
 		opts += ", retain_dead_tuples = true"
 	}

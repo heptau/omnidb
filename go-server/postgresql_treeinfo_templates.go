@@ -1552,7 +1552,7 @@ func pgTplVacuumTable(verNum int) string {
 --FREEZE
 --ANALYZE
 #table_name#
---(column_name, [, ...])
+--( column_name [, ...] )
 `
 	}
 	if verNum < 120000 {
@@ -1562,7 +1562,7 @@ func pgTplVacuumTable(verNum int) string {
 --ANALYZE
 --DISABLE_PAGE_SKIPPING
 #table_name#
---(column_name, [, ...])
+--( column_name [, ...] )
 `
 	}
 	if verNum < 130000 {
@@ -1575,7 +1575,7 @@ func pgTplVacuumTable(verNum int) string {
 --INDEX_CLEANUP
 --TRUNCATE
 #table_name#
---(column_name, [, ...])
+--( column_name [, ...] )
 `
 	}
 	return `VACUUM
@@ -1588,7 +1588,7 @@ func pgTplVacuumTable(verNum int) string {
 --TRUNCATE
 --PARALLEL number_of_parallel_workers
 #table_name#
---(column_name, [, ...])
+--( column_name [, ...] )
 `
 }
 
@@ -1601,7 +1601,7 @@ func pgTplRepackTable(verNum int) string {
 	return `REPACK
 --( VERBOSE, ANALYZE, CONCURRENTLY )
 #table_name#
---(column_name, [, ...])
+--( column_name [, ...] )
 --USING INDEX [ index_name ]
 `
 }
@@ -1609,7 +1609,7 @@ func pgTplRepackTable(verNum int) string {
 const pgTplAnalyze = `ANALYZE`
 
 const pgTplAnalyzeTable = `ANALYZE #table_name#
---(column_name, [, ...])
+--( column_name [, ...] )
 `
 
 const pgTplDelete = `DELETE FROM

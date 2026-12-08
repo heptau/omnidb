@@ -82,6 +82,7 @@ func resolveConnection(upstream *url.URL, cookieHeader string, connID string) (*
 	if c.OwnerID != int64(who.UserID) && !c.Public {
 		return &ConnectionInfo{Found: false}, nil
 	}
+	touchConnection(id)
 	if c.Technology == "sqlite" && !sqliteAllowedFor(who) {
 		return nil, errSQLiteRestricted
 	}

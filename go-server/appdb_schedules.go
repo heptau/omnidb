@@ -127,6 +127,12 @@ func addSchedule(db *sql.DB, userID, connectionID int64, name, sqlText string, i
 	if err := checkSchedulable(c); err != nil {
 		return 0, err
 	}
+	// A "connect without saving" connection is purged once idle, which would
+	// silently take the schedule with it.
+	var temporary bool
+	if err := db.QueryRow(`select temporary from OmniDB_app_connection where id = ?`, connectionID).Scan(&temporary); err == nil && temporary {
+		return 0, errors.New("connections that were not saved cannot be scheduled")
+	}
 	res, err := db.Exec(`insert into OmniDB_app_schedule (user_id, connection_id, name, sql, interval_minutes, enabled, next_run)
 		values (?, ?, ?, ?, ?, 1, ?)`, userID, connectionID, name, sqlText, interval, now.Add(time.Duration(interval)*time.Minute).Unix())
 	if err != nil {
@@ -392,8 +398,22 @@ func startScheduler(upstream *url.URL) {
 	go func() {
 		ticker := time.NewTicker(schedulerTick)
 		defer ticker.Stop()
+		lastSweep := time.Now()
 		for {
 			tickSchedules(upstream)
+			// Hourly: "connect without saving" connections idle for longer
+			// than temporaryConnectionIdle (a tab left open in a browser
+			// that was closed would otherwise keep one, password and
+			// history included, until the next server restart).
+			if time.Since(lastSweep) >= time.Hour {
+				lastSweep = time.Now()
+				if db, err := openAppDB(upstream); err == nil {
+					if err := purgeTemporaryConnections(db, 0, false); err != nil {
+						log.Printf("purge temporary connections: %v", err)
+					}
+					db.Close()
+				}
+			}
 			select {
 			case <-shutdownCtx.Done():
 				return

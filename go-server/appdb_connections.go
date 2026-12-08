@@ -6,6 +6,8 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"sync"
+	"time"
 )
 
 // errConnectionNotOwned mirrors the "This connection does not belong to
@@ -433,7 +435,11 @@ func saveConnection(db *sql.DB, userID int64, in saveConnectionInput) (connID in
 		if err != nil {
 			return 0, err
 		}
-		return res.LastInsertId()
+		id, err := res.LastInsertId()
+		if err == nil && in.Temporary {
+			touchConnection(id)
+		}
+		return id, err
 	}
 
 	owner, err := connectionOwner(db, in.ID)
@@ -604,14 +610,49 @@ func saveConnectionOrder(db *sql.DB, userID int64, connIDs []int64) error {
 	return tx.Commit()
 }
 
-// purgeTemporaryConnections deletes "connect without saving" connections:
-// userID's own that no tab uses any more, or -- with all set (server start,
-// when no tab can be open) -- every user's. userID is ignored when all is set.
+// temporaryConnectionIdle is how long a "connect without saving" connection
+// survives without any request using it. A tab on it is not reliably
+// visible server-side (an OmniDB_app_tab row only exists once a query tab
+// has been autosaved, and such a tab is never restored after a reload), so
+// last use -- recorded by resolveConnection -- is what decides.
+const temporaryConnectionIdle = 12 * time.Hour
+
+var (
+	connectionLastUseMu sync.Mutex
+	connectionLastUse   = map[int64]time.Time{}
+	connectionUseNow    = time.Now // replaced in tests
+)
+
+// touchConnection records that a request just used connection id.
+func touchConnection(id int64) {
+	connectionLastUseMu.Lock()
+	connectionLastUse[id] = connectionUseNow()
+	connectionLastUseMu.Unlock()
+}
+
+// connectionRecentlyUsed reports whether connection id was used within
+// temporaryConnectionIdle.
+func connectionRecentlyUsed(id int64) bool {
+	connectionLastUseMu.Lock()
+	defer connectionLastUseMu.Unlock()
+	t, ok := connectionLastUse[id]
+	return ok && connectionUseNow().Sub(t) < temporaryConnectionIdle
+}
+
+func forgetConnectionUse(id int64) {
+	connectionLastUseMu.Lock()
+	delete(connectionLastUse, id)
+	connectionLastUseMu.Unlock()
+}
+
+// purgeTemporaryConnections deletes "connect without saving" connections
+// nothing has used for temporaryConnectionIdle: userID's own, or every
+// user's when userID is 0 (the periodic sweep). With all set (server start,
+// when no tab can be open) every temporary connection goes regardless.
 func purgeTemporaryConnections(db *sql.DB, userID int64, all bool) error {
-	query := `select id from OmniDB_app_connection where temporary = 1
-		and (user_id = ? and id not in (select connection_id from OmniDB_app_tab))`
+	query := `select id from OmniDB_app_connection where temporary = 1 and user_id = ?`
 	args := []any{userID}
-	if all {
+	if all || userID == 0 {
 		query = `select id from OmniDB_app_connection where temporary = 1`
 		args = nil
 	}
@@ -633,9 +674,13 @@ func purgeTemporaryConnections(db *sql.DB, userID int64, all bool) error {
 		return err
 	}
 	for _, id := range ids {
+		if !all && connectionRecentlyUsed(id) {
+			continue
+		}
 		if err := cascadeDeleteConnection(db, id); err != nil {
 			return err
 		}
+		forgetConnectionUse(id)
 	}
 	return nil
 }
