@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.6.1] - 2026-12-14
+
 ### Added
 
 - Object tree: a filter field above the tree. It filters by object name; matches are marked and shown with the path
