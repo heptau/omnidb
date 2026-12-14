@@ -9,9 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Query editor: the row filter and the "Fetch more" / "Fetch all" buttons moved from the editor toolbar down to the
-  result tab strip, right of the Data / Messages / Explain tabs and next to the full-screen button; the explain-view
-  toggle took their old place in the toolbar, next to the export button.
+- Query editor: "Fetch more" / "Fetch all", the row filter and its "shown of total" count moved from the editor
+  toolbar down to the result tab strip. "Fetch more" / "Fetch all" sit centered between the query summary and the
+  filter, the full-screen button is at the strip's right edge, and the summary and all controls share one height and
+  are centered vertically in the strip (the tabs stay on its bottom edge); it stays on one line, narrowing the filter
+  and then clipping the summary when space runs out. The row filter is now a macOS-style search field (rounded,
+  magnifier icon, a grey clear button with a white cross while it holds text, Escape clears it) and its count has a
+  fixed width so the controls never shift. The explain-view toggle took their old place in the toolbar, next to the
+  export button.
+- Result grids: the selected row is highlighted across all its cells and keeps that color under the mouse; hovering
+  another row tints it halfway between the row background and the selection color, in both the light and the dark
+  theme.
 
 ### Fixed
 
@@ -19,6 +27,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   data." and a reload did not help: the CSRF cookie was only issued at login, so a webview that had lost it kept a valid
   session without it. The workspace page now re-issues it on every load. A query the server rejects outright also no
   longer leaves its tab stuck on "activity in progress" with a read-only editor; the error is shown in the tab.
+- Dark theme: the selected row in result grids was not highlighted at all and the hover tint was barely visible.
+- The "Explain options" button in the query toolbar, the section entries in Search Everywhere and the PostgreSQL
+  context-menu item using the recycle icon showed a solid black square instead of their icon.
 
 ## [5.6.0] - 2026-12-08
 

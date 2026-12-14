@@ -1648,23 +1648,173 @@ button.close {
 	margin-left: 8px;
 }
 
-// Filter + Fetch more / Fetch all, pushed to the right end of the result tab
-// strip. The right margin leaves room for the absolutely positioned expand
-// (full-screen) button in the strip's top-right corner.
+// The result tab strip stays on one line: when space runs out the query
+// summary (rows / time) is clipped instead of the actions wrapping below the
+// tabs, which would grow the strip and misplace the result pane.
+.omnidb__query-result-tabs .nav-tabs {
+	flex-wrap: nowrap;
+}
+
+.omnidb__query-result-tabs .omnidb__query-info {
+	// Clipped only once the search field has shrunk to its minimum.
+	flex-shrink: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.omnidb__query-result-tabs .omnidb__tab-menu__link {
+	flex-shrink: 0;
+}
+
+// The query summary and the actions are centered on the whole strip, top
+// padding included (the tabs stay on its bottom edge): the negative top margin
+// cancels the .nav-tabs 8px top padding (_topbar.scss) for centering.
+.omnidb__query-result-tabs .omnidb__query-info,
 .omnidb__result-actions {
-	align-items: center;
 	align-self: center;
+	margin-top: -8px;
+}
+
+// Right part of the result tab strip: Fetch more / Fetch all centered in the
+// free space after the query summary, then the row filter search field, its
+// "shown of total" count and the full-screen button at the right edge. Every
+// control is the same height.
+.omnidb__result-actions {
+	--result-control-h: 24px;
+	align-items: center;
 	display: flex;
+	// Shrinks well before the query summary does (down to the search
+	// field's minimum width).
+	flex: 1 1000 auto;
 	gap: 6px;
-	margin-left: auto;
-	margin-right: 2.5rem;
+	// Pulls the full-screen button into the strip's 8px right padding.
+	margin-right: -4px;
 	white-space: nowrap;
 }
 
-.omnidb__result-actions__btn {
+.omnidb__result-actions__fetch {
+	display: flex;
+	flex: 1 0 auto;
+	gap: 6px;
+	justify-content: center;
+}
+
+.omnidb__result-actions .omnidb__result-actions__btn {
+	align-items: center;
+	display: inline-flex;
+	flex: none;
 	font-size: 12px;
-	line-height: 1.2;
-	padding: 2px 8px;
+	height: var(--result-control-h);
+	line-height: 1;
+	padding: 0 8px;
+}
+
+.omnidb__result-actions .omnidb__result-actions__btn--icon {
+	justify-content: center;
+	padding: 0;
+	width: var(--result-control-h);
+
+	i {
+		flex: none;
+	}
+}
+
+// Fixed width so a changing count ("15 of 500" -> "1 234 of 98 765") never
+// shifts the controls around it; reserved even while empty.
+.omnidb__result-actions__count {
+	color: var(--text-secondary);
+	flex-shrink: 0;
+	font-variant-numeric: tabular-nums;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	width: 6rem;
+}
+
+// macOS-style search field: pill shape, magnifier on the left, a clear button
+// (white x on a grey disc) on the right that shows only while there is text.
+// Visibility keys off :placeholder-shown, so a programmatic reset of the
+// value hides it too.
+.omnidb__searchbox {
+	align-items: center;
+	display: inline-flex;
+	// Shrinks first when the strip runs out of room; the buttons, count and
+	// full-screen button keep their size.
+	flex: 0 1 14rem;
+	min-width: 9rem;
+	position: relative;
+}
+
+input.omnidb__searchbox__input {
+	border-radius: calc(var(--result-control-h, 24px) / 2) !important;
+	font-size: 12px;
+	height: var(--result-control-h, 24px);
+	line-height: 1;
+	outline: none;
+	padding: 0 24px 0 24px;
+	width: 100%;
+}
+
+input.omnidb__searchbox__input:focus {
+	border-color: var(--accent-color) !important;
+	box-shadow: 0 0 0 3px var(--hover-bg);
+}
+
+.omnidb__searchbox__icon {
+	color: var(--text-secondary);
+	font-size: 12px;
+	height: 12px;
+	left: 8px;
+	pointer-events: none;
+	position: absolute;
+	width: 12px;
+}
+
+.omnidb__searchbox__clear {
+	--searchbox-clear-bg: #a1a1a6;
+	--searchbox-clear-bg-hover: #7c7c80;
+	--searchbox-clear-fg: #fff;
+	align-items: center;
+	background: none;
+	border: none;
+	cursor: default;
+	display: flex;
+	height: 18px;
+	justify-content: center;
+	padding: 0;
+	position: absolute;
+	right: 4px;
+	width: 18px;
+}
+
+body.omnidb--theme-dark .omnidb__searchbox__clear {
+	--searchbox-clear-bg: #8e8e93;
+	--searchbox-clear-bg-hover: #aeaeb2;
+	--searchbox-clear-fg: #2c2c2e;
+}
+
+.omnidb__searchbox__clear-glyph {
+	align-items: center;
+	background-color: var(--searchbox-clear-bg);
+	border-radius: 50%;
+	color: var(--searchbox-clear-fg);
+	display: flex;
+	height: 14px;
+	justify-content: center;
+	width: 14px;
+
+	i {
+		height: 10px;
+		width: 10px;
+	}
+}
+
+.omnidb__searchbox__clear:hover .omnidb__searchbox__clear-glyph {
+	background-color: var(--searchbox-clear-bg-hover);
+}
+
+.omnidb__searchbox__input:placeholder-shown ~ .omnidb__searchbox__clear {
+	display: none;
 }
 
 .omnidb__query-info {

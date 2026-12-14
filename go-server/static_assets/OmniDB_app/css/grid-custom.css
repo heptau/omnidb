@@ -11,6 +11,10 @@
 	   this instead -- keep it in sync with the row background implied by
 	   the .handsontable td rules in omnidb.scss for each theme. */
 	--omnidb-grid-row-bg: #fff;
+	/* Selected row, and the hover tint for the other rows: halfway between
+	   the row background and the selection color. */
+	--omnidb-grid-selected-bg: #c7d6ff;
+	--omnidb-grid-hover-bg: #e3eaff;
 }
 
 .omnidb__virtual-grid th {
@@ -28,8 +32,21 @@
 	border-bottom: 1px solid #dee2e6;
 }
 
-.omnidb__virtual-grid tbody tr:hover td {
-	background-color: #f8f9fa;
+/* Row state is painted on the cells, not the <tr>: the theme rules give every
+   <td> its own background, which would cover a row background. !important
+   beats those (and the dark theme's more specific ones); edit-data cell
+   states (cellNew/cellEdit/cellRemove) sit on a wrapper div inside the cell
+   and stay visible. The selected row keeps its color while hovered. */
+.omnidb__virtual-grid td.omnidb__virtual-grid__pinned {
+	background-color: var(--omnidb-grid-row-bg);
+}
+
+.omnidb__virtual-grid tbody tr:not(.omnidb__virtual-grid__row--selected):hover > td {
+	background-color: var(--omnidb-grid-hover-bg) !important;
+}
+
+.omnidb__virtual-grid tbody tr.omnidb__virtual-grid__row--selected > td {
+	background-color: var(--omnidb-grid-selected-bg) !important;
 }
 
 /* Regated from `@media (prefers-color-scheme: dark)` onto
@@ -38,6 +55,8 @@
    Settings > Appearance Theme control forced Light or Dark explicitly. */
 body.omnidb--theme-dark .omnidb__virtual-grid {
 	--omnidb-grid-row-bg: #282a2f;
+	--omnidb-grid-selected-bg: #284a7a;
+	--omnidb-grid-hover-bg: #283a55;
 }
 
 body.omnidb--theme-dark .omnidb__virtual-grid th {
@@ -51,8 +70,16 @@ body.omnidb--theme-dark .omnidb__virtual-grid td {
 	border-bottom-color: #3c424a;
 }
 
-body.omnidb--theme-dark .omnidb__virtual-grid tbody tr:hover td {
-	background-color: #262a2f;
+/* The editor's autocomplete popup keeps its own look: hover and the
+   keyboard-selected entry share one color. */
+#div_autocomplete .omnidb__virtual-grid {
+	--omnidb-grid-selected-bg: #c7d6ff;
+	--omnidb-grid-hover-bg: #c7d6ff;
+}
+
+body.omnidb--theme-dark #div_autocomplete .omnidb__virtual-grid {
+	--omnidb-grid-selected-bg: #4e5a6b;
+	--omnidb-grid-hover-bg: #4e5a6b;
 }
 
 /* Custom Context Menu */

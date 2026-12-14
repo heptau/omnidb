@@ -253,9 +253,6 @@ export var v_createQueryTabFunction = function (p_table, p_tab_db_id) {
 		'<div id="query_result_tabs_container' +
 		v_tab.id +
 		'" class="omnidb__query-result-tabs">' +
-		'<button id="bt_expand_query_result_' +
-		v_tab.id +
-		'" style="position:absolute;top:0.25rem;right:0.25rem;" type="button" class="btn btn-sm omnidb__theme__btn--secondary"><i class="fas fa-expand"></i></button>' +
 		'<div id="query_result_tabs_' +
 		v_tab.id +
 		'">' +
@@ -352,34 +349,49 @@ export var v_createQueryTabFunction = function (p_table, p_tab_db_id) {
 	v_query_info_div.className = "omnidb__query-info";
 	v_explain_tab.elementA.after(v_query_info_div);
 
-	// Result-strip actions, right of the tabs and left of the expand button:
-	// client-side filter over the rows already loaded into the result grid,
-	// then Fetch more / Fetch all.
+	// Result-strip actions, right of the tabs: Fetch more / Fetch all
+	// (centered in the free space between the query summary and the search
+	// field), the client-side row filter over the rows already loaded into the
+	// result grid (a macOS-style search field) with its fixed-width "shown of
+	// total" count, and the full-screen button at the right edge. All share one
+	// control height.
 	var v_result_actions = document.createElement("div");
 	v_result_actions.className = "omnidb__result-actions";
 	v_query_info_div.after(v_result_actions);
-	var v_filter_wrap = document.createElement("div");
-	v_filter_wrap.className = "omnidb__result-filter d-flex align-items-center";
-	var v_filter_input = document.createElement("input");
-	v_filter_input.type = "search";
-	v_filter_input.id = "txt_result_filter_" + v_tab.id;
-	v_filter_input.className = "form-control form-control-sm";
-	v_filter_input.style.width = "9rem";
-	v_filter_input.placeholder = t("query.filter_placeholder");
-	v_filter_input.setAttribute("aria-label", t("query.filter_placeholder"));
-	var v_filter_count = document.createElement("small");
-	v_filter_count.className = "ms-2 text-nowrap";
-	v_filter_wrap.append(v_filter_input, v_filter_count);
-	v_result_actions.append(v_filter_wrap);
-	v_result_actions.insertAdjacentHTML(
-		"beforeend",
+	v_result_actions.innerHTML =
+		'<div class="omnidb__result-actions__fetch">' +
 		'<button id="bt_fetch_more_' +
-			v_tab.id +
-			'" type="button" class="btn btn-sm omnidb__theme__btn--secondary omnidb__result-actions__btn" title="' + escapeHtmlAttribute(t("editor.fetch_more")) + '" style="display: none;">' + escapeHtml(t("editor.fetch_more")) + '</button>' +
-			'<button id="bt_fetch_all_' +
-			v_tab.id +
-			'" type="button" class="btn btn-sm omnidb__theme__btn--secondary omnidb__result-actions__btn" title="' + escapeHtmlAttribute(t("editor.fetch_all")) + '" style="display: none;">' + escapeHtml(t("editor.fetch_all")) + '</button>',
-	);
+		v_tab.id +
+		'" type="button" class="btn btn-sm omnidb__theme__btn--secondary omnidb__result-actions__btn" title="' + escapeHtmlAttribute(t("editor.fetch_more")) + '" style="display: none;">' + escapeHtml(t("editor.fetch_more")) + "</button>" +
+		'<button id="bt_fetch_all_' +
+		v_tab.id +
+		'" type="button" class="btn btn-sm omnidb__theme__btn--secondary omnidb__result-actions__btn" title="' + escapeHtmlAttribute(t("editor.fetch_all")) + '" style="display: none;">' + escapeHtml(t("editor.fetch_all")) + "</button>" +
+		"</div>" +
+		'<div class="omnidb__searchbox">' +
+		'<i class="fas fa-search omnidb__searchbox__icon" aria-hidden="true"></i>' +
+		'<input type="text" id="txt_result_filter_' +
+		v_tab.id +
+		'" class="omnidb__searchbox__input" autocomplete="off" spellcheck="false" placeholder="' + escapeHtmlAttribute(t("query.filter_placeholder")) + '" aria-label="' + escapeHtmlAttribute(t("query.filter_placeholder")) + '">' +
+		'<button type="button" class="omnidb__searchbox__clear" tabindex="-1" title="' + escapeHtmlAttribute(t("common.clear")) + '" aria-label="' + escapeHtmlAttribute(t("common.clear")) + '"><span class="omnidb__searchbox__clear-glyph"><i class="fas fa-times"></i></span></button>' +
+		"</div>" +
+		'<small class="omnidb__result-actions__count"></small>' +
+		'<button id="bt_expand_query_result_' +
+		v_tab.id +
+		'" type="button" class="btn btn-sm omnidb__theme__btn--secondary omnidb__result-actions__btn omnidb__result-actions__btn--icon" title="' + escapeHtmlAttribute(t("query.toggle_fullscreen")) + '"><i class="fas fa-expand"></i></button>';
+	var v_filter_input = /** @type {HTMLInputElement} */ (v_result_actions.querySelector(".omnidb__searchbox__input"));
+	var v_filter_count = /** @type {HTMLElement} */ (v_result_actions.querySelector(".omnidb__result-actions__count"));
+	/** @type {HTMLElement} */ (v_result_actions.querySelector(".omnidb__searchbox__clear")).addEventListener("click", () => {
+		v_filter_input.value = "";
+		v_filter_input.dispatchEvent(new Event("input"));
+		v_filter_input.focus();
+	});
+	v_filter_input.addEventListener("keydown", (e) => {
+		if (e.key === "Escape" && v_filter_input.value) {
+			e.stopPropagation();
+			v_filter_input.value = "";
+			v_filter_input.dispatchEvent(new Event("input"));
+		}
+	});
 
 	// Creating the editor for `query`.
 	var langTools = ace.require("ace/ext/language_tools");

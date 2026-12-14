@@ -4198,7 +4198,16 @@ ${t2 ? `    <#ArrowNext [${t2}] />
       }),
       function(p_return) {
       },
-      null,
+      function(p_return) {
+        if (p_return.v_error_id == 1) {
+          showAlert$1(t$1("errors.not_authenticated"));
+        } else if (p_messageCode === v_queryRequestCodes.Query && p_context && p_context.tab_tag) {
+          removeContext(v_context_code2);
+          queryError({ v_data: p_return.v_data }, p_context);
+        } else {
+          showAlert$1(p_return.v_data);
+        }
+      },
       "box",
       false
     );
@@ -23998,7 +24007,7 @@ ${r2.message}`).join("\n\n");
     );
     v_tab_check_span.id = "tab_check_" + v_tab.id;
     var command_history_modal = "<div class='modal fade' id='modal_command_history_" + v_tab.id + "' tabindex='-1' role='dialog' aria-hidden='true'><div class='modal-dialog omnidb__modal--fluid' role='document'><div class='modal-content'><div class='modal-header'><h5 class='modal-title'>" + escapeHtml(t$1("query.command_history_title")) + "</h5><button id='bt_close_command_history_" + v_tab.id + "' type='button' class='close' data-dismiss='modal' aria-label='" + escapeHtmlAttribute(t$1("common.close")) + "'><span aria-hidden='true'>&times;</span></button></div><div class='modal-body'><div id='command_history_div_" + v_tab.id + "' class='query_command_history'><div id='command_history_header_" + v_tab.id + "' class='query_command_history_header'></div><div id='command_history_grid_" + v_tab.id + "' class='query_command_history_grid' style='width: 100%; height: calc(100vh - 16.5rem); overflow: hidden;'></div></div></div></div></div></div>";
-    var v_html = '<div id="txt_query_' + v_tab.id + '" style="width: 100%; height: 200px;"></div>' + command_history_modal + '<div class="row mb-1"><div class="tab_actions omnidb__tab-actions col-12"><button id="bt_start_' + v_tab.id + '" class="btn btn-sm omnidb__theme__btn--primary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t$1("editor.run")) + '"><i class="fas fa-play fa-light"></i></button><button id="bt_start_stmt_' + v_tab.id + '" class="btn btn-sm omnidb__theme__btn--secondary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t$1("editor.run_statement_at_cursor")) + '"><i class="fas fa-play-circle fa-light"></i></button><button id="bt_indent_' + v_tab.id + '" class="btn btn-sm omnidb__theme__btn--secondary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t$1("editor.indent_sql")) + '"><i class="fas fa-magic fa-light"></i></button><button id="bt_history_' + v_tab.id + '" class="btn btn-sm omnidb__theme__btn--secondary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t$1("query.command_history_title")) + '"><i class="fas fa-history fa-light"></i></button><button id="bt_compare_' + v_tab.id + '" class="btn btn-sm omnidb__theme__btn--secondary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t$1("compare.button_title")) + '"><i class="fas fa-exchange-alt fa-light"></i></button><button id="bt_schedules_' + v_tab.id + '" class="btn btn-sm omnidb__theme__btn--secondary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t$1("schedules.button_title")) + '"><i class="fas fa-calendar-alt fa-light"></i></button><button id="bt_run_script_' + v_tab.id + '" class="btn btn-sm omnidb__theme__btn--secondary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t$1("script.button_title")) + '"><i class="fas fa-file-import fa-light"></i></button><button id="bt_chart_' + v_tab.id + '" class="btn btn-sm omnidb__theme__btn--secondary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t$1("chart.button_title")) + '"><i class="fas fa-chart-bar fa-light"></i></button><button id="bt_local_history_' + v_tab.id + '" class="btn btn-sm omnidb__theme__btn--secondary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t$1("history.button_title")) + '"><i class="fas fa-code-branch fa-light"></i></button><button id="bt_explain_' + v_tab.id + '" class="dbms_object postgresql_object btn btn-sm omnidb__theme__btn--secondary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t$1("editor.explain")) + '" style="display: none;"><i class="fas fa-search fa-light"></i></button><button id="bt_analyze_' + v_tab.id + '" class="dbms_object postgresql_object btn btn-sm omnidb__theme__btn--secondary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t$1("editor.explain_analyze")) + '" style="display: none;"><i class="fas fa-search-plus fa-light"></i></button><button id="bt_explain_options_' + v_tab.id + '" class="dbms_object postgresql_object btn btn-sm omnidb__theme__btn--secondary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t$1("explain_options.button_title")) + '" style="display: none;"><i class="fas fa-sliders-h fa-light"></i></button><div class="dbms_object postgresql_object omnidb__form-check form-check form-check-inline"><input id="check_autocommit_' + v_tab.id + '" class="form-check-input" type="checkbox" checked="checked"><label class="form-check-label dbms_object postgresql_object custom_checkbox query_info" for="check_autocommit_' + v_tab.id + '">' + escapeHtml(t$1("editor.autocommit")) + '</label></div><div class="dbms_object postgresql_object omnidb__tab-status"><i id="query_tab_status_' + v_tab.id + '" title="' + escapeHtmlAttribute(t$1("query.status_not_connected")) + '" class="fas fa-dot-circle tab-status tab-status-closed dbms_object postgresql_object omnidb__tab-status__icon"></i><span id="query_tab_status_text_' + v_tab.id + '" title="' + escapeHtmlAttribute(t$1("query.status_not_connected")) + '" class="tab-status-text query_info dbms_object postgresql_object ms-1">' + escapeHtml(t$1("query.status_not_connected")) + '</span></div><button id="bt_commit_' + v_tab.id + '" class="dbms_object dbms_object_hidden postgresql_object btn btn-sm omnidb__theme__btn--primary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t$1("editor.run")) + '" style="display: none;">' + escapeHtml(t$1("editor.commit")) + '</button><button id="bt_rollback_' + v_tab.id + '" class="dbms_object dbms_object_hidden postgresql_object btn btn-sm omnidb__theme__btn--secondary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t$1("editor.run")) + '" style="display: none;">' + escapeHtml(t$1("editor.rollback")) + '</button><button id="bt_cancel_' + v_tab.id + '" class="btn btn-sm btn-danger omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t$1("common.cancel")) + '" style="display: none;">' + escapeHtml(t$1("common.cancel")) + '</button><div class="omnidb__switch--explain omnidb__switch--explain--sm ms-auto me-2" title="' + escapeHtmlAttribute(t$1("editor.toggle_explain_tooltip")) + '"><input id="explainContextToggler' + v_tab.id + '" type="checkbox" class="omnidb__switch--explain--input"><label for="explainContextToggler' + v_tab.id + '" class="omnidb__switch--explain--label"><span><i class="fas fa-th"></i></span></label></div><button id="bt_export_' + v_tab.id + '" class="btn btn-sm omnidb__theme__btn--primary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t$1("editor.export_data")) + '"><i class="far fa-file fa-light"></i></button><select id="sel_export_type_' + v_tab.id + '" class="form-control omnidb__tab-actions__select" style="width: 80px;"><option selected="selected" value="csv">CSV</option><option value="tsv">TSV</option><option value="xlsx">XLSX</option><option value="json">JSON</option><option value="xml">XML</option><option value="md">Markdown</option><option value="sql">SQL</option></select></div></div><div id="query_resize_line_' + v_tab.id + '" class="omnidb__resize-line__container" style="width: 100%; height: 5px; cursor: ns-resize;"><div class="resize_line_horizontal" style="height: 0px;"></div><div style="height:5px;"></div></div><div id="query_result_tabs_container' + v_tab.id + '" class="omnidb__query-result-tabs"><button id="bt_expand_query_result_' + v_tab.id + '" style="position:absolute;top:0.25rem;right:0.25rem;" type="button" class="btn btn-sm omnidb__theme__btn--secondary"><i class="fas fa-expand"></i></button><div id="query_result_tabs_' + v_tab.id + '"></div></div>';
+    var v_html = '<div id="txt_query_' + v_tab.id + '" style="width: 100%; height: 200px;"></div>' + command_history_modal + '<div class="row mb-1"><div class="tab_actions omnidb__tab-actions col-12"><button id="bt_start_' + v_tab.id + '" class="btn btn-sm omnidb__theme__btn--primary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t$1("editor.run")) + '"><i class="fas fa-play fa-light"></i></button><button id="bt_start_stmt_' + v_tab.id + '" class="btn btn-sm omnidb__theme__btn--secondary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t$1("editor.run_statement_at_cursor")) + '"><i class="fas fa-play-circle fa-light"></i></button><button id="bt_indent_' + v_tab.id + '" class="btn btn-sm omnidb__theme__btn--secondary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t$1("editor.indent_sql")) + '"><i class="fas fa-magic fa-light"></i></button><button id="bt_history_' + v_tab.id + '" class="btn btn-sm omnidb__theme__btn--secondary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t$1("query.command_history_title")) + '"><i class="fas fa-history fa-light"></i></button><button id="bt_compare_' + v_tab.id + '" class="btn btn-sm omnidb__theme__btn--secondary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t$1("compare.button_title")) + '"><i class="fas fa-exchange-alt fa-light"></i></button><button id="bt_schedules_' + v_tab.id + '" class="btn btn-sm omnidb__theme__btn--secondary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t$1("schedules.button_title")) + '"><i class="fas fa-calendar-alt fa-light"></i></button><button id="bt_run_script_' + v_tab.id + '" class="btn btn-sm omnidb__theme__btn--secondary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t$1("script.button_title")) + '"><i class="fas fa-file-import fa-light"></i></button><button id="bt_chart_' + v_tab.id + '" class="btn btn-sm omnidb__theme__btn--secondary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t$1("chart.button_title")) + '"><i class="fas fa-chart-bar fa-light"></i></button><button id="bt_local_history_' + v_tab.id + '" class="btn btn-sm omnidb__theme__btn--secondary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t$1("history.button_title")) + '"><i class="fas fa-code-branch fa-light"></i></button><button id="bt_explain_' + v_tab.id + '" class="dbms_object postgresql_object btn btn-sm omnidb__theme__btn--secondary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t$1("editor.explain")) + '" style="display: none;"><i class="fas fa-search fa-light"></i></button><button id="bt_analyze_' + v_tab.id + '" class="dbms_object postgresql_object btn btn-sm omnidb__theme__btn--secondary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t$1("editor.explain_analyze")) + '" style="display: none;"><i class="fas fa-search-plus fa-light"></i></button><button id="bt_explain_options_' + v_tab.id + '" class="dbms_object postgresql_object btn btn-sm omnidb__theme__btn--secondary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t$1("explain_options.button_title")) + '" style="display: none;"><i class="fas fa-sliders-h fa-light"></i></button><div class="dbms_object postgresql_object omnidb__form-check form-check form-check-inline"><input id="check_autocommit_' + v_tab.id + '" class="form-check-input" type="checkbox" checked="checked"><label class="form-check-label dbms_object postgresql_object custom_checkbox query_info" for="check_autocommit_' + v_tab.id + '">' + escapeHtml(t$1("editor.autocommit")) + '</label></div><div class="dbms_object postgresql_object omnidb__tab-status"><i id="query_tab_status_' + v_tab.id + '" title="' + escapeHtmlAttribute(t$1("query.status_not_connected")) + '" class="fas fa-dot-circle tab-status tab-status-closed dbms_object postgresql_object omnidb__tab-status__icon"></i><span id="query_tab_status_text_' + v_tab.id + '" title="' + escapeHtmlAttribute(t$1("query.status_not_connected")) + '" class="tab-status-text query_info dbms_object postgresql_object ms-1">' + escapeHtml(t$1("query.status_not_connected")) + '</span></div><button id="bt_commit_' + v_tab.id + '" class="dbms_object dbms_object_hidden postgresql_object btn btn-sm omnidb__theme__btn--primary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t$1("editor.run")) + '" style="display: none;">' + escapeHtml(t$1("editor.commit")) + '</button><button id="bt_rollback_' + v_tab.id + '" class="dbms_object dbms_object_hidden postgresql_object btn btn-sm omnidb__theme__btn--secondary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t$1("editor.run")) + '" style="display: none;">' + escapeHtml(t$1("editor.rollback")) + '</button><button id="bt_cancel_' + v_tab.id + '" class="btn btn-sm btn-danger omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t$1("common.cancel")) + '" style="display: none;">' + escapeHtml(t$1("common.cancel")) + '</button><div class="omnidb__switch--explain omnidb__switch--explain--sm ms-auto me-2" title="' + escapeHtmlAttribute(t$1("editor.toggle_explain_tooltip")) + '"><input id="explainContextToggler' + v_tab.id + '" type="checkbox" class="omnidb__switch--explain--input"><label for="explainContextToggler' + v_tab.id + '" class="omnidb__switch--explain--label"><span><i class="fas fa-th"></i></span></label></div><button id="bt_export_' + v_tab.id + '" class="btn btn-sm omnidb__theme__btn--primary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t$1("editor.export_data")) + '"><i class="far fa-file fa-light"></i></button><select id="sel_export_type_' + v_tab.id + '" class="form-control omnidb__tab-actions__select" style="width: 80px;"><option selected="selected" value="csv">CSV</option><option value="tsv">TSV</option><option value="xlsx">XLSX</option><option value="json">JSON</option><option value="xml">XML</option><option value="md">Markdown</option><option value="sql">SQL</option></select></div></div><div id="query_resize_line_' + v_tab.id + '" class="omnidb__resize-line__container" style="width: 100%; height: 5px; cursor: ns-resize;"><div class="resize_line_horizontal" style="height: 0px;"></div><div style="height:5px;"></div></div><div id="query_result_tabs_container' + v_tab.id + '" class="omnidb__query-result-tabs"><div id="query_result_tabs_' + v_tab.id + '"></div></div>';
     v_tab.elementDiv.innerHTML = v_html;
     var v_curr_tabs = createTabControl({ p_div: "query_result_tabs_" + v_tab.id });
     var v_selectDataTabFunc = function() {
@@ -24052,23 +24061,27 @@ ${r2.message}`).join("\n\n");
     var v_result_actions = document.createElement("div");
     v_result_actions.className = "omnidb__result-actions";
     v_query_info_div.after(v_result_actions);
-    var v_filter_wrap = document.createElement("div");
-    v_filter_wrap.className = "omnidb__result-filter d-flex align-items-center";
-    var v_filter_input = document.createElement("input");
-    v_filter_input.type = "search";
-    v_filter_input.id = "txt_result_filter_" + v_tab.id;
-    v_filter_input.className = "form-control form-control-sm";
-    v_filter_input.style.width = "9rem";
-    v_filter_input.placeholder = t$1("query.filter_placeholder");
-    v_filter_input.setAttribute("aria-label", t$1("query.filter_placeholder"));
-    var v_filter_count = document.createElement("small");
-    v_filter_count.className = "ms-2 text-nowrap";
-    v_filter_wrap.append(v_filter_input, v_filter_count);
-    v_result_actions.append(v_filter_wrap);
-    v_result_actions.insertAdjacentHTML(
-      "beforeend",
-      '<button id="bt_fetch_more_' + v_tab.id + '" type="button" class="btn btn-sm omnidb__theme__btn--secondary omnidb__result-actions__btn" title="' + escapeHtmlAttribute(t$1("editor.fetch_more")) + '" style="display: none;">' + escapeHtml(t$1("editor.fetch_more")) + '</button><button id="bt_fetch_all_' + v_tab.id + '" type="button" class="btn btn-sm omnidb__theme__btn--secondary omnidb__result-actions__btn" title="' + escapeHtmlAttribute(t$1("editor.fetch_all")) + '" style="display: none;">' + escapeHtml(t$1("editor.fetch_all")) + "</button>"
+    v_result_actions.innerHTML = '<div class="omnidb__result-actions__fetch"><button id="bt_fetch_more_' + v_tab.id + '" type="button" class="btn btn-sm omnidb__theme__btn--secondary omnidb__result-actions__btn" title="' + escapeHtmlAttribute(t$1("editor.fetch_more")) + '" style="display: none;">' + escapeHtml(t$1("editor.fetch_more")) + '</button><button id="bt_fetch_all_' + v_tab.id + '" type="button" class="btn btn-sm omnidb__theme__btn--secondary omnidb__result-actions__btn" title="' + escapeHtmlAttribute(t$1("editor.fetch_all")) + '" style="display: none;">' + escapeHtml(t$1("editor.fetch_all")) + '</button></div><div class="omnidb__searchbox"><i class="fas fa-search omnidb__searchbox__icon" aria-hidden="true"></i><input type="text" id="txt_result_filter_' + v_tab.id + '" class="omnidb__searchbox__input" autocomplete="off" spellcheck="false" placeholder="' + escapeHtmlAttribute(t$1("query.filter_placeholder")) + '" aria-label="' + escapeHtmlAttribute(t$1("query.filter_placeholder")) + '"><button type="button" class="omnidb__searchbox__clear" tabindex="-1" title="' + escapeHtmlAttribute(t$1("common.clear")) + '" aria-label="' + escapeHtmlAttribute(t$1("common.clear")) + '"><span class="omnidb__searchbox__clear-glyph"><i class="fas fa-times"></i></span></button></div><small class="omnidb__result-actions__count"></small><button id="bt_expand_query_result_' + v_tab.id + '" type="button" class="btn btn-sm omnidb__theme__btn--secondary omnidb__result-actions__btn omnidb__result-actions__btn--icon" title="' + escapeHtmlAttribute(t$1("query.toggle_fullscreen")) + '"><i class="fas fa-expand"></i></button>';
+    var v_filter_input = (
+      /** @type {HTMLInputElement} */
+      v_result_actions.querySelector(".omnidb__searchbox__input")
     );
+    var v_filter_count = (
+      /** @type {HTMLElement} */
+      v_result_actions.querySelector(".omnidb__result-actions__count")
+    );
+    v_result_actions.querySelector(".omnidb__searchbox__clear").addEventListener("click", () => {
+      v_filter_input.value = "";
+      v_filter_input.dispatchEvent(new Event("input"));
+      v_filter_input.focus();
+    });
+    v_filter_input.addEventListener("keydown", (e2) => {
+      if (e2.key === "Escape" && v_filter_input.value) {
+        e2.stopPropagation();
+        v_filter_input.value = "";
+        v_filter_input.dispatchEvent(new Event("input"));
+      }
+    });
     ace.require("ace/ext/language_tools");
     var v_editor = ace.edit("txt_query_" + v_tab.id);
     v_editor.$blockScrolling = Infinity;
@@ -45860,6 +45873,7 @@ ${r2.message}`).join("\n\n");
   const HEADER_HEIGHT = 28;
   const MIN_COL_WIDTH = 120;
   const RENDER_BUFFER_ROWS = 8;
+  const SELECTED_ROW_CLASS = "omnidb__virtual-grid__row--selected";
   const FIT_SAMPLE_ROWS = 1e3;
   const MIN_FIT_WIDTH = 56;
   function htmlToText(html) {
@@ -46252,7 +46266,7 @@ ${r2.message}`).join("\n\n");
       const tr = document.createElement("tr");
       tr.dataset.omnidbRow = "1";
       tr.style.height = this._rowHeight + "px";
-      if (display === this._selectedDisplay) tr.style.backgroundColor = "var(--omnidb-grid-selected-bg, #c7d6ff)";
+      if (display === this._selectedDisplay) tr.classList.add(SELECTED_ROW_CLASS);
       tr.addEventListener("mousedown", () => {
         this._selectDisplayRow(display);
       });
@@ -46275,7 +46289,7 @@ ${r2.message}`).join("\n\n");
           td.style.position = "sticky";
           td.style.left = cum + "px";
           td.style.zIndex = "1";
-          td.style.backgroundColor = this._pinnedCellBackground(display);
+          td.classList.add("omnidb__virtual-grid__pinned");
           cum += col.width;
         }
         if (col.align) td.style.textAlign = col.align;
@@ -46312,21 +46326,10 @@ ${r2.message}`).join("\n\n");
         td.textContent = value == null ? "" : String(value);
       }
     }
-    // Pinned cells can't just inherit the row's background (see _renderRow),
-    // so selection state has to be pushed to them explicitly too whenever
-    // it changes, not only at initial render.
-    _pinnedCellBackground(display) {
-      return display === this._selectedDisplay ? "var(--omnidb-grid-selected-bg, #c7d6ff)" : "var(--omnidb-grid-row-bg, #fff)";
-    }
     _restyleRowSelection(display) {
       const el2 = this._rowEls.get(display);
       if (!el2) return;
-      el2.style.backgroundColor = display === this._selectedDisplay ? "var(--omnidb-grid-selected-bg, #c7d6ff)" : "";
-      this._columns.forEach((col, colIndex) => {
-        if (!col.pinned) return;
-        const td = el2.children[colIndex];
-        if (td) td.style.backgroundColor = this._pinnedCellBackground(display);
-      });
+      el2.classList.toggle(SELECTED_ROW_CLASS, display === this._selectedDisplay);
     }
     _selectDisplayRow(display) {
       const prev = this._selectedDisplay;
@@ -46523,7 +46526,7 @@ ${r2.message}`).join("\n\n");
     deselectCell() {
       if (this._selectedDisplay >= 0) {
         const el2 = this._rowEls.get(this._selectedDisplay);
-        if (el2) el2.style.backgroundColor = "";
+        if (el2) el2.classList.remove(SELECTED_ROW_CLASS);
       }
       this._selectedDisplay = -1;
     }

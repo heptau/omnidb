@@ -41,6 +41,7 @@ const ROW_HEIGHT = 28;
 const HEADER_HEIGHT = 28;
 const MIN_COL_WIDTH = 120;
 const RENDER_BUFFER_ROWS = 8;
+const SELECTED_ROW_CLASS = "omnidb__virtual-grid__row--selected";
 const FIT_SAMPLE_ROWS = 1000;
 const MIN_FIT_WIDTH = 56;
 
@@ -581,7 +582,9 @@ export class VirtualGrid {
 		const tr = document.createElement("tr");
 		tr.dataset.omnidbRow = "1";
 		tr.style.height = this._rowHeight + "px";
-		if (display === this._selectedDisplay) tr.style.backgroundColor = "var(--omnidb-grid-selected-bg, #c7d6ff)";
+		// Selection and hover are painted on the cells by grid-custom.css (the
+		// theme rules color <td>s, so a <tr> background would be covered).
+		if (display === this._selectedDisplay) tr.classList.add(SELECTED_ROW_CLASS);
 
 		tr.addEventListener("mousedown", () => {
 			this._selectDisplayRow(display);
@@ -607,8 +610,9 @@ export class VirtualGrid {
 				// scrolls horizontally underneath it, so it needs an opaque
 				// background (not "inherit", which resolves through the
 				// transparent tr/tbody to nothing) or the scrolled-past cells'
-				// text bleeds through visually.
-				td.style.backgroundColor = this._pinnedCellBackground(display);
+				// text bleeds through visually. The class gives it the row
+				// background; the selected/hover rules override it like any cell.
+				td.classList.add("omnidb__virtual-grid__pinned");
 				cum += col.width;
 			}
 			if (col.align) td.style.textAlign = col.align;
@@ -651,24 +655,10 @@ export class VirtualGrid {
 		}
 	}
 
-	// Pinned cells can't just inherit the row's background (see _renderRow),
-	// so selection state has to be pushed to them explicitly too whenever
-	// it changes, not only at initial render.
-	_pinnedCellBackground(display) {
-		return display === this._selectedDisplay
-			? "var(--omnidb-grid-selected-bg, #c7d6ff)"
-			: "var(--omnidb-grid-row-bg, #fff)";
-	}
-
 	_restyleRowSelection(display) {
 		const el = this._rowEls.get(display);
 		if (!el) return;
-		el.style.backgroundColor = display === this._selectedDisplay ? "var(--omnidb-grid-selected-bg, #c7d6ff)" : "";
-		this._columns.forEach((col, colIndex) => {
-			if (!col.pinned) return;
-			const td = el.children[colIndex];
-			if (td) /** @type {HTMLElement} */ (td).style.backgroundColor = this._pinnedCellBackground(display);
-		});
+		el.classList.toggle(SELECTED_ROW_CLASS, display === this._selectedDisplay);
 	}
 
 	_selectDisplayRow(display) {
@@ -914,7 +904,7 @@ export class VirtualGrid {
 	deselectCell() {
 		if (this._selectedDisplay >= 0) {
 			const el = this._rowEls.get(this._selectedDisplay);
-			if (el) el.style.backgroundColor = "";
+			if (el) el.classList.remove(SELECTED_ROW_CLASS);
 		}
 		this._selectedDisplay = -1;
 	}
