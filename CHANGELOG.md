@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Query editor: the row filter and the "Fetch more" / "Fetch all" buttons moved from the editor toolbar down to the
+  result tab strip, right of the Data / Messages / Explain tabs and next to the full-screen button; the explain-view
+  toggle took their old place in the toolbar, next to the export button.
+
 ## [5.6.0] - 2026-12-08
 
 ### Added

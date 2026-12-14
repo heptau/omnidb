@@ -1648,6 +1648,25 @@ button.close {
 	margin-left: 8px;
 }
 
+// Filter + Fetch more / Fetch all, pushed to the right end of the result tab
+// strip. The right margin leaves room for the absolutely positioned expand
+// (full-screen) button in the strip's top-right corner.
+.omnidb__result-actions {
+	align-items: center;
+	align-self: center;
+	display: flex;
+	gap: 6px;
+	margin-left: auto;
+	margin-right: 2.5rem;
+	white-space: nowrap;
+}
+
+.omnidb__result-actions__btn {
+	font-size: 12px;
+	line-height: 1.2;
+	padding: 2px 8px;
+}
+
 .omnidb__query-info {
 	display: inline-block;
 	line-height: 1.2;

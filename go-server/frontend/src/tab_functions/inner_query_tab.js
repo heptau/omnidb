@@ -220,12 +220,6 @@ export var v_createQueryTabFunction = function (p_table, p_tab_db_id) {
 		'" title="' + escapeHtmlAttribute(t("query.status_not_connected")) + '" class="fas fa-dot-circle tab-status tab-status-closed dbms_object postgresql_object omnidb__tab-status__icon"></i><span id="query_tab_status_text_' +
 		v_tab.id +
 		'" title="' + escapeHtmlAttribute(t("query.status_not_connected")) + '" class="tab-status-text query_info dbms_object postgresql_object ms-1">' + escapeHtml(t("query.status_not_connected")) + '</span></div>' +
-		'<button id="bt_fetch_more_' +
-		v_tab.id +
-		'" class="btn btn-sm omnidb__theme__btn--secondary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t("editor.run")) + '" style="display: none;">' + escapeHtml(t("editor.fetch_more")) + '</button>' +
-		'<button id="bt_fetch_all_' +
-		v_tab.id +
-		'" class="btn btn-sm omnidb__theme__btn--secondary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t("editor.run")) + '" style="display: none;">' + escapeHtml(t("editor.fetch_all")) + '</button>' +
 		'<button id="bt_commit_' +
 		v_tab.id +
 		'" class="dbms_object dbms_object_hidden postgresql_object btn btn-sm omnidb__theme__btn--primary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t("editor.run")) + '" style="display: none;">' + escapeHtml(t("editor.commit")) + '</button>' +
@@ -235,6 +229,16 @@ export var v_createQueryTabFunction = function (p_table, p_tab_db_id) {
 		'<button id="bt_cancel_' +
 		v_tab.id +
 		'" class="btn btn-sm btn-danger omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t("common.cancel")) + '" style="display: none;">' + escapeHtml(t("common.cancel")) + '</button>' +
+		'<div class="omnidb__switch--explain omnidb__switch--explain--sm ms-auto me-2" title="' + escapeHtmlAttribute(t("editor.toggle_explain_tooltip")) + '">' +
+		'<input id="explainContextToggler' +
+		v_tab.id +
+		'" type="checkbox" class="omnidb__switch--explain--input">' +
+		'<label for="explainContextToggler' +
+		v_tab.id +
+		'" class="omnidb__switch--explain--label">' +
+		'<span><i class="fas fa-th"></i></span>' +
+		"</label>" +
+		"</div>" +
 		'<button id="bt_export_' +
 		v_tab.id +
 		'" class="btn btn-sm omnidb__theme__btn--primary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t("editor.export_data")) + '"><i class="far fa-file fa-light"></i></button>' +
@@ -249,18 +253,6 @@ export var v_createQueryTabFunction = function (p_table, p_tab_db_id) {
 		'<div id="query_result_tabs_container' +
 		v_tab.id +
 		'" class="omnidb__query-result-tabs">' +
-		'<div style="position:absolute;top:0.25rem;right:2.75rem;">' +
-		'<div class="omnidb__switch--explain omnidb__switch--explain--sm float-end me-1" title="' + escapeHtmlAttribute(t("editor.toggle_explain_tooltip")) + '">' +
-		'<input id="explainContextToggler' +
-		v_tab.id +
-		'" type="checkbox" class="omnidb__switch--explain--input">' +
-		'<label for="explainContextToggler' +
-		v_tab.id +
-		'" class="omnidb__switch--explain--label">' +
-		'<span><i class="fas fa-th"></i></span>' +
-		"</label>" +
-		"</div>" +
-		"</div>" +
 		'<button id="bt_expand_query_result_' +
 		v_tab.id +
 		'" style="position:absolute;top:0.25rem;right:0.25rem;" type="button" class="btn btn-sm omnidb__theme__btn--secondary"><i class="fas fa-expand"></i></button>' +
@@ -360,9 +352,14 @@ export var v_createQueryTabFunction = function (p_table, p_tab_db_id) {
 	v_query_info_div.className = "omnidb__query-info";
 	v_explain_tab.elementA.after(v_query_info_div);
 
-	// Client-side filter over the rows already loaded into the result grid.
+	// Result-strip actions, right of the tabs and left of the expand button:
+	// client-side filter over the rows already loaded into the result grid,
+	// then Fetch more / Fetch all.
+	var v_result_actions = document.createElement("div");
+	v_result_actions.className = "omnidb__result-actions";
+	v_query_info_div.after(v_result_actions);
 	var v_filter_wrap = document.createElement("div");
-	v_filter_wrap.className = "omnidb__result-filter d-flex align-items-center ms-auto me-2";
+	v_filter_wrap.className = "omnidb__result-filter d-flex align-items-center";
 	var v_filter_input = document.createElement("input");
 	v_filter_input.type = "search";
 	v_filter_input.id = "txt_result_filter_" + v_tab.id;
@@ -373,7 +370,16 @@ export var v_createQueryTabFunction = function (p_table, p_tab_db_id) {
 	var v_filter_count = document.createElement("small");
 	v_filter_count.className = "ms-2 text-nowrap";
 	v_filter_wrap.append(v_filter_input, v_filter_count);
-	/** @type {HTMLElement} */ (document.getElementById("bt_export_" + v_tab.id)).before(v_filter_wrap);
+	v_result_actions.append(v_filter_wrap);
+	v_result_actions.insertAdjacentHTML(
+		"beforeend",
+		'<button id="bt_fetch_more_' +
+			v_tab.id +
+			'" type="button" class="btn btn-sm omnidb__theme__btn--secondary omnidb__result-actions__btn" title="' + escapeHtmlAttribute(t("editor.fetch_more")) + '" style="display: none;">' + escapeHtml(t("editor.fetch_more")) + '</button>' +
+			'<button id="bt_fetch_all_' +
+			v_tab.id +
+			'" type="button" class="btn btn-sm omnidb__theme__btn--secondary omnidb__result-actions__btn" title="' + escapeHtmlAttribute(t("editor.fetch_all")) + '" style="display: none;">' + escapeHtml(t("editor.fetch_all")) + '</button>',
+	);
 
 	// Creating the editor for `query`.
 	var langTools = ace.require("ace/ext/language_tools");
