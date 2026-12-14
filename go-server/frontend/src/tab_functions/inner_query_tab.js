@@ -239,6 +239,9 @@ export var v_createQueryTabFunction = function (p_table, p_tab_db_id) {
 		'<span><i class="fas fa-th"></i></span>' +
 		"</label>" +
 		"</div>" +
+		'<button id="bt_copy_' +
+		v_tab.id +
+		'" class="btn btn-sm omnidb__theme__btn--primary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t("editor.copy_data")) + '"><i class="far fa-copy fa-light"></i></button>' +
 		'<button id="bt_export_' +
 		v_tab.id +
 		'" class="btn btn-sm omnidb__theme__btn--primary omnidb__tab-actions__btn" title="' + escapeHtmlAttribute(t("editor.export_data")) + '"><i class="far fa-file fa-light"></i></button>' +
@@ -572,6 +575,53 @@ export var v_createQueryTabFunction = function (p_table, p_tab_db_id) {
 		querySQL(0, true, v_exp_query, v_exp_callback, true, v_exp_query, "export_" + v_exp_type, true);
 	};
 
+	// Same backend export as above (full result set, same formats), but the
+	// result goes to the clipboard: the server renders it as plain UTF-8 under a
+	// "copy_<format>" command and returns the text in the response.
+	var v_copy_data = function () {
+		var v_tab_tag = v_connTabControl.selectedTab.tag.tabControl.selectedTab.tag;
+		var v_copy_type = v_tab_tag.sel_export_type.value;
+		var v_copy_callback = function (p_data) {
+			var v_fail = function (p_error) {
+				showAlert(t("editor.copy_failed", { error: p_error && p_error.message ? p_error.message : p_error }));
+			};
+			writeClipboardText(p_data.v_data.v_text)
+				.then(function () {
+					// The server turns a spreadsheet into tab-separated text for pasting.
+					showAlert(t("editor.copied_to_clipboard", { format: v_copy_type === "xlsx" ? "TSV" : v_copy_type.toUpperCase() }));
+				})
+				.catch(v_fail);
+		};
+		var v_copy_query = v_tab_tag.editor.getValue();
+		querySQL(0, true, v_copy_query, v_copy_callback, true, v_copy_query, "copy_" + v_copy_type, true);
+	};
+
+	/**
+	 * @param {string} p_text
+	 * @returns {Promise<void>}
+	 */
+	function writeClipboardText(p_text) {
+		var v_legacy = function () {
+			return new Promise(function (resolve, reject) {
+				var v_area = document.createElement("textarea");
+				v_area.style.cssText = "position:fixed;opacity:0;height:0;overflow:hidden";
+				document.body.appendChild(v_area);
+				v_area.value = p_text;
+				v_area.select();
+				var v_ok = document.execCommand("copy");
+				document.body.removeChild(v_area);
+				if (v_ok) resolve(undefined);
+				else reject(new Error("copy command refused"));
+			});
+		};
+		// WebKit may refuse the async API once the click's user gesture is gone
+		// (the text arrives after a server round trip); the legacy path is the fallback.
+		if (navigator.clipboard && window.isSecureContext) {
+			return navigator.clipboard.writeText(p_text).catch(v_legacy);
+		}
+		return v_legacy();
+	}
+
 	// p_skip_height: the vertical resize-line drag (resizeVertical in
 	// workspace.js) already sets div_result's height itself, straight from
 	// the drag delta -- calling getBoundingClientRect() here right
@@ -635,6 +685,7 @@ export var v_createQueryTabFunction = function (p_table, p_tab_db_id) {
 		editor: v_editor,
 		editorDivId: "txt_query_" + v_tab.id,
 		exportData: v_export_data,
+		copyData: v_copy_data,
 		query_info: document.getElementById("div_query_info_" + v_tab.id),
 		div_result: document.getElementById("div_result_" + v_tab.id),
 		div_notices: document.getElementById("div_notices_" + v_tab.id),
@@ -660,6 +711,7 @@ export var v_createQueryTabFunction = function (p_table, p_tab_db_id) {
 		bt_explain_options: /** @type {HTMLElement} */ (document.getElementById("bt_explain_options_" + v_tab.id)),
 		bt_history: /** @type {HTMLElement} */ (document.getElementById("bt_history_" + v_tab.id)),
 		bt_cancel: /** @type {HTMLElement} */ (document.getElementById("bt_cancel_" + v_tab.id)),
+		bt_copy: /** @type {HTMLElement} */ (document.getElementById("bt_copy_" + v_tab.id)),
 		bt_export: /** @type {HTMLElement} */ (document.getElementById("bt_export_" + v_tab.id)),
 		check_autocommit: document.getElementById("check_autocommit_" + v_tab.id),
 		resize: v_resizeFunction,
@@ -780,6 +832,7 @@ export var v_createQueryTabFunction = function (p_table, p_tab_db_id) {
 	// bt_export used to be looked up by an id no element carried, so this tag
 	// entry was permanently null. The button has the id now.
 	v_tag.bt_export.addEventListener("click", () => v_tag.exportData());
+	v_tag.bt_copy.addEventListener("click", () => v_tag.copyData());
 	/** @type {HTMLElement} */ (document.getElementById("bt_close_command_history_" + v_tab.id)).addEventListener(
 		"click",
 		() => closeCommandHistory(),

@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"encoding/xml"
 	"fmt"
+	"io"
 	"math"
 	"net/url"
 	"os"
@@ -191,14 +192,37 @@ func (d *delimitedExportWriter) Close() error {
 type markdownExportWriter struct {
 	file *os.File
 	buf  *bufio.Writer
+	// query is the statement that produced the rows; it is written as a fenced
+	// sql block above the table so the file says where its data came from.
+	query string
 }
 
-func newMarkdownExportWriter(outPath string) (*markdownExportWriter, error) {
+func newMarkdownExportWriter(outPath, query string) (*markdownExportWriter, error) {
 	f, err := createPrivateFile(outPath)
 	if err != nil {
 		return nil, err
 	}
-	return &markdownExportWriter{file: f, buf: bufio.NewWriter(f)}, nil
+	return &markdownExportWriter{file: f, buf: bufio.NewWriter(f), query: query}, nil
+}
+
+// mdCodeFence returns a backtick fence longer than any run of backticks in s,
+// so a query containing ``` cannot close the block early.
+func mdCodeFence(s string) string {
+	longest, run := 0, 0
+	for _, r := range s {
+		if r == '`' {
+			run++
+			if run > longest {
+				longest = run
+			}
+		} else {
+			run = 0
+		}
+	}
+	if longest < 3 {
+		longest = 2
+	}
+	return strings.Repeat("`", longest+1)
 }
 
 // mdEscape keeps a cell value from breaking the table's row/column
@@ -223,6 +247,10 @@ func writeMarkdownRow(w *bufio.Writer, cells []string) {
 }
 
 func (m *markdownExportWriter) WriteHeader(cols []string) error {
+	if q := strings.TrimSpace(m.query); q != "" {
+		fence := mdCodeFence(q)
+		m.buf.WriteString(fence + "sql\n" + q + "\n" + fence + "\n\n")
+	}
 	escaped := make([]string, len(cols))
 	sep := make([]string, len(cols))
 	for i, c := range cols {
@@ -451,7 +479,7 @@ func (x *xlsxExportWriter) Close() error {
 // labels it "CSV/TSV Encoding" for exactly this reason); csvDelimiter only
 // affects "csv" -- "tsv" always uses an actual tab (see
 // delimitedExportWriter's doc comment).
-func newExportWriter(format, outPath, csvDelimiter, csvEncoding, sqlTable, technology string) (exportWriter, error) {
+func newExportWriter(format, outPath, csvDelimiter, csvEncoding, sqlTable, technology, query string) (exportWriter, error) {
 	switch format {
 	case "csv":
 		delim := ';'
@@ -466,7 +494,7 @@ func newExportWriter(format, outPath, csvDelimiter, csvEncoding, sqlTable, techn
 	case "tsv":
 		return newDelimitedExportWriter(outPath, '\t', csvEncoding)
 	case "md":
-		return newMarkdownExportWriter(outPath)
+		return newMarkdownExportWriter(outPath, query)
 	case "json":
 		return newJSONExportWriter(outPath)
 	case "xml":
@@ -495,7 +523,7 @@ func runExportQuery(db *sql.DB, sqlText, format, outPath, csvDelimiter, csvEncod
 		return err
 	}
 
-	writer, err := newExportWriter(format, outPath, csvDelimiter, csvEncoding, guessSourceTable(sqlText), technology)
+	writer, err := newExportWriter(format, outPath, csvDelimiter, csvEncoding, guessSourceTable(sqlText), technology, sqlText)
 	if err != nil {
 		return err
 	}
@@ -540,7 +568,7 @@ func runExportQuery(db *sql.DB, sqlText, format, outPath, csvDelimiter, csvEncod
 // native query route, with the same response shape Python returns
 // (v_filename/v_downloadname point at Django's own static/temp serving,
 // which this doesn't need to reimplement — see resolveTempDir's comment).
-func runQueryExport(upstream *url.URL, cookie string, q queryRequestData, format string, contextCode int, info *ConnectionInfo, who *WhoAmI) {
+func runQueryExport(upstream *url.URL, cookie string, q queryRequestData, format string, contextCode int, info *ConnectionInfo, who *WhoAmI, clipboard bool) {
 	start := time.Now()
 
 	sqlText := q.VSQLCmd
@@ -569,6 +597,12 @@ func runQueryExport(upstream *url.URL, cookie string, q queryRequestData, format
 	}
 	defer db.Close()
 
+	// Copy to clipboard: the browser reads the file back as text, so it is always
+	// plain UTF-8 (no BOM, no legacy code page), and a spreadsheet can't be
+	// pasted as text -- tab-separated is what spreadsheets accept on paste.
+	if clipboard && format == "xlsx" {
+		format = "tsv"
+	}
 	ext := exportExtensions[format]
 	fileName, outPath, err := newExportTempFile(tempDir.TempDir, who.UserID, ext)
 	if err != nil {
@@ -580,6 +614,9 @@ func runQueryExport(upstream *url.URL, cookie string, q queryRequestData, format
 	if csvEncoding == "" {
 		csvEncoding = defaultCSVEncoding
 	}
+	if clipboard {
+		csvEncoding = "utf-8"
+	}
 	csvDelimiter := who.CSVDelimiter
 	if csvDelimiter == "" {
 		csvDelimiter = ";"
@@ -587,6 +624,32 @@ func runQueryExport(upstream *url.URL, cookie string, q queryRequestData, format
 
 	if err := runExportQuery(db, sqlText, format, outPath, csvDelimiter, csvEncoding, info.Technology); err != nil {
 		queueQueryError(upstream, cookie, contextCode, err)
+		return
+	}
+
+	if clipboard {
+		// The text travels in the response itself: no second request for the
+		// temp file (a WebKit fetch of it failed with "Load failed"), and the
+		// file never outlives this call.
+		const maxClipboardBytes = 32 << 20
+		data, readErr := readFileLimited(outPath, maxClipboardBytes)
+		_ = os.Remove(outPath)
+		if readErr != nil {
+			queueQueryError(upstream, cookie, contextCode, readErr)
+			return
+		}
+		queueNativeResponse(cookie, map[string]any{
+			"v_code":         responseQueryResult,
+			"v_context_code": contextCode,
+			"v_error":        false,
+			"v_data": map[string]any{
+				"v_text":        string(data),
+				"v_duration":    formatDuration(time.Since(start)),
+				"v_inserted_id": nil,
+				"v_con_status":  1,
+				"v_chunks":      false,
+			},
+		})
 		return
 	}
 
@@ -604,4 +667,21 @@ func runQueryExport(upstream *url.URL, cookie string, q queryRequestData, format
 			"v_chunks":       false,
 		},
 	})
+}
+
+// readFileLimited reads a whole file, refusing one larger than limit bytes.
+func readFileLimited(path string, limit int64) ([]byte, error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+	data, err := io.ReadAll(io.LimitReader(f, limit+1))
+	if err != nil {
+		return nil, err
+	}
+	if int64(len(data)) > limit {
+		return nil, fmt.Errorf("the result is too large to copy to the clipboard (over %d MB); export it to a file instead", limit>>20)
+	}
+	return data, nil
 }

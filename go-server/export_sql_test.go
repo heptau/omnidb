@@ -119,3 +119,28 @@ func TestRunExportQuerySQL(t *testing.T) {
 		t.Fatalf("export =\n%s\nwant\n%s", got, want)
 	}
 }
+
+func TestMarkdownExportIncludesQuery(t *testing.T) {
+	out := filepath.Join(t.TempDir(), "out.md")
+	w, err := newMarkdownExportWriter(out, "select 1 as \"a|b\"")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := w.WriteHeader([]string{"a"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := w.WriteRow([]any{int64(1)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := w.Close(); err != nil {
+		t.Fatal(err)
+	}
+	got, _ := os.ReadFile(out)
+	want := "```sql\nselect 1 as \"a|b\"\n```\n\n| a |\n| --- |\n| 1 |\n"
+	if string(got) != want {
+		t.Fatalf("got %q, want %q", got, want)
+	}
+	if f := mdCodeFence("a ``` b"); f != "````" {
+		t.Fatalf("fence = %q", f)
+	}
+}

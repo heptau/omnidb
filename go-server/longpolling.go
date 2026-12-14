@@ -380,8 +380,10 @@ func handleCreateRequest(upstream *url.URL, fallback http.Handler) http.HandlerF
 
 		cookie := r.Header.Get("Cookie")
 
-		if q.VCmdType != nil && strings.HasPrefix(*q.VCmdType, "export_") {
-			format := strings.TrimPrefix(*q.VCmdType, "export_")
+		// "copy_<fmt>" is the same export, delivered to the clipboard instead of a file.
+		if q.VCmdType != nil && (strings.HasPrefix(*q.VCmdType, "export_") || strings.HasPrefix(*q.VCmdType, "copy_")) {
+			clipboard := strings.HasPrefix(*q.VCmdType, "copy_")
+			format := strings.TrimPrefix(strings.TrimPrefix(*q.VCmdType, "export_"), "copy_")
 			if !exportFormatSupported(format) {
 				fallback.ServeHTTP(w, r)
 				return
@@ -400,7 +402,7 @@ func handleCreateRequest(upstream *url.URL, fallback http.Handler) http.HandlerF
 				return
 			}
 
-			goRecover(func() { runQueryExport(upstream, cookie, q, format, body.VContextCode, info, who) })
+			goRecover(func() { runQueryExport(upstream, cookie, q, format, body.VContextCode, info, who, clipboard) })
 			w.Header().Set("Content-Type", "application/json")
 			w.Write([]byte("{}"))
 			return

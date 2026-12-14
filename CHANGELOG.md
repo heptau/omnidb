@@ -7,8 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Query editor: a "Copy to Clipboard" button to the left of the export button copies the full result set in the
+  format picked in the export selector (a spreadsheet pastes as tab-separated text). The text is always plain UTF-8,
+  regardless of the CSV/TSV encoding setting.
+
 ### Changed
 
+- Markdown export now starts with the executed query as a fenced `sql` block above the table.
 - Query editor: "Fetch more" / "Fetch all", the row filter and its "shown of total" count moved from the editor
   toolbar down to the result tab strip. "Fetch more" / "Fetch all" sit centered between the query summary and the
   filter, the full-screen button is at the strip's right edge, and the summary and all controls share one height and
