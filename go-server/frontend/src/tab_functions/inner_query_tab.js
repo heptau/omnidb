@@ -43,6 +43,7 @@ import { installEditorFolding } from "../editor_folding.js";
 import { customMenu } from "../custom_menu.js";
 import { showAlert } from "../notification_control.js";
 import { t } from "../i18n.js";
+import { bindSearchbox, searchboxHtml } from "../searchbox.js";
 import { applyResultFilter, cancelSQL, checkQueryStatus, escapeHtml, escapeHtmlAttribute, getStatementAtCursor, querySQL } from "../query.js";
 import { createTabControl } from "../tabs.js";
 import { getExplain } from "../tree_context_functions/tree_postgresql.js";
@@ -370,32 +371,13 @@ export var v_createQueryTabFunction = function (p_table, p_tab_db_id) {
 		v_tab.id +
 		'" type="button" class="btn btn-sm omnidb__theme__btn--secondary omnidb__result-actions__btn" title="' + escapeHtmlAttribute(t("editor.fetch_all")) + '" style="display: none;">' + escapeHtml(t("editor.fetch_all")) + "</button>" +
 		"</div>" +
-		'<div class="omnidb__searchbox">' +
-		'<i class="fas fa-search omnidb__searchbox__icon" aria-hidden="true"></i>' +
-		'<input type="text" id="txt_result_filter_' +
-		v_tab.id +
-		'" class="omnidb__searchbox__input" autocomplete="off" spellcheck="false" placeholder="' + escapeHtmlAttribute(t("query.filter_placeholder")) + '" aria-label="' + escapeHtmlAttribute(t("query.filter_placeholder")) + '">' +
-		'<button type="button" class="omnidb__searchbox__clear" tabindex="-1" title="' + escapeHtmlAttribute(t("common.clear")) + '" aria-label="' + escapeHtmlAttribute(t("common.clear")) + '"><span class="omnidb__searchbox__clear-glyph"><i class="fas fa-times"></i></span></button>' +
-		"</div>" +
+		searchboxHtml({ id: "txt_result_filter_" + v_tab.id, placeholder: t("query.filter_placeholder") }) +
 		'<small class="omnidb__result-actions__count"></small>' +
 		'<button id="bt_expand_query_result_' +
 		v_tab.id +
 		'" type="button" class="btn btn-sm omnidb__theme__btn--secondary omnidb__result-actions__btn omnidb__result-actions__btn--icon" title="' + escapeHtmlAttribute(t("query.toggle_fullscreen")) + '"><i class="fas fa-expand"></i></button>';
-	var v_filter_input = /** @type {HTMLInputElement} */ (v_result_actions.querySelector(".omnidb__searchbox__input"));
+	var v_filter_input = bindSearchbox(v_result_actions);
 	var v_filter_count = /** @type {HTMLElement} */ (v_result_actions.querySelector(".omnidb__result-actions__count"));
-	/** @type {HTMLElement} */ (v_result_actions.querySelector(".omnidb__searchbox__clear")).addEventListener("click", () => {
-		v_filter_input.value = "";
-		v_filter_input.dispatchEvent(new Event("input"));
-		v_filter_input.focus();
-	});
-	v_filter_input.addEventListener("keydown", (e) => {
-		if (e.key === "Escape" && v_filter_input.value) {
-			e.stopPropagation();
-			v_filter_input.value = "";
-			v_filter_input.dispatchEvent(new Event("input"));
-		}
-	});
-
 	// Creating the editor for `query`.
 	var langTools = ace.require("ace/ext/language_tools");
 	var v_editor = ace.edit("txt_query_" + v_tab.id);

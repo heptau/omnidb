@@ -4923,8 +4923,8 @@ ${t2 ? `    <#ArrowNext [${t2}] />
       function(r2) {
         if (token !== tableToken || !overlay) return;
         tableEntries = r2.v_data.map((hit) => ({
-          kind: t$1("search.kind_table"),
-          icon: "fa-table",
+          kind: t$1(hit.kind === "view" ? "tree.kind_view" : "search.kind_table"),
+          icon: hit.kind === "view" ? "fa-eye" : "fa-table",
           label: (hit.schema ? hit.schema + "." : "") + hit.name,
           detail: alias,
           run: () => {
@@ -5599,6 +5599,44 @@ ${t2 ? `    <#ArrowNext [${t2}] />
       return null;
     }
   }
+  function esc(s2) {
+    return s2.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+  function searchboxHtml(p_opts) {
+    const clear = esc(t$1("common.clear"));
+    const label = esc(p_opts.placeholder);
+    return '<div class="omnidb__searchbox' + (p_opts.block ? " omnidb__searchbox--block" : "") + '"><i class="fas fa-search omnidb__searchbox__icon" aria-hidden="true"></i><input type="text"' + (p_opts.id ? ' id="' + esc(p_opts.id) + '"' : "") + ' class="omnidb__searchbox__input" autocomplete="off" spellcheck="false" placeholder="' + label + '" aria-label="' + label + '"><button type="button" class="omnidb__searchbox__clear" tabindex="-1" title="' + clear + '" aria-label="' + clear + '"><span class="omnidb__searchbox__clear-glyph"><i class="fas fa-times"></i></span></button></div>';
+  }
+  function bindSearchbox(p_scope) {
+    const input = (
+      /** @type {HTMLInputElement} */
+      p_scope.querySelector(".omnidb__searchbox__input")
+    );
+    const clear = () => {
+      input.value = "";
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    };
+    p_scope.querySelector(".omnidb__searchbox__clear").addEventListener("click", () => {
+      clear();
+      input.focus();
+    });
+    input.addEventListener("keydown", (e2) => {
+      if (e2.key === "Escape" && input.value) {
+        e2.stopPropagation();
+        clear();
+      }
+    });
+    return input;
+  }
+  function createSearchbox(p_opts) {
+    const holder = document.createElement("div");
+    holder.innerHTML = searchboxHtml(p_opts);
+    const root = (
+      /** @type {HTMLElement} */
+      holder.firstElementChild
+    );
+    return { root, input: bindSearchbox(root) };
+  }
   function deliverExportFile(p_data) {
     if (!gv_desktopMode) {
       showConfirm(
@@ -5726,7 +5764,7 @@ ${t2 ? `    <#ArrowNext [${t2}] />
   function renderRolesColumn(p_tag) {
     var v_column = document.createElement("div");
     v_column.className = "omnidb__permissions__column omnidb__permissions__column--roles";
-    v_column.innerHTML = "<div class='omnidb__permissions__column-header'>" + escapeHtml(t$1("permissions.roles_column_title")) + "</div><div class='omnidb__permissions__filter'><input type='text' class='form-control form-control-sm omnidb__permissions__filter-text' placeholder='" + escapeHtmlAttribute(t$1("permissions.filter_roles_placeholder")) + "'><select class='form-control form-control-sm omnidb__permissions__filter-kind'>" + ROLE_FILTER_KINDS.map(function(p_kind) {
+    v_column.innerHTML = "<div class='omnidb__permissions__column-header'>" + escapeHtml(t$1("permissions.roles_column_title")) + "</div><div class='omnidb__permissions__filter'>" + searchboxHtml({ placeholder: t$1("permissions.filter_roles_placeholder"), block: true }) + "<select class='form-control form-control-sm omnidb__permissions__filter-kind'>" + ROLE_FILTER_KINDS.map(function(p_kind) {
       return "<option value='" + p_kind + "'>" + escapeHtml(t$1("permissions.filter_kind_" + p_kind)) + "</option>";
     }).join("") + "</select></div><div class='omnidb__permissions__list'></div><div class='omnidb__list-footer'><div class='omnidb__addremove'><button type='button' class='omnidb__permissions__add-role' title='" + escapeHtmlAttribute(t$1("tree.create_role")) + "'><i class='fas fa-plus'></i></button><span class='omnidb__addremove-divider'></span><button type='button' class='omnidb__permissions__delete-role' title='" + escapeHtmlAttribute(t$1("common.delete")) + "' disabled><i class='fas fa-minus'></i></button></div></div>";
     attachColumnResizer(v_column, "roles");
@@ -5738,10 +5776,7 @@ ${t2 ? `    <#ArrowNext [${t2}] />
     p_tag.deleteRoleBtn = /** @type {HTMLButtonElement} */
     v_column.querySelector(".omnidb__permissions__delete-role");
     p_tag.roleFilter = { text: "", kind: "all" };
-    var v_filter_text = (
-      /** @type {HTMLInputElement} */
-      v_column.querySelector(".omnidb__permissions__filter-text")
-    );
+    var v_filter_text = bindSearchbox(v_column);
     var v_filter_kind = (
       /** @type {HTMLSelectElement} */
       v_column.querySelector(".omnidb__permissions__filter-kind")
@@ -7768,12 +7803,10 @@ ${t2 ? `    <#ArrowNext [${t2}] />
     p_tag.columnsDiv.appendChild(v_column);
     var v_filter = document.createElement("div");
     v_filter.className = "omnidb__permissions__filter";
-    var v_filter_input = document.createElement("input");
-    v_filter_input.type = "text";
-    v_filter_input.className = "form-control form-control-sm";
-    v_filter_input.placeholder = t$1("permissions.filter_databases_placeholder");
+    var v_filter_box = createSearchbox({ placeholder: t$1("permissions.filter_databases_placeholder"), block: true });
+    var v_filter_input = v_filter_box.input;
     v_filter_input.value = p_tag.objectsFilter || "";
-    v_filter.appendChild(v_filter_input);
+    v_filter.appendChild(v_filter_box.root);
     v_section.headerDiv.insertAdjacentElement("afterend", v_filter);
     var v_col_state = {
       role: p_role_name,
@@ -13140,12 +13173,12 @@ ${t2 ? `    <#ArrowNext [${t2}] />
     throw new Error("expected an array of objects or of arrays");
   }
   function suggestMapping(fileColumns, width, tableColumns) {
-    const norm = (s2) => s2.toLowerCase().replace(/[^a-z0-9]/g, "");
+    const norm2 = (s2) => s2.toLowerCase().replace(/[^a-z0-9]/g, "");
     const taken = /* @__PURE__ */ new Set();
     return Array.from({ length: width }, (_2, i2) => {
       let target = "";
       if (fileColumns) {
-        target = tableColumns.find((c2) => norm(c2) === norm(fileColumns[i2] || "") && norm(c2) !== "" && !taken.has(c2)) || "";
+        target = tableColumns.find((c2) => norm2(c2) === norm2(fileColumns[i2] || "") && norm2(c2) !== "" && !taken.has(c2)) || "";
       } else {
         target = tableColumns[i2] && !taken.has(tableColumns[i2]) ? tableColumns[i2] : "";
       }
@@ -24061,27 +24094,12 @@ ${r2.message}`).join("\n\n");
     var v_result_actions = document.createElement("div");
     v_result_actions.className = "omnidb__result-actions";
     v_query_info_div.after(v_result_actions);
-    v_result_actions.innerHTML = '<div class="omnidb__result-actions__fetch"><button id="bt_fetch_more_' + v_tab.id + '" type="button" class="btn btn-sm omnidb__theme__btn--secondary omnidb__result-actions__btn" title="' + escapeHtmlAttribute(t$1("editor.fetch_more")) + '" style="display: none;">' + escapeHtml(t$1("editor.fetch_more")) + '</button><button id="bt_fetch_all_' + v_tab.id + '" type="button" class="btn btn-sm omnidb__theme__btn--secondary omnidb__result-actions__btn" title="' + escapeHtmlAttribute(t$1("editor.fetch_all")) + '" style="display: none;">' + escapeHtml(t$1("editor.fetch_all")) + '</button></div><div class="omnidb__searchbox"><i class="fas fa-search omnidb__searchbox__icon" aria-hidden="true"></i><input type="text" id="txt_result_filter_' + v_tab.id + '" class="omnidb__searchbox__input" autocomplete="off" spellcheck="false" placeholder="' + escapeHtmlAttribute(t$1("query.filter_placeholder")) + '" aria-label="' + escapeHtmlAttribute(t$1("query.filter_placeholder")) + '"><button type="button" class="omnidb__searchbox__clear" tabindex="-1" title="' + escapeHtmlAttribute(t$1("common.clear")) + '" aria-label="' + escapeHtmlAttribute(t$1("common.clear")) + '"><span class="omnidb__searchbox__clear-glyph"><i class="fas fa-times"></i></span></button></div><small class="omnidb__result-actions__count"></small><button id="bt_expand_query_result_' + v_tab.id + '" type="button" class="btn btn-sm omnidb__theme__btn--secondary omnidb__result-actions__btn omnidb__result-actions__btn--icon" title="' + escapeHtmlAttribute(t$1("query.toggle_fullscreen")) + '"><i class="fas fa-expand"></i></button>';
-    var v_filter_input = (
-      /** @type {HTMLInputElement} */
-      v_result_actions.querySelector(".omnidb__searchbox__input")
-    );
+    v_result_actions.innerHTML = '<div class="omnidb__result-actions__fetch"><button id="bt_fetch_more_' + v_tab.id + '" type="button" class="btn btn-sm omnidb__theme__btn--secondary omnidb__result-actions__btn" title="' + escapeHtmlAttribute(t$1("editor.fetch_more")) + '" style="display: none;">' + escapeHtml(t$1("editor.fetch_more")) + '</button><button id="bt_fetch_all_' + v_tab.id + '" type="button" class="btn btn-sm omnidb__theme__btn--secondary omnidb__result-actions__btn" title="' + escapeHtmlAttribute(t$1("editor.fetch_all")) + '" style="display: none;">' + escapeHtml(t$1("editor.fetch_all")) + "</button></div>" + searchboxHtml({ id: "txt_result_filter_" + v_tab.id, placeholder: t$1("query.filter_placeholder") }) + '<small class="omnidb__result-actions__count"></small><button id="bt_expand_query_result_' + v_tab.id + '" type="button" class="btn btn-sm omnidb__theme__btn--secondary omnidb__result-actions__btn omnidb__result-actions__btn--icon" title="' + escapeHtmlAttribute(t$1("query.toggle_fullscreen")) + '"><i class="fas fa-expand"></i></button>';
+    var v_filter_input = bindSearchbox(v_result_actions);
     var v_filter_count = (
       /** @type {HTMLElement} */
       v_result_actions.querySelector(".omnidb__result-actions__count")
     );
-    v_result_actions.querySelector(".omnidb__searchbox__clear").addEventListener("click", () => {
-      v_filter_input.value = "";
-      v_filter_input.dispatchEvent(new Event("input"));
-      v_filter_input.focus();
-    });
-    v_filter_input.addEventListener("keydown", (e2) => {
-      if (e2.key === "Escape" && v_filter_input.value) {
-        e2.stopPropagation();
-        v_filter_input.value = "";
-        v_filter_input.dispatchEvent(new Event("input"));
-      }
-    });
     ace.require("ace/ext/language_tools");
     var v_editor = ace.edit("txt_query_" + v_tab.id);
     v_editor.$blockScrolling = Infinity;
@@ -24669,6 +24687,287 @@ ${r2.message}`).join("\n\n");
     __proto__: null,
     v_createSnippetTextTabFunction
   }, Symbol.toStringTag, { value: "Module" }));
+  const CONCURRENCY = 6;
+  const DETAIL_TYPES = /* @__PURE__ */ new Set(["table", "view", "mview", "foreign_table"]);
+  const norm = (name) => String(name == null ? "" : name).replace(/"/g, "");
+  const CATEGORY_KIND = {
+    column_list: "column",
+    primary_key: "constraint",
+    foreign_keys: "constraint",
+    uniques: "constraint",
+    check_list: "constraint",
+    exclude_list: "constraint",
+    indexes: "index",
+    trigger_list: "trigger",
+    inherited_list: "partition",
+    partition_list: "partition",
+    rule_list: "",
+    statistics_list: ""
+  };
+  const LOAD_TIMEOUT_MS = 2e4;
+  function isPlaceholder(n2) {
+    return n2.childNodes.length === 1 && /node-spin/.test(n2.childNodes[0].icon || "");
+  }
+  function isContainer(n2) {
+    return /_list$/.test(n2.tag && n2.tag.type || "") || /\(\d+\)\s*$/.test(String(n2.text == null ? "" : n2.text));
+  }
+  function setDisplay(el2, display) {
+    if (el2 && el2.style.display !== display) el2.style.display = display;
+  }
+  function installTreeSearch(p_opts) {
+    const { input, status, treeDiv } = p_opts;
+    const failed = /* @__PURE__ */ new WeakSet();
+    let plan = null;
+    let planTimer = 0;
+    let runId = 0;
+    let running = false;
+    let stopped = false;
+    let loadedCount = 0;
+    let matchCount = 0;
+    let filterTimer = 0;
+    const getTree = () => (
+      /** @type {Tree | null} */
+      p_opts.getTab().tree || null
+    );
+    function selectedDatabaseOnly(n2) {
+      if (!n2.tag || n2.tag.type !== "database") return true;
+      const selected2 = p_opts.getTab().selectedDatabase;
+      return String(n2.tag.database) === String(selected2);
+    }
+    function pruned(n2) {
+      if (!plan || !n2.tag) return false;
+      if (n2.tag.type === "schema") return !plan.schemas.has(norm(n2.tag.schema));
+      if (DETAIL_TYPES.has(n2.tag.type)) return !plan.parents.has(norm(n2.tag.schema) + "\0" + norm(n2.text));
+      const kind = CATEGORY_KIND[n2.tag.type];
+      const owner = n2.parent;
+      if (kind !== void 0 && owner && owner.tag && DETAIL_TYPES.has(owner.tag.type)) {
+        const kinds = plan.parents.get(norm(owner.tag.schema) + "\0" + norm(owner.text));
+        return !kinds || !kinds.has(kind);
+      }
+      return false;
+    }
+    function needsLoad(n2, isRoot) {
+      if (failed.has(n2) || !selectedDatabaseOnly(n2) || pruned(n2)) return false;
+      return isPlaceholder(n2) || isRoot && n2.childNodes.length === 0;
+    }
+    function load(n2, tree) {
+      return new Promise((resolve2) => {
+        const spin = n2.childNodes[0];
+        const scroll = treeDiv.scrollTop;
+        try {
+          if (tree.nodeAfterOpenEvent) tree.nodeAfterOpenEvent(n2);
+        } catch (e2) {
+          failed.add(n2);
+          resolve2(void 0);
+          return;
+        }
+        treeDiv.scrollTop = scroll;
+        const started = Date.now();
+        const timer = window.setInterval(() => {
+          const done = !isPlaceholder(n2) && (!spin || !n2.childNodes.includes(spin)) && (spin || n2.childNodes.length > 0);
+          if (done || Date.now() - started > LOAD_TIMEOUT_MS || runId < 0) {
+            window.clearInterval(timer);
+            if (!done) failed.add(n2);
+            else loadedCount++;
+            resolve2(void 0);
+          }
+        }, 100);
+      });
+    }
+    function setStatus() {
+      status.textContent = "";
+      status.classList.remove("omnidb__tree-filter__status--running");
+      if (!input.value.trim()) {
+        status.style.display = "none";
+        return;
+      }
+      status.style.display = "";
+      if (running) {
+        status.classList.add("omnidb__tree-filter__status--running");
+        const label = document.createElement("span");
+        label.textContent = t$1("tree.search_loading", { count: loadedCount }) + (matchCount ? " · " + t$1("tree.search_found", { count: matchCount }) : "") + " · ";
+        const pause = document.createElement("a");
+        pause.href = "#";
+        pause.textContent = t$1("tree.search_pause");
+        pause.addEventListener("click", (e2) => {
+          e2.preventDefault();
+          stop();
+        });
+        status.append(label, pause);
+      } else if (stopped) {
+        const label = document.createElement("span");
+        label.textContent = t$1("tree.search_stopped") + " · ";
+        const link = document.createElement("a");
+        link.href = "#";
+        link.textContent = t$1("tree.search_resume");
+        link.addEventListener("click", (e2) => {
+          e2.preventDefault();
+          crawl();
+        });
+        status.append(label, link);
+      } else if (matchCount === 0) {
+        status.textContent = t$1("tree.no_matches");
+      } else {
+        status.textContent = t$1("tree.search_found", { count: matchCount });
+      }
+    }
+    function applyFilter() {
+      const tree = getTree();
+      if (!tree) return;
+      const q2 = input.value.trim().toLowerCase();
+      if (q2 === "") {
+        (function show(nodes) {
+          for (const n2 of nodes) {
+            setDisplay(n2.elementLi, "");
+            if (n2.elementLi) n2.elementLi.classList.remove("omnidb__tree-hit", "omnidb__tree-pending");
+            show(n2.childNodes);
+          }
+        })(tree.childNodes);
+        return;
+      }
+      matchCount = 0;
+      function walk(n2, forceShow) {
+        const self = !isContainer(n2) && String(n2.text == null ? "" : n2.text).toLowerCase().includes(q2);
+        let below = false;
+        const showAll = forceShow || self && n2.expanded;
+        for (const c2 of n2.childNodes) if (walk(c2, showAll)) below = true;
+        const pending = (running || stopped) && isPlaceholder(n2) && selectedDatabaseOnly(n2) && !pruned(n2);
+        setDisplay(n2.elementLi, forceShow || self || below || pending ? "" : "none");
+        if (n2.elementLi) n2.elementLi.classList.toggle("omnidb__tree-pending", pending && !self && !below);
+        if (n2.elementLi) n2.elementLi.classList.toggle("omnidb__tree-hit", self);
+        if (self) matchCount++;
+        return self || below;
+      }
+      for (const n2 of tree.childNodes) walk(n2, false);
+    }
+    function refresh() {
+      applyFilter();
+      setStatus();
+    }
+    function hasWork() {
+      const tree = getTree();
+      if (!tree) return false;
+      const walk = (nodes, top) => nodes.some((n2) => needsLoad(n2, top) || selectedDatabaseOnly(n2) && !pruned(n2) && walk(n2.childNodes, false));
+      return walk(tree.childNodes, true);
+    }
+    function shallowestWork(tree) {
+      let level = tree.childNodes;
+      let top = true;
+      while (level.length) {
+        const todo = level.filter((n2) => needsLoad(n2, top));
+        if (todo.length) return todo;
+        top = false;
+        level = level.flatMap((n2) => selectedDatabaseOnly(n2) && !pruned(n2) ? n2.childNodes : []);
+      }
+      return [];
+    }
+    async function crawl() {
+      const tree = getTree();
+      if (!tree || running) return;
+      const my = ++runId;
+      running = true;
+      stopped = false;
+      setStatus();
+      try {
+        for (; ; ) {
+          if (my !== runId || getTree() !== tree) break;
+          const todo = shallowestWork(tree);
+          if (!todo.length) break;
+          let next = 0;
+          await Promise.all(
+            Array.from({ length: CONCURRENCY }, async () => {
+              while (my === runId && next < todo.length) await load(todo[next++], tree);
+            })
+          );
+          if (my !== runId) break;
+          refresh();
+        }
+      } finally {
+        if (my === runId) running = false;
+        refresh();
+      }
+    }
+    function stop() {
+      if (!running) return;
+      runId++;
+      running = false;
+      stopped = true;
+      setStatus();
+    }
+    function startSearch() {
+      const query2 = input.value.trim();
+      const tab = p_opts.getTab();
+      if (!query2) return;
+      if (tab.selectedDBMS !== "postgresql") {
+        plan = null;
+        if (!running) crawl();
+        return;
+      }
+      const token = ++planToken;
+      execAjax$2(
+        "/search_objects_postgresql/",
+        JSON.stringify({ p_database_index: tab.selectedDatabaseIndex, p_tab_id: tab.tab_id, p_query: query2 }),
+        (r2) => {
+          if (token !== planToken || input.value.trim() !== query2) return;
+          plan = { schemas: /* @__PURE__ */ new Set(), parents: /* @__PURE__ */ new Map() };
+          for (const hit of r2.v_data) {
+            plan.schemas.add(norm(hit.schema));
+            if (!hit.parent) continue;
+            const key = norm(hit.schema) + "\0" + norm(hit.parent);
+            const kinds = plan.parents.get(key) || /* @__PURE__ */ new Set();
+            kinds.add(hit.kind);
+            plan.parents.set(key, kinds);
+          }
+          runId++;
+          running = false;
+          crawl();
+        },
+        // The catalog query failed: fall back to searching everything.
+        () => {
+          if (token !== planToken) return;
+          plan = null;
+          if (!running) crawl();
+        },
+        "box",
+        false
+      );
+    }
+    let planToken = 0;
+    input.addEventListener("input", () => {
+      planToken++;
+      clearTimeout(planTimer);
+      if (input.value.trim() === "") {
+        runId++;
+        running = false;
+        stopped = false;
+        plan = null;
+        refresh();
+        return;
+      }
+      refresh();
+      stopped = false;
+      planTimer = window.setTimeout(startSearch, 300);
+    });
+    treeDiv.addEventListener(
+      "pointerdown",
+      (e2) => {
+        if (e2.target instanceof Element && e2.target.closest(".exp_col")) return;
+        stop();
+      },
+      true
+    );
+    treeDiv.addEventListener("click", () => {
+      if (input.value.trim()) window.setTimeout(refresh, 0);
+    });
+    new MutationObserver(() => {
+      if (!input.value.trim() || filterTimer) return;
+      filterTimer = window.setTimeout(() => {
+        filterTimer = 0;
+        refresh();
+        if (!running && !stopped && hasWork()) crawl();
+      }, 400);
+    }).observe(treeDiv, { childList: true, subtree: true });
+  }
   function refreshNotifyPaneIfActive() {
     if (isSectionActive("notify")) refreshNotifyPane();
   }
@@ -24784,7 +25083,7 @@ ${r2.message}`).join("\n\n");
         p_tooltip_name
       });
       v_connTabControl.selectTab(v_tab);
-      var v_html = `<div style="position: relative; height: 100%;"><div style="display: grid; grid-template-areas: 'left splitter right'; grid-template-columns: auto 12px minmax(0, 1fr); height: 100%;"><div id="` + v_tab.id + '_div_left" class="omnidb__workspace__div-left col" style="grid-area: left; max-width: 300px; width: 300px;"><div class="omnidb__workspace__content-left"><div id="' + v_tab.id + '_details" class="omnidb__workspace__connection-details"></div><div id="' + v_tab.id + '_tree" style="overflow-y: auto; flex-grow: 1; min-height: 0; transition: scroll 0.3s;"></div><div id="' + v_tab.id + '_left_resize_line_horizontal" class="resize_line_horizontal omnidb__resize-line__container" style="position: relative; width: 100%; height: 12px; cursor: ns-resize;"><button id="bt_toggle_tree_tabs_' + v_tab.id + '" type="button" class="omnidb__tree-tabs__toggler" title="' + t$1("workspace.toggle_properties_ddl_panel") + '"><i class="fas fa-arrows-alt-v"></i></button></div><div id="tree_tabs_parent_' + v_tab.id + '" class="omnidb__tree-tabs" style="position: relative; flex-shrink: 0; flex-basis: 280px;"><div id="' + v_tab.id + '_loading" class="div_loading" style="z-index: 1000;"><div class="div_loading_cover"></div><div class="div_loading_content">  <div class="spinner-border text-primary" style="width: 4rem; height: 4rem;" role="status">    <span class="sr-only ">' + t$1("common.loading") + '</span>  </div></div></div><div id="tree_tabs_' + v_tab.id + '" class="omnidb__tree-tabs__container" style="position: relative;"></div></div></div></div><div id="connection_resize_line_' + v_tab.id + '" style="grid-area: splitter; position: relative; height: 100%; width: 12px; cursor: ew-resize; z-index: 10; background-color: var(--panel-bg);"><div class="resize_line_vertical omnidb__resize-line__container" style="height: 100%;"></div><button id="bt_toggle_tree_container_' + v_tab.id + '" type="button" class="omnidb__tree__toggler" title="' + t$1("workspace.toggle_database_tree") + '"><i class="fas fa-arrows-alt-h"></i></button></div><div id="' + v_tab.id + '_div_right" class="omnidb__workspace__div-right col" style="grid-area: right; position: relative;"><div id="' + v_tab.id + '_tabs" class="w-100"></div></div></div></div>';
+      var v_html = `<div style="position: relative; height: 100%;"><div style="display: grid; grid-template-areas: 'left splitter right'; grid-template-columns: auto 12px minmax(0, 1fr); height: 100%;"><div id="` + v_tab.id + '_div_left" class="omnidb__workspace__div-left col" style="grid-area: left; max-width: 300px; width: 300px;"><div class="omnidb__workspace__content-left"><div id="' + v_tab.id + '_details" class="omnidb__workspace__connection-details"></div><div class="omnidb__tree-filter" id="' + v_tab.id + '_tree_filter">' + searchboxHtml({ placeholder: t$1("tree.filter_placeholder"), block: true }) + '<div class="omnidb__tree-filter__status" id="' + v_tab.id + '_tree_status" style="display: none;"></div></div><div id="' + v_tab.id + '_tree" style="overflow-y: auto; flex-grow: 1; min-height: 0; transition: scroll 0.3s;"></div><div id="' + v_tab.id + '_left_resize_line_horizontal" class="resize_line_horizontal omnidb__resize-line__container" style="position: relative; width: 100%; height: 12px; cursor: ns-resize;"><button id="bt_toggle_tree_tabs_' + v_tab.id + '" type="button" class="omnidb__tree-tabs__toggler" title="' + t$1("workspace.toggle_properties_ddl_panel") + '"><i class="fas fa-arrows-alt-v"></i></button></div><div id="tree_tabs_parent_' + v_tab.id + '" class="omnidb__tree-tabs" style="position: relative; flex-shrink: 0; flex-basis: 280px;"><div id="' + v_tab.id + '_loading" class="div_loading" style="z-index: 1000;"><div class="div_loading_cover"></div><div class="div_loading_content">  <div class="spinner-border text-primary" style="width: 4rem; height: 4rem;" role="status">    <span class="sr-only ">' + t$1("common.loading") + '</span>  </div></div></div><div id="tree_tabs_' + v_tab.id + '" class="omnidb__tree-tabs__container" style="position: relative;"></div></div></div></div><div id="connection_resize_line_' + v_tab.id + '" style="grid-area: splitter; position: relative; height: 100%; width: 12px; cursor: ew-resize; z-index: 10; background-color: var(--panel-bg);"><div class="resize_line_vertical omnidb__resize-line__container" style="height: 100%;"></div><button id="bt_toggle_tree_container_' + v_tab.id + '" type="button" class="omnidb__tree__toggler" title="' + t$1("workspace.toggle_database_tree") + '"><i class="fas fa-arrows-alt-h"></i></button></div><div id="' + v_tab.id + '_div_right" class="omnidb__workspace__div-right col" style="grid-area: right; position: relative;"><div id="' + v_tab.id + '_tabs" class="w-100"></div></div></div></div>';
       var v_tab_title_span = v_tab.elementA.querySelector(".omnidb__tab-menu__link-name");
       if (v_tab_title_span) {
         v_tab_title_span.id = "tab_title_" + v_tab.id;
@@ -24954,6 +25253,21 @@ ${r2.message}`).join("\n\n");
         consoleHistoryList: null
       };
       v_tab.tag = v_tag;
+      installTreeSearch({
+        getTab: () => v_tag,
+        input: bindSearchbox(
+          /** @type {HTMLElement} */
+          document.getElementById(v_tab.id + "_tree_filter")
+        ),
+        status: (
+          /** @type {HTMLElement} */
+          document.getElementById(v_tab.id + "_tree_status")
+        ),
+        treeDiv: (
+          /** @type {HTMLElement} */
+          v_tag.divTree
+        )
+      });
       v_tag.selectPropertiesTabFunc = v_selectPropertiesTabFunc;
       v_tag.selectDDLTabFunc = v_selectDDLTabFunc;
       var v_index = v_connTabControl.tag.connections[0].v_conn_id;

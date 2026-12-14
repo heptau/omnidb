@@ -9,12 +9,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Object tree: a filter field above the tree. It filters by object name; matches are marked and shown with the path
+  to them, nothing is opened for you, and the field says how many were found. Whatever the tree has not loaded yet is
+  loaded in the background so it can be searched too: level by level (shallow objects first), three requests at a
+  time, through the tree's own loaders, so loaded nodes stay cached (a branch reloaded by opening it is fetched
+  again). The server level is searched down to the database names; inside, only the selected database is searched
+  (opening another one would switch the connection). On PostgreSQL one catalog query first tells which schemas,
+  tables and views hold a match (including columns, and indexes, constraints and triggers whose table name does not
+  match as well), so only those branches are loaded: a prefix shared by 1 500 tables is found in seconds instead of
+  after loading thousands of nodes. A branch that gets reloaded while the filter is on stays visible (dimmed) until
+  it is searched again. The loading can be paused from the field's status line (a "Pause"
+  link, "Continue" resumes it) or by clicking a node; opening or closing a branch does not pause it. Search Everywhere
+  now finds views as well.
 - Query editor: a "Copy to Clipboard" button to the left of the export button copies the full result set in the
   format picked in the export selector (a spreadsheet pastes as tab-separated text). The text is always plain UTF-8,
   regardless of the CSV/TSV encoding setting.
 
 ### Changed
 
+- All filter fields (result rows, object tree, Permissions roles and databases) share one search field: rounded
+  ends, magnifier on the left, a clear button while there is text, Escape clears it.
 - Markdown export now starts with the executed query as a fenced `sql` block above the table.
 - Query editor: "Fetch more" / "Fetch all", the row filter and its "shown of total" count moved from the editor
   toolbar down to the result tab strip. "Fetch more" / "Fetch all" sit centered between the query summary and the
@@ -30,6 +44,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- PostgreSQL foreign tables: opening a foreign table's columns (or a foreign data wrapper's servers) no longer fails
+  with "converting NULL to string is unsupported" when a column, table or server has no options.
 - After a long idle period (e.g. the computer sleeping) every request could fail with "Invalid or missing request
   data." and a reload did not help: the CSRF cookie was only issued at login, so a webview that had lost it kept a valid
   session without it. The workspace page now re-issues it on every load. A query the server rejects outright also no

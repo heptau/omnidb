@@ -51,7 +51,7 @@ type postgresqlForeignServer struct {
 // stylistic inconsistency).
 func postgresqlForeignServers(db *sql.DB, fdw string) ([]postgresqlForeignServer, error) {
 	rows, err := db.Query(`
-		select s.srvname, s.srvtype, s.srvversion, array_to_string(s.srvoptions, ',') as srvoptions, s.oid
+		select s.srvname, s.srvtype, s.srvversion, coalesce(array_to_string(s.srvoptions, ','), '') as srvoptions, s.oid
 		from pg_foreign_server s
 		inner join pg_foreign_data_wrapper w on w.oid = s.srvfdw
 		where w.fdwname = $1
@@ -200,8 +200,8 @@ func postgresqlForeignColumns(db *sql.DB, schema, table string) ([]postgresqlFor
 		                   (case when t.typtype = 'd' then t.typtypmod else a.atttypmod end) as truetypmod
 		        ) x
 		       ) as data_length,
-		       array_to_string(a.attfdwoptions, ',') as attfdwoptions,
-		       array_to_string(f.ftoptions, ',') as ftoptions,
+		       coalesce(array_to_string(a.attfdwoptions, ','), '') as attfdwoptions,
+		       coalesce(array_to_string(f.ftoptions, ','), '') as ftoptions,
 		       s.srvname,
 		       w.fdwname
 		from pg_attribute a

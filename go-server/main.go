@@ -446,6 +446,7 @@ func run() error {
 	mux.Handle("/delete_group/", handleDeleteGroup(upstream))
 	mux.Handle("/save_group_connections/", handleSaveGroupConnections(upstream))
 	mux.Handle("/search_tables/", handleSearchTables(upstream, proxy))
+	mux.Handle("/search_objects_postgresql/", handleSearchObjectsPostgreSQL(upstream, proxy))
 	mux.Handle("/import_rows/", handleImportRows(upstream, proxy))
 	mux.Handle("/generate_sql/", handleGenerateSQL(upstream, proxy))
 	mux.Handle("/inspect_sql/", handleInspectSQL(upstream, proxy))

@@ -29,7 +29,9 @@ SOFTWARE.
 */
 
 import { rememberActiveTab } from "../tab_persistence.js";
+import { bindSearchbox, searchboxHtml } from "../searchbox.js";
 import { endLoading } from "../ajax_control_bridge.js";
+import { installTreeSearch } from "../tree_search.js";
 import { beforeCloseTab } from "../create_tab_functions.js";
 import { editCellData } from "../header_actions.js";
 import { createRequest } from "../long_polling.js";
@@ -252,6 +254,14 @@ export var v_createConnTabFunction = function (p_index, p_create_query_tab = tru
 			'<div id="' +
 			v_tab.id +
 			'_details" class="omnidb__workspace__connection-details"></div>' +
+			'<div class="omnidb__tree-filter" id="' +
+			v_tab.id +
+			'_tree_filter">' +
+			searchboxHtml({ placeholder: t("tree.filter_placeholder"), block: true }) +
+			'<div class="omnidb__tree-filter__status" id="' +
+			v_tab.id +
+			'_tree_status" style="display: none;"></div>' +
+			"</div>" +
 			'<div id="' +
 			v_tab.id +
 			'_tree" style="overflow-y: auto; flex-grow: 1; min-height: 0; transition: scroll 0.3s;"></div>' +
@@ -515,6 +525,14 @@ export var v_createConnTabFunction = function (p_index, p_create_query_tab = tru
 		};
 
 		v_tab.tag = v_tag;
+
+		// Search field above the object tree (see tree_search.js).
+		installTreeSearch({
+			getTab: () => v_tag,
+			input: bindSearchbox(/** @type {HTMLElement} */ (document.getElementById(v_tab.id + "_tree_filter"))),
+			status: /** @type {HTMLElement} */ (document.getElementById(v_tab.id + "_tree_status")),
+			treeDiv: /** @type {HTMLElement} */ (v_tag.divTree),
+		});
 
 		v_tag.selectPropertiesTabFunc = v_selectPropertiesTabFunc;
 		v_tag.selectDDLTabFunc = v_selectDDLTabFunc;

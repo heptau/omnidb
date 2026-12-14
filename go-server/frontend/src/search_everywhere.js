@@ -207,11 +207,11 @@ function searchTables() {
 	execAjax(
 		"/search_tables/",
 		JSON.stringify({ p_database_index: tab.tag.selectedDatabaseIndex, p_tab_id: tab.id, p_query: query }),
-		function (/** @type {{ v_data: Array<{ schema: string, name: string }> }} */ r) {
+		function (/** @type {{ v_data: Array<{ schema: string, name: string, kind?: string }> }} */ r) {
 			if (token !== tableToken || !overlay) return;
 			tableEntries = r.v_data.map((hit) => ({
-				kind: t("search.kind_table"),
-				icon: "fa-table",
+				kind: t(hit.kind === "view" ? "tree.kind_view" : "search.kind_table"),
+				icon: hit.kind === "view" ? "fa-eye" : "fa-table",
 				label: (hit.schema ? hit.schema + "." : "") + hit.name,
 				detail: alias,
 				run: () => {

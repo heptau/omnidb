@@ -208,6 +208,66 @@ func graphTableNames(technology string, db *sql.DB, schema string) ([]string, er
 	}
 }
 
+// graphViewNames is graphTableNames for views.
+func graphViewNames(technology string, db *sql.DB, schema string) ([]string, error) {
+	switch technology {
+	case "sqlite":
+		return sqliteViews(db)
+	case "postgresql":
+		v, err := postgresqlViews(db, schema)
+		if err != nil {
+			return nil, err
+		}
+		out := make([]string, len(v))
+		for i, x := range v {
+			out[i] = x.Name
+		}
+		return out, nil
+	case "mysql", "mariadb":
+		v, err := mysqlViews(db, schema)
+		if err != nil {
+			return nil, err
+		}
+		out := make([]string, len(v))
+		for i, x := range v {
+			out[i] = x.Name
+		}
+		return out, nil
+	case "oracle":
+		v, err := oracleViews(db, schema)
+		if err != nil {
+			return nil, err
+		}
+		out := make([]string, len(v))
+		for i, x := range v {
+			out[i] = x.Name
+		}
+		return out, nil
+	case "mssql":
+		v, err := mssqlViews(db, schema)
+		if err != nil {
+			return nil, err
+		}
+		out := make([]string, len(v))
+		for i, x := range v {
+			out[i] = x.Name
+		}
+		return out, nil
+	case "firebird":
+		v, err := firebirdViews(db)
+		if err != nil {
+			return nil, err
+		}
+		out := make([]string, len(v))
+		for i, x := range v {
+			out[i] = x.Name
+		}
+		return out, nil
+	default:
+		return nil, fmt.Errorf("unsupported technology %q", technology)
+	}
+}
+
 // graphForeignKeyTargets dispatches to whichever engine's already-ported
 // single-table FK introspection applies, returning just the list of
 // referenced table names for one table — mirrors one table's contribution

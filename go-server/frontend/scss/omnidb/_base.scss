@@ -1490,7 +1490,7 @@ button.close {
 }
 
 /* One control per row: the columns are narrow, side by side they truncate. */
-.omnidb__permissions__filter > input,
+.omnidb__permissions__filter > .omnidb__searchbox,
 .omnidb__permissions__filter > select {
 	flex: 1 1 100%;
 	min-width: 0;
@@ -1758,6 +1758,56 @@ input.omnidb__searchbox__input {
 input.omnidb__searchbox__input:focus {
 	border-color: var(--accent-color) !important;
 	box-shadow: 0 0 0 3px var(--hover-bg);
+}
+
+.omnidb__searchbox--block {
+	flex: 1 1 100%;
+	min-width: 0;
+	width: 100%;
+}
+
+// Search field above the object tree.
+.omnidb__tree-filter {
+	flex: none;
+	padding: 4px 6px;
+}
+
+.omnidb__tree-filter__status {
+	color: var(--text-secondary);
+	font-size: 11px;
+	padding: 3px 8px 0;
+
+	a {
+		color: var(--accent-color);
+	}
+}
+
+.omnidb__tree-pending > a {
+	opacity: 0.5;
+}
+
+.omnidb__tree-hit > a {
+	color: var(--accent-color);
+	font-weight: 600;
+}
+
+.omnidb__tree-filter__status--running::before {
+	animation: omnidb-search-spin 0.8s linear infinite;
+	border: 2px solid currentcolor;
+	border-radius: 50%;
+	border-right-color: transparent;
+	content: "";
+	display: inline-block;
+	height: 9px;
+	margin-right: 6px;
+	vertical-align: -1px;
+	width: 9px;
+}
+
+@keyframes omnidb-search-spin {
+	to {
+		transform: rotate(360deg);
+	}
 }
 
 .omnidb__searchbox__icon {

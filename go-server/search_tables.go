@@ -8,8 +8,8 @@ import (
 	"strings"
 )
 
-// Search Everywhere's table lookup: the tables of one connection whose name
-// contains the typed text.
+// The table and view lookup of one connection (Search Everywhere and the object
+// tree's search field): objects whose name contains the typed text.
 
 const searchTablesLimit = 50
 
@@ -113,7 +113,13 @@ func handleSearchTables(upstream *url.URL, fallback http.Handler) http.HandlerFu
 				continue
 			}
 			for _, n := range matchTables(names, req.PQuery, searchTablesLimit-len(out)) {
-				out = append(out, map[string]any{"schema": schema, "name": n})
+				out = append(out, map[string]any{"schema": schema, "name": n, "kind": "table"})
+			}
+			// Views too; an unreadable view list must not hide the tables.
+			if viewNames, err := graphViewNames(info.Technology, db, schema); err == nil && len(out) < searchTablesLimit {
+				for _, n := range matchTables(viewNames, req.PQuery, searchTablesLimit-len(out)) {
+					out = append(out, map[string]any{"schema": schema, "name": n, "kind": "view"})
+				}
 			}
 			if len(out) >= searchTablesLimit {
 				break

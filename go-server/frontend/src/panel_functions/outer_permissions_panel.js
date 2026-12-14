@@ -178,6 +178,7 @@ SOFTWARE.
  */
 
 import { execAjax } from "../ajax_control_bridge.js";
+import { bindSearchbox, createSearchbox, searchboxHtml } from "../searchbox.js";
 import { setMessageModalTitle, showAlert, showConfirm, showError } from "../notification_control.js";
 import { showPasswordPrompt } from "../passwords.js";
 import { escapeHtml, escapeHtmlAttribute } from "../query.js";
@@ -356,9 +357,7 @@ function renderRolesColumn(p_tag) {
 		escapeHtml(t("permissions.roles_column_title")) +
 		"</div>" +
 		"<div class='omnidb__permissions__filter'>" +
-		"<input type='text' class='form-control form-control-sm omnidb__permissions__filter-text' placeholder='" +
-		escapeHtmlAttribute(t("permissions.filter_roles_placeholder")) +
-		"'>" +
+		searchboxHtml({ placeholder: t("permissions.filter_roles_placeholder"), block: true }) +
 		"<select class='form-control form-control-sm omnidb__permissions__filter-kind'>" +
 		ROLE_FILTER_KINDS.map(function (p_kind) {
 			return "<option value='" + p_kind + "'>" + escapeHtml(t("permissions.filter_kind_" + p_kind)) + "</option>";
@@ -387,7 +386,7 @@ function renderRolesColumn(p_tag) {
 	);
 
 	p_tag.roleFilter = { text: "", kind: "all" };
-	var v_filter_text = /** @type {HTMLInputElement} */ (v_column.querySelector(".omnidb__permissions__filter-text"));
+	var v_filter_text = bindSearchbox(v_column);
 	var v_filter_kind = /** @type {HTMLSelectElement} */ (v_column.querySelector(".omnidb__permissions__filter-kind"));
 	function onRoleFilterChange() {
 		p_tag.roleFilter = { text: v_filter_text.value.trim().toLowerCase(), kind: v_filter_kind.value };
@@ -2983,12 +2982,10 @@ function renderObjectsColumn(p_tag, p_role_name) {
 	// switching roles (p_tag.objectsFilter), since the tree is rebuilt then.
 	var v_filter = document.createElement("div");
 	v_filter.className = "omnidb__permissions__filter";
-	var v_filter_input = document.createElement("input");
-	v_filter_input.type = "text";
-	v_filter_input.className = "form-control form-control-sm";
-	v_filter_input.placeholder = t("permissions.filter_databases_placeholder");
+	var v_filter_box = createSearchbox({ placeholder: t("permissions.filter_databases_placeholder"), block: true });
+	var v_filter_input = v_filter_box.input;
 	v_filter_input.value = p_tag.objectsFilter || "";
-	v_filter.appendChild(v_filter_input);
+	v_filter.appendChild(v_filter_box.root);
 	v_section.headerDiv.insertAdjacentElement("afterend", v_filter);
 
 	/** @type {any} */
