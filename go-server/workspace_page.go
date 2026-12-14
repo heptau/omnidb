@@ -290,6 +290,12 @@ func handleWorkspacePage(upstream *url.URL) http.HandlerFunc {
 			return
 		}
 
+		// Re-issue the CSRF cookie if the webview no longer has it: it is
+		// otherwise only set at login, so a valid session without it made
+		// every POST fail with "Invalid or missing request data." and a
+		// reload could not recover.
+		ensureCSRFCookie(w, r)
+
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.Write([]byte(html))
 	}

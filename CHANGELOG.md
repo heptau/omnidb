@@ -13,6 +13,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   result tab strip, right of the Data / Messages / Explain tabs and next to the full-screen button; the explain-view
   toggle took their old place in the toolbar, next to the export button.
 
+### Fixed
+
+- After a long idle period (e.g. the computer sleeping) every request could fail with "Invalid or missing request
+  data." and a reload did not help: the CSRF cookie was only issued at login, so a webview that had lost it kept a valid
+  session without it. The workspace page now re-issues it on every load. A query the server rejects outright also no
+  longer leaves its tab stuck on "activity in progress" with a read-only editor; the error is shown in the tab.
+
 ## [5.6.0] - 2026-12-08
 
 ### Added

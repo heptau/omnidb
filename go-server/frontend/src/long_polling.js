@@ -34,7 +34,7 @@ import { t } from "./i18n.js";
 import { showAlert, showError } from "./notification_control.js";
 import { notifyMessageReceived, notifySessionStopped } from "./panel_functions/outer_notify_panel.js";
 import { showPasswordPrompt } from "./passwords.js";
-import { cancelSQLTab, queryError, querySQL, querySQLReturn, v_queryResponseCodes } from "./query.js";
+import { cancelSQLTab, queryError, querySQL, querySQLReturn, v_queryRequestCodes, v_queryResponseCodes } from "./query.js";
 import { terminalReturn } from "./terminal.js";
 import { cancelEditDataTab, queryEditDataReturn, saveEditDataReturn } from "./tree_context_functions/edit_data.js";
 
@@ -360,7 +360,19 @@ export function createRequest(p_messageCode, p_messageData, p_context) {
 					call_polling(true);
 				}*/
 		},
-		null,
+		function (p_return) {
+			// The server refused the request itself (expired session, rejected
+			// CSRF token, ...), so no result will ever arrive through the poll:
+			// without this the query tab stayed "Executing" forever.
+			if (p_return.v_error_id == 1) {
+				showAlert(t("errors.not_authenticated"));
+			} else if (p_messageCode === v_queryRequestCodes.Query && p_context && p_context.tab_tag) {
+				removeContext(v_context_code);
+				queryError({ v_data: p_return.v_data }, p_context);
+			} else {
+				showAlert(p_return.v_data);
+			}
+		},
 		"box",
 		false,
 	);
