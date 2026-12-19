@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.6.2] - 2026-12-19
+
 ### Changed
 
 - Windows app/installer icon now has rounded corners on a transparent background (like the macOS icon) instead of a sharp-cornered white square.
