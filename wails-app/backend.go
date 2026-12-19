@@ -58,6 +58,7 @@ func (a *App) startBackend() {
 	// silently dropped and the server falls back to the real ~/.omnidb.
 	args := append([]string{"-A"}, a.args...)
 	cmd := exec.Command(serverPath, args...)
+	hideConsoleWindow(cmd)
 
 	// Tells go-server/export_save_dialog.go, go-server/open_external_url.go,
 	// go-server/pgpass_resolve.go, go-server/pgpass_grant.go and

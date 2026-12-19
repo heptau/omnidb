@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Windows app/installer icon now has rounded corners on a transparent background (like the macOS icon) instead of a sharp-cornered white square.
+
+### Fixed
+
+- Windows: `omnidb-server` no longer opens in a visible console window (closing it killed the server while the GUI stayed open with "server not running"); the shell starts it hidden (`CREATE_NO_WINDOW`).
+- winget never got past 5.5.1: since 5.5.2 the generated manifest carried an `Icons` block, which winget-pkgs only accepts from verified publishers, so every version-bump PR failed validation. The block is gone from `scripts/gen_winget_manifest.sh`.
+
 ## [5.6.1] - 2026-12-14
 
 ### Added

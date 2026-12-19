@@ -191,6 +191,7 @@ func oauthTokenFromCommand(ctx context.Context, command string) (string, error) 
 	} else {
 		cmd = exec.CommandContext(ctx, "sh", "-c", command)
 	}
+	hideConsoleWindow(cmd)
 	cmd.Env = append(os.Environ(), "PATH="+oauthCommandPath())
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout = &limitedWriter{w: &stdout, n: oauthMaxOutput}
