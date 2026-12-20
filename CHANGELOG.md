@@ -33,6 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `VERSION` has an entry and the generated files are current.
 
 ## [5.6.2] - 2026-12-19
+- **Passkey end-to-end test** (`go-server/e2e/passkeys.mjs`, run with `node e2e/passkeys.mjs`): drives headless Chrome with a virtual authenticator through registration, sign-in, autofill, enforcement, user administration, invitations, the recovery CLI and an HTTPS reverse proxy with and without `X-Forwarded-Host` (40 checks). Needs Go, openssl and Chrome; not part of CI.
 
 ### Changed
 
