@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Comparer OmniDB avec d'autres outils de bases de données – OmniDB</title>
+	<meta name="description" content="Comment OmniDB se situe face à pgAdmin, DBeaver, PgManage (Audax Data Manager) et DbGate : backend Go rapide et léger, application de bureau et serveur multi-utilisateur auto-hébergé dans une seule édition gratuite MIT, sept moteurs de bases de données.">
+	<link rel="canonical" href="https://www.omnidb.net/fr/compare.html">
+	<link rel="alternate" hreflang="en" href="https://www.omnidb.net/en/compare.html">
+	<link rel="alternate" hreflang="cs" href="https://www.omnidb.net/cs/compare.html">
+	<link rel="alternate" hreflang="de" href="https://www.omnidb.net/de/compare.html">
+	<link rel="alternate" hreflang="es" href="https://www.omnidb.net/es/compare.html">
+	<link rel="alternate" hreflang="fr" href="https://www.omnidb.net/fr/compare.html">
+	<link rel="alternate" hreflang="it" href="https://www.omnidb.net/it/compare.html">
+	<link rel="alternate" hreflang="pt" href="https://www.omnidb.net/pt/compare.html">
+	<link rel="alternate" hreflang="x-default" href="https://www.omnidb.net/en/compare.html">
+	<meta name="robots" content="index, follow">
+	<meta name="theme-color" content="#192e4d">
+	<link rel="manifest" href="../manifest.json">
+	<link rel="apple-touch-icon" href="../assets/omnidb_logo.png">
+
+	<meta property="og:type" content="article">
+	<meta property="og:url" content="https://www.omnidb.net/fr/compare.html">
+	<meta property="og:title" content="Comparer OmniDB avec d'autres outils de bases de données">
+	<meta property="og:description" content="Comment OmniDB se situe face à pgAdmin, DBeaver, PgManage (Audax Data Manager) et DbGate : backend Go rapide et léger, application de bureau et serveur multi-utilisateur auto-hébergé dans une seule édition gratuite MIT, sept moteurs de bases de données.">
+	<meta property="og:image" content="https://www.omnidb.net/assets/omnidb_logo.png">
+	<meta property="og:site_name" content="OmniDB">
+
+	<link rel="stylesheet" href="../assets/topbar.css">
+	<link rel="stylesheet" href="../assets/style.css">
+	<script src="../assets/theme-switcher.js"></script>
+	<link rel="alternate" type="text/plain" title="llms.txt" href="../llms.txt">
+	<link rel="alternate" type="text/plain" title="llms-full.txt" href="../llms-full.txt">
+
+	<script type="application/ld+json">
+	{
+		"@context": "https://schema.org",
+		"@type": "BreadcrumbList",
+		"itemListElement": [
+			{ "@type": "ListItem", "position": 1, "name": "OmniDB", "item": "https://www.omnidb.net/fr/" },
+			{ "@type": "ListItem", "position": 2, "name": "Documentation", "item": "https://www.omnidb.net/fr/introduction.html" },
+			{ "@type": "ListItem", "position": 3, "name": "Comparer OmniDB avec d'autres outils de bases de données", "item": "https://www.omnidb.net/fr/compare.html" }
+		]
+	}
+	</script>
+</head>
+<body>
+	<header class="site-topbar">
+		<div class="site-topbar-inner">
+			<button class="menu-toggle" id="menuToggle" aria-label="Basculer la navigation">☰</button>
+			<a class="site-topbar-brand" href="./index.html">
+				<img src="../assets/logo.svg" alt="OmniDB" class="brand-logo">
+				<img src="../assets/net.png" alt=".NET" class="brand-net">
+			</a>
+			<nav class="site-topbar-links">
+				<a href="introduction.html" class="active">Documentation</a>
+				<a href="https://github.com/heptau/omnidb" target="_blank" rel="noopener">GitHub</a>
+			</nav>
+			<div class="site-topbar-spacer"></div>
+			<div class="site-topbar-actions">
+				<a class="nav-icon-btn nav-heart" href="https://github.com/sponsors/heptau" target="_blank" rel="noopener" aria-label="Parrainer" title="Parrainer">
+					<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-.87-.6-2.02-1.44C6.1 16.9 2 13.5 2 9.5c0-2.8 2.2-5 5-5 1.6 0 3.15.75 4.13 1.94L12 7.5l.87-1.06C13.85 5.25 15.4 4.5 17 4.5c2.8 0 5 2.2 5 5 0 4-4.1 7.4-7.98 10.06C12.87 20.4 12 21 12 21z"></path></svg>
+				</a>
+				<a class="nav-icon-btn nav-star" href="https://github.com/heptau/omnidb" target="_blank" rel="noopener" aria-label="Étoile sur GitHub" title="Étoile sur GitHub">
+					<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>
+				</a>
+				<div class="dropdown" data-dropdown="lang">
+					<button class="dropdown-trigger" aria-label="Changer de langue" aria-haspopup="true" aria-expanded="false">
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+					</button>
+					<div class="dropdown-menu">
+						<button class="dropdown-option" data-lang-value="auto"><span class="dropdown-option-icon">🖥️</span><span>Automatique</span></button>
+						<button class="dropdown-option" data-lang-value="en"><span class="dropdown-option-icon">🇬🇧</span><span>English</span></button>
+						<button class="dropdown-option" data-lang-value="cs"><span class="dropdown-option-icon">🇨🇿</span><span>Čeština</span></button>
+						<button class="dropdown-option" data-lang-value="de"><span class="dropdown-option-icon">🇩🇪</span><span>Deutsch</span></button>
+						<button class="dropdown-option" data-lang-value="es"><span class="dropdown-option-icon">🇪🇸</span><span>Español</span></button>
+						<button class="dropdown-option" data-lang-value="fr"><span class="dropdown-option-icon">🇫🇷</span><span>Français</span></button>
+						<button class="dropdown-option" data-lang-value="it"><span class="dropdown-option-icon">🇮🇹</span><span>Italiano</span></button>
+						<button class="dropdown-option" data-lang-value="pt"><span class="dropdown-option-icon">🇵🇹</span><span>Português</span></button>
+					</div>
+				</div>
+				<div class="dropdown" data-dropdown="theme">
+					<button class="dropdown-trigger" aria-label="Changer de thème" aria-haspopup="true" aria-expanded="false">
+						<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm0 18V4c4.42 0 8 3.58 8 8s-3.58 8-8 8z"></path></svg>
+					</button>
+					<div class="dropdown-menu">
+						<button class="dropdown-option" data-theme-value="auto"><span class="dropdown-option-icon">🖥️</span><span>Auto</span></button>
+						<button class="dropdown-option" data-theme-value="light"><span class="dropdown-option-icon">☀️</span><span>Clair</span></button>
+						<button class="dropdown-option" data-theme-value="dark"><span class="dropdown-option-icon">🌙</span><span>Sombre</span></button>
+					</div>
+				</div>
+			</div>
+		</div>
+	</header>
+	<div class="docs-shell">
+		<div class="menu-overlay" id="menuOverlay"></div>
+		<nav>
+					<a href="./index.html" class="nav-home">Accueil</a>
+		<div class="nav-group">
+			<span class="nav-group-label">Premiers pas</span>
+			<a href="introduction.html">Introduction</a>
+			<a href="whats_new.html">NouveautÃ©s</a>
+			<a href="installation.html">Installation</a>
+			<a href="desktop_app.html">Application de bureau</a>
+			<a href="creating_users_and_connections.html">Créer des utilisateurs et des connexions</a>
+			<a href="settings_and_languages.html">Paramètres et langues</a>
+		</div>
+		<div class="nav-group">
+			<span class="nav-group-label">Travailler avec les données</span>
+			<a href="managing_databases.html">Gérer les bases de données</a>
+			<a href="creating_changing_and_removing_tables.html">Créer, modifier et supprimer des tables</a>
+			<a href="managing_table_data.html">Gérer les données des tables</a>
+			<a href="writing_sql_queries.html">Écrire des requêtes SQL</a>
+			<a href="productivity_tools.html">Outils de productivité</a>
+			<a href="snippets.html">Extraits</a>
+			<a href="visualizing_query_plans.html">Visualiser les plans d’exécution</a>
+			<a href="visualizing_data.html">Visualiser les données</a>
+			<a href="managing_other_elements.html">Gérer les autres éléments</a>
+		</div>
+		<div class="nav-group">
+			<span class="nav-group-label">Avancé</span>
+			<a href="additional_features.html">Fonctionnalités supplémentaires</a>
+			<a href="omnidb_config_tool.html">Outil de configuration OmniDB</a>
+			<a href="writing_plpgsql_functions.html">Écrire des fonctions PL/pgSQL</a>
+			<a href="monitoring_dashboard.html">Tableau de bord de supervision</a>
+			<a href="notify.html">Notifications</a>
+			<a href="connected_users.html">Utilisateurs connectés</a>
+			<a href="permissions.html">Rôles et autorisations</a>
+			<a href="logical_replication.html">Réplication logique</a>
+		</div>
+		<div class="nav-group">
+			<span class="nav-group-label">Serveur et outils</span>
+			<a href="deploying_omnidb-server.html">Déployer omnidb-server</a>
+			<a href="security.html">Sécurité et serveur multi-utilisateur</a>
+			<a href="console_tab.html">Onglet console</a>
+			<a href="editor_keyboard_shortcuts.html">Raccourcis clavier de l’éditeur</a>
+		</div>
+		<div class="nav-group">
+			<span class="nav-group-label">Référence</span>
+			<a href="legacy_features_and_history.html">Anciennes fonctionnalités et historique</a>
+			<a href="compare.html" class="active">Comparaison avec d'autres outils</a>
+			<a href="about.html">À propos du projet</a>
+		</div>
+		</nav>
+		<main>
+<h1>Comparer OmniDB avec d'autres outils de bases de données</h1>
+<p>Où se situe OmniDB face à d'autres clients de bases de données répandus, et ce qu'il fait différemment. Les informations sur les autres projets ont été vérifiées en décembre 2026 ; les projets évoluent, vérifiez donc les détails sur le site de chacun.</p>
+<table>
+<thead><tr><th>Outil</th><th>Licence</th><th>Technologie</th><th>Fonctionne en</th><th>Bases de données</th></tr></thead>
+<tbody>
+<tr><td><strong>OmniDB</strong></td><td>MIT, une seule édition gratuite</td><td>Backend Go, webview native du système (Wails)</td><td>Bureau + serveur web multi-utilisateur auto-hébergé, dans la même édition gratuite</td><td>PostgreSQL, MySQL, MariaDB, Oracle, SQL Server, Firebird, SQLite</td></tr>
+<tr><td>pgAdmin 4</td><td>PostgreSQL Licence</td><td>Backend Python (Flask), coque de bureau Electron</td><td>Bureau + web auto-hébergé</td><td>PostgreSQL</td></tr>
+<tr><td>DBeaver Community</td><td>Apache-2.0</td><td>Java (Eclipse RCP), JRE fourni</td><td>Bureau (web : projet distinct, CloudBeaver)</td><td>Nombreuses (via JDBC)</td></tr>
+<tr><td>PgManage / Audax Data Manager</td><td>Cœur open source, offre payante</td><td>Backend Python (Django)</td><td>Bureau ; accès distant dans l'édition Enterprise payante</td><td>Axé sur PostgreSQL, quelques autres</td></tr>
+<tr><td>DbGate</td><td>GPL-3.0</td><td>Backend Node.js, coque de bureau Electron</td><td>Bureau + web auto-hébergé</td><td>SQL et NoSQL ; certains moteurs seulement dans l'édition payante</td></tr>
+</tbody>
+</table>
+<h2>Pourquoi OmniDB</h2>
+<h3>Rapide et léger grâce à Go</h3>
+<ul>
+	<li><strong>Démarre en un clin d'œil.</strong> Le backend Go est prêt en 60 ms environ et utilise autour de 35 Mo de mémoire avec l'espace de travail ouvert (OmniDB 5.6.2, Apple M5, mesuré avec une base de l'application existante).</li>
+	<li><strong>Aucun environnement d'exécution à installer ou à embarquer.</strong> Un seul binaire compilé — sans JVM, interpréteur Python ni Node.js. L'application de bureau utilise la webview du système d'exploitation au lieu d'embarquer Chromium : une version complète pèse environ 40 Mo.</li>
+	<li><strong>Pilotes de bases de données écrits en Go.</strong> Oracle fonctionne sans Oracle Instant Client, SQL Server sans ODBC, et rien n'est à télécharger à la première connexion.</li>
+</ul>
+<h3>Un seul outil pour le poste de travail et pour l'équipe</h3>
+<ul>
+	<li><strong>La même application dans les deux modes.</strong> Installez-la sur votre machine, ou lancez <a href="deploying_omnidb-server.html">omnidb-server</a> — un binaire unique avec le frontend web intégré — comme serveur multi-utilisateur auto-hébergé pour l'équipe. Ni Docker, ni serveur d'applications, ni base de données séparée : ses propres données tiennent dans un fichier SQLite ; pour HTTPS, placez un proxy inverse devant.</li>
+	<li><strong>Rien derrière un mur payant.</strong> Le serveur multi-utilisateur, tous les moteurs et toutes les fonctions sont dans l'unique édition gratuite sous licence MIT.</li>
+	<li><strong>Sept moteurs, un espace de travail :</strong> PostgreSQL, MySQL, MariaDB, Oracle, SQL Server, Firebird et SQLite côte à côte, avec tunnels SSH vers les serveurs distants.</li>
+</ul>
+<h3>Conçu pour le travail SQL quotidien</h3>
+<ul>
+	<li><strong>Un éditeur SQL intelligent :</strong> complétion contextuelle sur tous les moteurs, inspections en direct (<code>UPDATE</code> sans <code>WHERE</code>, <code>= NULL</code>, tables inconnues), aller à la définition, rechercher les usages, renommer, modèles dynamiques et <code>:paramètres</code> nommés — voir <a href="writing_sql_queries.html">Écrire des requêtes SQL</a> et <a href="productivity_tools.html">Outils de productivité</a>.</li>
+	<li><strong>Comparaison de schémas et de données</strong> entre deux connexions, avec un script de synchronisation que vous relisez avant de l'exécuter.</li>
+	<li><strong>Requêtes planifiées</strong> et <strong>gestion de versions avec git</strong> pour les snippets, unités de monitoring et planifications — git est intégré, sans installation séparée.</li>
+	<li><strong>Monitoring et événements en direct :</strong> un <a href="monitoring_dashboard.html">tableau de bord de monitoring</a> configurable, des <a href="visualizing_query_plans.html">plans de requête graphiques</a> et un <a href="notify.html">panneau Notify</a> pour <code>LISTEN</code>/<code>NOTIFY</code> de PostgreSQL, <code>DBMS_ALERT</code> d'Oracle et <code>POST_EVENT</code> de Firebird.</li>
+	<li><strong>Une interface en neuf langues</strong> — anglais, tchèque, allemand, espagnol, français, italien, portugais, japonais et coréen — avec thèmes clair et sombre.</li>
+</ul>
+<h2>Quand un autre outil peut mieux vous convenir</h2>
+<ul>
+	<li><strong>pgAdmin</strong> — l'interface de référence de la communauté PostgreSQL, si vous n'utilisez que PostgreSQL et voulez ses dialogues d'administration serveur les plus spécialisés.</li>
+	<li><strong>DBeaver</strong> — si vous avez besoin de bases au-delà des sept moteurs d'OmniDB.</li>
+	<li><strong>DbGate</strong> — si vous avez besoin de bases NoSQL comme MongoDB ou Redis à côté du SQL.</li>
+	<li><strong>PgManage / Audax Data Manager</strong> est un autre fork de l'OmniDB d'origine, maintenu par Command Prompt, Inc. avec une offre commerciale ; c'est un projet distinct de celui-ci.</li>
+</ul>
+<h2>Remarques</h2>
+<p>Le tableau est un résumé, pas une comparaison fonction par fonction, et les chiffres de performance sont des mesures propres à OmniDB, pas une comparaison avec les autres outils. Les licences et éditions évoluent — consultez le dépôt ou le site de chaque projet. L'histoire d'OmniDB, y compris sa relation avec le projet Python/Django d'origine, se trouve sur la page <a href="legacy_features_and_history.html">Fonctions héritées et historique</a>.</p>
+		</main>
+	</div>
+	<script src="../assets/dropdown.js"></script>
+	<script src="../assets/lang-switcher.js"></script>
+	<script src="../assets/script.js"></script>
+</body>
+</html>

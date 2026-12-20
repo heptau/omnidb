@@ -1640,3 +1640,42 @@ Releases of classic OmniDB (up to ~2020) with full plugin support are still avai
 Neither repository receives updates. If you need pglogical, BDR or Postgres-XL management today, an old release from there — run against a database matching its era — is your best option; there's no migration path from that setup into the current Go-based OmniDB.
 
 ---
+
+# Compare with Other Tools
+URL: https://www.omnidb.net/en/compare.html
+
+**Full Content:**
+
+A short overview of where OmniDB fits next to other popular database clients (facts checked December 2026; verify on each project's site).
+
+| Tool | Licence | Built with | Runs as | Databases |
+|---|---|---|---|---|
+| OmniDB | MIT, one free edition | Go backend, native OS webview (Wails) | Desktop + self-hosted multi-user web server (omnidb-server), same free edition | PostgreSQL, MySQL, MariaDB, Oracle, SQL Server, Firebird, SQLite |
+| pgAdmin 4 | PostgreSQL Licence | Python (Flask) backend, Electron desktop shell | Desktop + self-hosted web | PostgreSQL |
+| DBeaver Community | Apache-2.0 | Java (Eclipse RCP), bundled JRE | Desktop (web: separate project, CloudBeaver) | Many (via JDBC) |
+| PgManage / Audax Data Manager | Open-source core, paid tier | Python (Django) backend | Desktop; remote access in the paid Enterprise edition | PostgreSQL-focused, several others |
+| DbGate | GPL-3.0 | Node.js backend, Electron desktop shell | Desktop + self-hosted web | SQL and NoSQL; some engines in the paid edition only |
+
+**Why OmniDB:**
+- Fast and light, thanks to Go: the backend is ready in about 60 ms and uses around 35 MB of memory with the workspace open (OmniDB 5.6.2, Apple M5); one compiled binary with no JVM, Python or Node.js; the desktop app uses the OS webview instead of bundling Chromium, so a release download is about 40 MB; database drivers written in Go (Oracle without Instant Client, SQL Server without ODBC).
+- One tool for desktop and team: omnidb-server is a single binary with the web frontend built in, needing no Docker, application server or separate database (its own data is an SQLite file; put a reverse proxy in front for HTTPS). The multi-user server, every engine and every feature are in the one free MIT edition. Seven engines side by side, with SSH tunnelling to remote servers.
+- Built for daily SQL work: context-aware completion on every engine, live inspections, go to definition / find usages / rename, live templates, named parameters; schema and data compare with a reviewed sync script; scheduled queries; built-in git version control for snippets, monitoring units and schedules; monitoring dashboard, visual query plans, Notify panel (PostgreSQL LISTEN/NOTIFY, Oracle DBMS_ALERT, Firebird POST_EVENT); UI in nine languages with light and dark themes.
+
+**When another tool may suit you better:** pgAdmin if you only use PostgreSQL and want its most specialised server-administration dialogs; DBeaver for databases beyond OmniDB's seven engines; DbGate for NoSQL such as MongoDB or Redis; PgManage / Audax Data Manager is another fork of the original OmniDB, maintained by Command Prompt, Inc. with a commercial tier.
+
+The performance figures are OmniDB's own measurements, not a comparison with the other tools.
+
+---
+
+# About the Project
+URL: https://www.omnidb.net/en/about.html
+
+**Full Content:**
+
+OmniDB (this repository, sometimes written Heptau OmniDB) is maintained by Zbyněk Vanžura, who also builds PgArachne. Source: https://github.com/heptau/omnidb. Licence: MIT, single free edition; the desktop app and omnidb-server are built from the same source.
+
+The original OmniDB was created by Rafael Thofehrn Castro, William Ivanski, Israel Barth Rubio and other contributors; it was a Python/Django application whose development stopped around 2020. This project continues it in the same repository and git history: the backend was rewritten in Go and the desktop shell replaced with Wails, while the web frontend, the version numbering and the MIT licence carried over from the original.
+
+Releases are built locally by a script producing macOS, Windows and Linux packages plus checksums.txt; CI runs go vet, tests and govulncheck. Large parts of code and documentation are written with AI tools such as Claude; every change is reviewed by a human maintainer before release. Vulnerability reporting: SECURITY.md in the repository.
+
+---

@@ -6,7 +6,9 @@
 [![docs](https://img.shields.io/badge/docs-OmniDB.net-darkgreen?logo=read-the-docs&logoColor=white&label=Docs)](https://www.omnidb.net)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-9.2%2B-336791?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 
-A user-friendly, lightweight, cross-platform database management tool with strong support for PostgreSQL and compatibility with several other databases.
+An open-source database client and administration tool for PostgreSQL, MySQL, MariaDB, Oracle, SQL Server, Firebird and SQLite. It runs as a **desktop app** (macOS, Windows, Linux) or as **`omnidb-server`**, a single-binary, self-hosted **multi-user web server** with SSH tunnelling. Written in Go.
+
+> **Not the legacy OmniDB (Python/Django).** This is the actively maintained Go rewrite of the original Python/Django [OmniDB/OmniDB](https://github.com/OmniDB/OmniDB), whose development stopped around 2020. It continues the same repository and git history: the backend was rewritten in Go and the desktop shell replaced with Wails. See [Legacy Features & History](https://www.omnidb.net/en/legacy_features_and_history.html).
 
 **Website**: https://www.omnidb.net
 
@@ -27,7 +29,18 @@ A user-friendly, lightweight, cross-platform database management tool with stron
 - **Visual Explain**: Graphical display of query execution plans
 - **Notify Panel**: Live `LISTEN`/`NOTIFY` (PostgreSQL), `DBMS_ALERT` (Oracle) and `POST_EVENT` (Firebird) message streaming
 - **SSH Tunneling**: Secure database connections via SSH
-- **User Management**: Built-in user system with optional LDAP/Active Directory authentication
+- **User Management**: Built-in user system (users and superusers) for the multi-user server
+
+## Desktop app or web server
+
+| | Desktop app | `omnidb-server` |
+|---|---|---|
+| For | One person, local use | A team, self-hosted |
+| Login | Automatic, local only | Users and roles |
+| Install | Homebrew, installer, release archive | Release archive (single binary) |
+| Docs | [Desktop App](https://www.omnidb.net/en/desktop_app.html) | [Deploying omnidb-server](https://www.omnidb.net/en/deploying_omnidb-server.html), [Security and Multi-user Server](https://www.omnidb.net/en/security.html) |
+
+How it compares with pgAdmin, DBeaver, PgManage and DbGate: [Compare with Other Tools](https://www.omnidb.net/en/compare.html). Who maintains it and how it is released: [About the Project](https://www.omnidb.net/en/about.html).
 
 ## Quick Start
 

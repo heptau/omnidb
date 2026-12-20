@@ -4,7 +4,7 @@
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<title>OmniDB | Outil open source de gestion de bases de données</title>
-	<meta name="description" content="OmniDB est un environnement collaboratif open source performant pour la gestion de bases de données. Réécrit de Python vers Go et reconstruit sur Wails, disponible pour macOS, Linux et Windows.">
+	<meta name="description" content="OmniDB est un client de bases de données open source pour PostgreSQL, MySQL, MariaDB, Oracle, SQL Server, Firebird et SQLite. Utilisez-le comme application de bureau ou déployez omnidb-server, un binaire unique, comme serveur web multi-utilisateur auto-hébergé.">
 	<meta name="keywords" content="OmniDB, gestion de bases de données, outil PostgreSQL, éditeur SQL, client de base de données open source, PgArachne, administration de bases de données">
 
 	<link rel="preconnect" href="https://fonts.googleapis.com">
@@ -35,7 +35,7 @@
 	<meta property="og:type" content="website">
 	<meta property="og:url" content="https://www.omnidb.net/fr/">
 	<meta property="og:title" content="OmniDB | Outil open source de gestion de bases de données">
-	<meta property="og:description" content="OmniDB est activement développé — gestion de bases de données légère, rapide et open source. Application de bureau axée sur PostgreSQL pour macOS, Linux et Windows, réécrite en Go et construite sur Wails.">
+	<meta property="og:description" content="Client de bases de données open source pour PostgreSQL, MySQL, MariaDB, Oracle, SQL Server, Firebird et SQLite. Application de bureau ou serveur web multi-utilisateur auto-hébergé (omnidb-server), écrit en Go.">
 	<meta property="og:image" content="https://www.omnidb.net/assets/omnidb-logo.png">
 	<meta property="og:image:width" content="1200">
 	<meta property="og:image:height" content="630">
@@ -45,7 +45,7 @@
 	<!-- Twitter Card -->
 	<meta name="twitter:card" content="summary_large_image">
 	<meta name="twitter:title" content="OmniDB | Outil open source de gestion de bases de données">
-	<meta name="twitter:description" content="Gestion de bases de données légère, rapide et open source. Application de bureau axée sur PostgreSQL, réécrite en Go et construite sur Wails.">
+	<meta name="twitter:description" content="Client de bases de données open source pour PostgreSQL, MySQL, MariaDB, Oracle, SQL Server, Firebird et SQLite. Application de bureau ou serveur web multi-utilisateur auto-hébergé (omnidb-server), écrit en Go.">
 	<meta name="twitter:image" content="https://www.omnidb.net/assets/omnidb-logo.png">
 
 	<!-- LLM / AI discovery -->
@@ -60,12 +60,13 @@
 		"name": "OmniDB",
 		"applicationCategory": "DeveloperApplication",
 		"operatingSystem": "macOS, Linux, Windows",
-		"description": "Outil de gestion de bases de données open source. Application de bureau légère axée sur PostgreSQL avec prise en charge de MySQL, Oracle, MariaDB, MS SQL Server, Firebird et SQLite. Le backend a été réécrit de Python vers Go et le shell de bureau fonctionne sur Wails avec la webview native du système d'exploitation.",
+		"description": "Client et outil d'administration de bases de données open source pour PostgreSQL, MySQL, MariaDB, Oracle, MS SQL Server, Firebird et SQLite. Fonctionne comme application de bureau (Wails) ou comme omnidb-server, un serveur web multi-utilisateur auto-hébergé. Réécriture en Go, activement maintenue, de l'OmniDB original en Python/Django.",
 		"url": "https://www.omnidb.net",
 		"downloadUrl": "https://github.com/heptau/omnidb/releases",
 		"license": "https://opensource.org/licenses/MIT",
 		"screenshot": "https://www.omnidb.net/assets/screenshot.webp",
 		"featureList": [
+			"Mode serveur web multi-utilisateur auto-hébergé (omnidb-server)",
 			"PostgreSQL management",
 			"MySQL / MariaDB support",
 			"Oracle support",
@@ -96,6 +97,8 @@
 			"url": "https://github.com/heptau"
 		},
 		"codeRepository": "https://github.com/heptau/omnidb",
+		"isBasedOn": {"@type": "SoftwareApplication", "name": "OmniDB (original Python/Django project, unmaintained)", "url": "https://github.com/OmniDB/OmniDB"},
+		"alternateName": "Heptau OmniDB",
 		"offers": {
 			"@type": "Offer",
 			"price": "0",
@@ -212,6 +215,11 @@
 		<p class="lead-secondary">
 			Activement développé par l'auteur de <a href="https://www.pgarachne.com" class="pg-link" target="_blank">PgArachne</a> et <a href="https://www.80.cz/projects/" class="pg-link" target="_blank" rel="noopener">d'autres outils</a>
 			— alliant une administration de bases de données robuste à des architectures client léger modernes.
+		</p>
+		<p class="lead-secondary">
+			<strong>Application de bureau ou serveur web auto-hébergé.</strong> Le même backend Go fonctionne comme application de bureau native ou comme <a href="deploying_omnidb-server.html">omnidb-server</a> — un serveur web multi-utilisateur à binaire unique avec tunnels SSH.<br>
+			<strong>Pas l'ancien OmniDB (Python/Django).</strong> Il s'agit de la réécriture en Go, activement maintenue, du projet original en Python/Django (<a href="legacy_features_and_history.html">historique</a>).<br>
+			<a href="compare.html">Comparaison avec pgAdmin, DBeaver, PgManage et d'autres</a> · <a href="about.html">À propos du projet</a>
 		</p>
 
 		<section id="screenshot-showcase" class="screenshot-showcase">

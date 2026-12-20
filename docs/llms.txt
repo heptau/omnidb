@@ -2,7 +2,7 @@
 
 ## Overview
 
-OmniDB is an open source browser-based app designed to access and manage many different Database Management systems: PostgreSQL, MySQL, MariaDB, Oracle, MS SQL Server, Firebird and SQLite. Its user interface is available in English, Czech, German, Spanish, French, Italian, Portuguese, Japanese and Korean. OmniDB can run either as a desktop app or via browser, combining the flexibility needed for various access paths with a design that puts security first. The backend was fully rewritten from Python/Django to Go in 3.6.x, and the desktop shell has migrated from NW.js to Wails; the old Python-based plugin system (pglogical/BDR/Postgres-XL support) was removed in that rewrite and is not coming back — see the Legacy Features & History page.
+OmniDB is an open source database client and administration tool (not the legacy Python/Django OmniDB; this is the actively maintained Go rewrite). It is designed to access and manage many different Database Management systems: PostgreSQL, MySQL, MariaDB, Oracle, MS SQL Server, Firebird and SQLite. Its user interface is available in English, Czech, German, Spanish, French, Italian, Portuguese, Japanese and Korean. OmniDB runs either as a native desktop app or as omnidb-server, a single-binary, self-hosted multi-user web server (SSH tunnelling), combining the flexibility needed for various access paths with a design that puts security first. The backend was fully rewritten from Python/Django to Go in 3.6.x, and the desktop shell has migrated from NW.js to Wails; the old Python-based plugin system (pglogical/BDR/Postgres-XL support) was removed in that rewrite and is not coming back — see the Legacy Features & History page.
 
 ---
 
@@ -393,5 +393,32 @@ URL: https://www.omnidb.net/en/legacy_features_and_history.html
 - Why the PL/pgSQL step debugger was removed (never ported to Go, and fundamentally incompatible with managed/cloud PostgreSQL)
 - Why Advanced Object Search was removed (dead code calling functions that no longer existed, never functional since the Go rewrite)
 - Where to find old releases (github.com/OmniDB/OmniDB, github.com/OmniDB/plugins)
+
+---
+
+## Compare with Other Tools
+
+URL: https://www.omnidb.net/en/compare.html
+
+**Description:** How OmniDB compares with pgAdmin, DBeaver, PgManage (Audax Data Manager) and DbGate: licence, technology, desktop and self-hosted web modes, supported databases, why OmniDB (fast Go backend, one free edition for desktop and server, daily SQL tooling) and when another tool may suit better.
+
+**Key Topics:**
+- Comparison table (licence, runs as, databases)
+- When to choose OmniDB: several engines in one workspace, same tool as desktop app and self-hosted multi-user web server, MIT licence
+- When to choose something else: deepest PostgreSQL administration (pgAdmin), databases beyond seven engines (DBeaver), NoSQL (DbGate)
+
+---
+
+## About the Project
+
+URL: https://www.omnidb.net/en/about.html
+
+**Description:** Who maintains OmniDB, licence (MIT), how releases are built and checked, AI-assisted development with human review, security reporting, and how this project relates to the original Python/Django OmniDB.
+
+**Key Topics:**
+- Maintainer and repository (github.com/heptau/omnidb)
+- Relationship to the original, unmaintained OmniDB/OmniDB project
+- Release process, CI checks, changelog
+
 
 ---

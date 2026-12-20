@@ -4,7 +4,7 @@
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<title>OmniDB | Open source nástroj pro správu databází</title>
-	<meta name="description" content="OmniDB je výkonné open source kolaborativní prostředí pro správu databází. Přepsáno z Pythonu do Go a nově postaveno na Wails, k dispozici pro macOS, Linux a Windows.">
+	<meta name="description" content="OmniDB je open source databázový klient pro PostgreSQL, MySQL, MariaDB, Oracle, SQL Server, Firebird a SQLite. Použijte ho jako desktopovou aplikaci, nebo nasaďte jednobinárkový omnidb-server jako self-hosted víceuživatelský webový server.">
 	<meta name="keywords" content="OmniDB, správa databází, nástroj pro PostgreSQL, SQL editor, open source databázový klient, PgArachne, administrace databází">
 
 	<link rel="preconnect" href="https://fonts.googleapis.com">
@@ -35,7 +35,7 @@
 	<meta property="og:type" content="website">
 	<meta property="og:url" content="https://www.omnidb.net/cs/">
 	<meta property="og:title" content="OmniDB | Open source nástroj pro správu databází">
-	<meta property="og:description" content="OmniDB se aktivně vyvíjí — lehká, rychlá a open source správa databází. Desktopová aplikace zaměřená na PostgreSQL pro macOS, Linux a Windows, přepsaná v Go a postavená na Wails.">
+	<meta property="og:description" content="Open source databázový klient pro PostgreSQL, MySQL, MariaDB, Oracle, SQL Server, Firebird a SQLite. Desktopová aplikace nebo self-hosted víceuživatelský webový server (omnidb-server), napsaný v Go.">
 	<meta property="og:image" content="https://www.omnidb.net/assets/omnidb-logo.png">
 	<meta property="og:image:width" content="1200">
 	<meta property="og:image:height" content="630">
@@ -45,7 +45,7 @@
 	<!-- Twitter Card -->
 	<meta name="twitter:card" content="summary_large_image">
 	<meta name="twitter:title" content="OmniDB | Open source nástroj pro správu databází">
-	<meta name="twitter:description" content="Lehká, rychlá a open source správa databází. Desktopová aplikace zaměřená na PostgreSQL, přepsaná v Go a postavená na Wails.">
+	<meta name="twitter:description" content="Open source databázový klient pro PostgreSQL, MySQL, MariaDB, Oracle, SQL Server, Firebird a SQLite. Desktopová aplikace nebo self-hosted víceuživatelský webový server (omnidb-server), napsaný v Go.">
 	<meta name="twitter:image" content="https://www.omnidb.net/assets/omnidb-logo.png">
 
 	<!-- LLM / AI discovery -->
@@ -60,12 +60,13 @@
 		"name": "OmniDB",
 		"applicationCategory": "DeveloperApplication",
 		"operatingSystem": "macOS, Linux, Windows",
-		"description": "Open source nástroj pro správu databází. Odlehčená desktopová aplikace zaměřená na PostgreSQL s podporou MySQL, Oracle, MariaDB, MS SQL Server, Firebird a SQLite. Backend byl přepsán z Pythonu do Go a desktopový shell běží na Wails s nativním webview operačního systému.",
+		"description": "Open source databázový klient a administrační nástroj pro PostgreSQL, MySQL, MariaDB, Oracle, MS SQL Server, Firebird a SQLite. Běží jako desktopová aplikace (Wails) nebo jako omnidb-server, self-hosted víceuživatelský webový server. Aktivně udržovaný přepis původního OmniDB z Pythonu/Djanga do Go.",
 		"url": "https://www.omnidb.net",
 		"downloadUrl": "https://github.com/heptau/omnidb/releases",
 		"license": "https://opensource.org/licenses/MIT",
 		"screenshot": "https://www.omnidb.net/assets/screenshot.webp",
 		"featureList": [
+			"Self-hosted víceuživatelský webový server (omnidb-server)",
 			"PostgreSQL management",
 			"MySQL / MariaDB support",
 			"Oracle support",
@@ -96,6 +97,8 @@
 			"url": "https://github.com/heptau"
 		},
 		"codeRepository": "https://github.com/heptau/omnidb",
+		"isBasedOn": {"@type": "SoftwareApplication", "name": "OmniDB (original Python/Django project, unmaintained)", "url": "https://github.com/OmniDB/OmniDB"},
+		"alternateName": "Heptau OmniDB",
 		"offers": {
 			"@type": "Offer",
 			"price": "0",
@@ -211,6 +214,11 @@
 		<p class="lead-secondary">
 			Aktivně vyvíjeno autorem <a href="https://www.pgarachne.com" class="pg-link" target="_blank">PgArachne</a> a <a href="https://www.80.cz/projects/" class="pg-link" target="_blank" rel="noopener">dalších nástrojů</a>
 			— spojuje robustní administraci databází s moderní architekturou tenkého klienta.
+		</p>
+		<p class="lead-secondary">
+			<strong>Desktopová aplikace, nebo self-hosted webový server.</strong> Stejný Go backend běží jako nativní desktopová aplikace, nebo jako <a href="deploying_omnidb-server.html">omnidb-server</a> — jednobinárkový víceuživatelský webový server se SSH tunelováním.<br>
+			<strong>Není to starý OmniDB (Python/Django).</strong> Toto je aktivně udržovaný přepis původního projektu z Pythonu/Djanga do Go (<a href="legacy_features_and_history.html">historie</a>).<br>
+			<a href="compare.html">Srovnání s pgAdmin, DBeaver, PgManage a dalšími</a> · <a href="about.html">O projektu</a>
 		</p>
 
 		<section id="screenshot-showcase" class="screenshot-showcase">
