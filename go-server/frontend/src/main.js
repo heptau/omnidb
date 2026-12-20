@@ -55,6 +55,7 @@ import * as workspace from './workspace.js'
 import * as sectionSwitcher from './section_switcher.js'
 import * as pluginHook from './plugin_hook.js'
 import * as users from './users.js'
+import { loadPasskeysPane, maybePromptForPasskey } from './passkeys_settings.js'
 import * as shortcuts from './shortcuts.js'
 import * as connections from './connections.js'
 import * as connectUrl from './connect_url.js'
@@ -125,3 +126,12 @@ exposeGlobals(
   omnisLegere,
   virtualGrid,
 )
+
+// Server mode: once, offer a user who has no passkey the chance to add one.
+if (!gv_desktopMode) {
+  maybePromptForPasskey(() => {
+    sectionSwitcher.switchSection('settings')
+    headerActions.selectSettingsCategory('passkeys')
+    loadPasskeysPane()
+  })
+}

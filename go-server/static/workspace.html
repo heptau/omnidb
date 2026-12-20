@@ -516,6 +516,10 @@
 								<span class="omnidb__settings__list-item-title" data-i18n="settings.category.password">Password</span>
 							</div>
 							{% if not desktop_mode %}
+							<div class="omnidb__settings__list-item" id="settings_category_passkeys" data-category="passkeys">
+								<i class="fas fa-fingerprint omnidb__settings__list-item-icon"></i>
+								<span class="omnidb__settings__list-item-title" data-i18n="settings.category.passkeys">Passkeys</span>
+							</div>
 							{% if super_user == 1 %}
 							<div class="omnidb__settings__list-item" id="settings_category_account" data-category="account">
 								<i class="fas fa-user-shield omnidb__settings__list-item-icon"></i>
@@ -925,6 +929,34 @@
 						</div>
 
 						{% if not desktop_mode %}
+						<div class="omnidb__settings__pane" data-category="passkeys">
+							<div class="omnidb__settings__pane-header">
+								<h5 data-i18n="settings.category.passkeys">Passkeys</h5>
+							</div>
+							<p class="small" style="opacity:.8" data-i18n="settings.passkeys.hint">A passkey lets you sign in with your fingerprint, face or device PIN instead of a password. Once you have one, the password no longer works for your account unless an administrator allows it.</p>
+							<p id="passkeys_support_hint" class="text-warning small" style="display:none;"></p>
+							<p id="passkeys_enforced_note" class="small" style="opacity:.8; display:none;" data-i18n="settings.passkeys.enforced_note">Password sign-in is turned off for your account.</p>
+							<table class="table table-sm" style="--bs-table-bg: transparent; --bs-table-color: inherit; --bs-table-border-color: var(--bs-border-color, #444);">
+								<thead>
+									<tr>
+										<th data-i18n="settings.passkeys.name">Name</th>
+										<th data-i18n="settings.passkeys.created">Created</th>
+										<th data-i18n="settings.passkeys.last_used">Last used</th>
+										<th></th>
+									</tr>
+								</thead>
+								<tbody id="passkeys_list_body"></tbody>
+							</table>
+							<p id="passkeys_empty" class="small" style="opacity:.8;" data-i18n="settings.passkeys.empty">You have no passkeys yet.</p>
+							<div id="passkeys_add_row" class="omnidb__settings__field" style="display:none;">
+								<label for="passkeys_name" data-i18n="settings.passkeys.new_name">Name for the new passkey</label>
+								<input id="passkeys_name" type="text" class="form-control" maxlength="64" data-i18n-placeholder="settings.passkeys.default_name" placeholder="Passkey">
+								<div style="text-align:right; margin-top: 8px;">
+									<button id="button_add_passkey" type="button" class="btn btn-success" data-i18n="settings.passkeys.add">Add a passkey</button>
+								</div>
+							</div>
+						</div>
+
 						{% if super_user == 1 %}
 						<div class="omnidb__settings__pane" data-category="account">
 							<div class="omnidb__settings__pane-header">

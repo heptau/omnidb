@@ -33,6 +33,11 @@ func loginThrottleKeys(r *http.Request, username string) []string {
 	if err != nil {
 		host = r.RemoteAddr
 	}
+	if username == "" {
+		// Passkey sign-in does not know who is signing in yet: IP only, so a
+		// handful of failures cannot lock every account out.
+		return []string{"ip:" + host}
+	}
 	return []string{"ip:" + host, "user:" + strings.ToLower(username)}
 }
 

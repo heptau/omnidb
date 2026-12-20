@@ -54,6 +54,7 @@ import { v_openExternalUrl } from './tab_functions/website_tab.js'
 import { deleteRowEditData } from './tree_context_functions/edit_data.js'
 import { startTutorial } from './tutorial_functions/tutorial.js'
 import { listUsers } from './users.js'
+import { addPasskeyFromPane, loadPasskeysPane } from './passkeys_settings.js'
 import { connectedUsersAction } from './workspace.js'
 
 // --- delegated actions, for markup this file cannot reach -------------------
@@ -140,6 +141,10 @@ function bindAll(selector, type, handler) {
 // vertical section nav (see section_switcher.js) -- not present in this
 // file's static markup, so nothing to bind here for those.
 bind('button_open_users', 'click', () => listUsers())
+
+// --- settings: passkeys (server mode only; not rendered in the desktop app) --
+bind('settings_category_passkeys', 'click', () => loadPasskeysPane())
+bind('button_add_passkey', 'click', () => addPasskeyFromPane())
 
 // --- connections section (sidebar + group toolbar) --------------------------
 bind('button_new_connection', 'click', () => newConnection())

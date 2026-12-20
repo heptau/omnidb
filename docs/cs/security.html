@@ -191,6 +191,14 @@ serveru se vynulují. Za reverzní proxy je adresou klienta adresa proxy.</li>
 okamžitě. Změna hesla (v Nastavení nebo pomocí <code>--set-password</code>) platí pro nová
 přihlášení ihned; heslo změněné v Nastavení navíc odhlásí ostatní relace daného uživatele.</li>
 </ul>
+<h4>Přístupové klíče (passkeys)</h4>
+<p>Uživatelé víceuživatelského serveru se mohou přihlásit <strong>přístupovým klíčem</strong> (WebAuthn): otiskem prstu, obličejem nebo PINem zařízení, bez zadávání jména a hesla. Přístupové klíče jsou ve výchozím stavu zapnuté a nevyžadují konfiguraci. Přidáte je v <em>Nastavení &gt; Přístupové klíče</em>; přihlašovací stránka pak nabídne <em>Přihlásit se přístupovým klíčem</em> (prohlížeč ho může nabídnout i v poli uživatele). Fungují i synchronizované klíče (iCloud Keychain, Správce hesel Google, 1Password a další). Server ukládá jen veřejný klíč.</p>
+<ul>
+<li><strong>Ve výchozím stavu vynuceno.</strong> Jakmile uživatel přístupový klíč má, přihlášení heslem se pro něj odmítne (po správném hesle přihlašovací stránka oznámí, že účet vyžaduje přístupový klíč). Uživatel bez klíče se dál přihlašuje heslem a je vyzván k jeho přidání. Superuživatel může u každého uživatele vypnout <em>Vyžadovat přístupový klíč</em> v <em>Nastavení &gt; Účet &gt; Správa uživatelů</em>, aby fungovalo obojí, a může odebrat všechny jeho klíče.</li>
+<li><strong>Nutné je HTTPS.</strong> Prohlížeče nabízejí přístupové klíče jen na HTTPS a <code>localhost</code>, takže uživatel s vynuceným klíčem se nepřihlásí přes prosté HTTP — předřaďte <a href="deploying_omnidb-server.html">reverzní proxy</a> s TLS. Server bere doménu z hlavičky <code>Host</code> nebo <code>X-Forwarded-Host</code> (a <code>X-Forwarded-Proto</code>), proxy proto musí předat veřejné jméno hostitele: v Nginxu přidejte <code>proxy_set_header X-Forwarded-Host $host;</code>, nebo spusťte server s <code>--public-url https://omnidb.example.com</code>. Klíč je vázán na tuto doménu; po její změně přestanou existující klíče fungovat.</li>
+<li><strong>Ztracený klíč.</strong> <code>omnidb-server --reset-passkeys UŽIVATEL [-d /cesta/k/homedir]</code> vypne vynucení pro daného uživatele, takže heslo opět funguje; klíče zůstanou zaregistrované.</li>
+<li>Desktopová aplikace přístupové klíče nepoužívá; přihlašuje se automaticky.</li>
+</ul>
 <h4>Omezení v serverovém režimu</h4>
 <p>Protože každé připojení víceuživatelského serveru otevírá serverový proces na serverovém
 počítači, jsou omezeny některé volby připojení, které by četly vlastní soubory serveru:</p>

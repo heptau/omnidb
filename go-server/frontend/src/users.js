@@ -36,6 +36,7 @@ import { endLoading, execAjax, startLoading } from "./ajax_control_bridge.js";
 import { t } from "./i18n.js";
 import { showConfirm } from "./notification_control.js";
 import { escapeHtml, escapeHtmlAttribute } from "./query.js";
+import { renderUserPasskeys } from "./users_passkeys.js";
 
 export function newUserConfirm() {
 	execAjax(
@@ -521,6 +522,13 @@ export function renderSelectedUser(event) {
 					"</span>" +
 					"</div>" +
 					"</div>";
+
+				// Passkey count / enforcement for this user (acts immediately).
+				renderUserPasskeys(
+					/** @type {HTMLElement} */ (document.getElementById("omnidb_user_item_" + i)),
+					v_usersObject.v_user_ids[i],
+					v_user_item[0],
+				);
 
 				// Bindings for the row just rendered.
 				const rowIndex = i;

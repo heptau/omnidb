@@ -14,6 +14,7 @@
 import { cancelAjax, execAjax, v_cancel_button } from './ajax_control.js'
 import { checkSessionMessage, showAlert } from './notification_control.js'
 import { t } from './i18n.js'
+import { getAssertion, passkeysSupported } from './passkeys.js'
 
 /**
  * Marks the field's wrapper empty or not, which is what the label animation and
@@ -62,6 +63,78 @@ function markEmptyFields() {
  */
 let pendingConnectURL = null
 
+/**
+ * Goes to the workspace after a successful sign-in. A database URL the login
+ * page was opened with (?connect=) rides along, and the workspace then opens it.
+ */
+function openWorkspace() {
+  const connect = pendingConnectURL
+  const query = connect ? '?connect=' + encodeURIComponent(connect) : ''
+  window.open(v_url_folder + '/workspace/' + query, '_self')
+}
+
+/** @type {AbortController | null} */
+let conditionalAbort = null
+
+/**
+ * Passkey sign-in. With `conditional` it runs in the background and the browser
+ * offers the passkey in the username field's autofill list; otherwise it opens
+ * the browser's passkey dialog straight away (the "Sign in with a passkey"
+ * button). Cancelling the browser's dialog is silent.
+ *
+ * @param {boolean} conditional
+ */
+function passkeySignIn(conditional) {
+  if (conditionalAbort) {
+    conditionalAbort.abort()
+    conditionalAbort = null
+  }
+  const quiet = () => {}
+  execAjax(
+    '/passkey/login/begin',
+    '{}',
+    async (begin) => {
+      const abort = new AbortController()
+      if (conditional) conditionalAbort = abort
+      let credential
+      try {
+        credential = await getAssertion(begin.v_data.options, { conditional, signal: abort.signal })
+      } catch (_) {
+        return // dismissed, superseded by the button, or no authenticator
+      }
+      if (conditional) conditionalAbort = null
+      execAjax(
+        '/passkey/login/finish',
+        JSON.stringify({ session_id: begin.v_data.session_id, credential }),
+        (ret) => {
+          if (ret.v_data === 0) openWorkspace()
+          else showAlert(t('passkey.error.failed'))
+        },
+        (ret) => {
+          showAlert(ret.v_data)
+          startConditionalPasskeySignIn()
+        },
+        'box',
+      )
+    },
+    conditional ? quiet : null,
+    'box',
+    false,
+    null,
+    conditional ? quiet : false,
+  )
+}
+
+/** Background "passkeys in the username autofill" sign-in, where supported. */
+async function startConditionalPasskeySignIn() {
+  try {
+    if (!(await PublicKeyCredential.isConditionalMediationAvailable?.())) return
+  } catch (_) {
+    return
+  }
+  passkeySignIn(true)
+}
+
 export function signIn() {
   const user = userField()
   const pwd = pwdField()
@@ -75,13 +148,16 @@ export function signIn() {
     JSON.stringify({ p_username: user.value, p_pwd: pwd.value }),
     function (p_return) {
       if (p_return.v_data >= 0) {
-        // A database URL the login page was opened with (?connect=) rides along
-        // to the workspace, which then opens it.
-        const connect = pendingConnectURL
-        const query = connect ? '?connect=' + encodeURIComponent(connect) : ''
-        window.open(v_url_folder + '/workspace/' + query, '_self')
+        openWorkspace()
       } else if (p_return.v_data == -2) {
         showAlert(t('login.invalid_token'))
+      } else if (p_return.v_data == -3) {
+        // Correct password, but the account must sign in with a passkey.
+        // Browsers only offer WebAuthn on HTTPS and localhost, so on plain
+        // HTTP say where to go instead.
+        showAlert(
+          t('login.passkey_required') + (window.isSecureContext ? '' : ' ' + t('login.passkey_required_https')),
+        )
       } else {
         showAlert(t('login.invalid_credentials'))
       }
@@ -125,6 +201,13 @@ export function initLoginPage() {
 
   const signInButton = document.getElementById('bt_sign_in')
   if (signInButton) signInButton.addEventListener('click', () => signIn())
+
+  const passkeyButton = document.getElementById('bt_passkey_sign_in')
+  if (passkeyButton && passkeysSupported()) {
+    passkeyButton.style.display = ''
+    passkeyButton.addEventListener('click', () => passkeySignIn(false))
+    startConditionalPasskeySignIn()
+  }
 
   // Replaces the onclick="cancelAjax()" attribute on the loading overlay's
   // Cancel button. workspace.html's copy is bound from early.js, for the reason

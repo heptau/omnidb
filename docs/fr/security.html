@@ -190,6 +190,14 @@ prend effet immédiatement. Un changement de mot de passe (dans les paramètres 
 s’applique aussitôt aux nouvelles connexions ; un mot de passe changé dans les paramètres déconnecte également les autres
 sessions de cet utilisateur.</li>
 </ul>
+<h4>Clés d’accès (passkeys)</h4>
+<p>Les utilisateurs d’un serveur multi-utilisateur peuvent se connecter avec une <strong>clé d’accès</strong> (WebAuthn) : empreinte, visage ou code PIN de l’appareil, sans saisir de nom d’utilisateur ni de mot de passe. Les clés d’accès sont activées par défaut et ne demandent aucune configuration. Ajoutez-en une dans <em>Paramètres &gt; Clés d’accès</em> ; la page de connexion propose alors <em>Se connecter avec une clé d’accès</em> (le navigateur peut aussi la proposer dans le champ utilisateur). Les clés synchronisées (Trousseau iCloud, Gestionnaire de mots de passe Google, 1Password, etc.) fonctionnent. Le serveur ne conserve que la clé publique.</p>
+<ul>
+<li><strong>Imposé par défaut.</strong> Dès qu’un utilisateur a une clé d’accès, la connexion par mot de passe lui est refusée (après un mot de passe correct, la page indique que le compte exige une clé d’accès). Un utilisateur sans clé continue avec son mot de passe et se voit proposer d’en ajouter une. Un superutilisateur peut désactiver <em>Exiger une clé d’accès</em> par utilisateur dans <em>Paramètres &gt; Compte &gt; Gérer les utilisateurs</em> pour autoriser les deux, et peut supprimer toutes les clés d’un utilisateur.</li>
+<li><strong>HTTPS est nécessaire.</strong> Les navigateurs ne proposent les clés d’accès qu’en HTTPS et sur <code>localhost</code> : un utilisateur dont la clé est imposée ne peut donc pas se connecter en HTTP simple — placez devant un <a href="deploying_omnidb-server.html">proxy inverse</a> qui termine TLS. Le serveur déduit le domaine de l’en-tête <code>Host</code> ou <code>X-Forwarded-Host</code> (et <code>X-Forwarded-Proto</code>) ; le proxy doit donc transmettre le nom d’hôte public : avec Nginx, ajoutez <code>proxy_set_header X-Forwarded-Host $host;</code>, ou démarrez le serveur avec <code>--public-url https://omnidb.example.com</code>. Une clé est liée à ce domaine ; si vous le changez, les clés existantes ne fonctionnent plus.</li>
+<li><strong>Clé perdue.</strong> <code>omnidb-server --reset-passkeys UTILISATEUR [-d /chemin/vers/homedir]</code> désactive l’obligation pour cet utilisateur : le mot de passe refonctionne ; les clés restent enregistrées.</li>
+<li>L’application de bureau n’utilise pas de clés d’accès ; elle se connecte automatiquement.</li>
+</ul>
 <h4>Restrictions en mode serveur</h4>
 <p>Comme chaque connexion d’un serveur multi-utilisateur est ouverte par le processus serveur, sur la machine
 serveur, certaines options de connexion qui liraient les propres fichiers du serveur sont restreintes :</p>

@@ -191,8 +191,25 @@ CREATE TABLE IF NOT EXISTS "OmniDB_app_userdetails" (
 	"ruler_column" integer NOT NULL DEFAULT 128,
 	"autocomplete_disabled_types" varchar(255) NOT NULL DEFAULT '',
 	"language" varchar(10) NOT NULL DEFAULT 'auto',
+	"passkey_required" integer NOT NULL DEFAULT 1,
 	"user_id" integer NOT NULL UNIQUE REFERENCES "auth_user" ("id") DEFERRABLE INITIALLY DEFERRED
 );
+
+CREATE TABLE IF NOT EXISTS "OmniDB_app_passkey" (
+	"id" integer NOT NULL PRIMARY KEY AUTOINCREMENT,
+	"user_id" integer NOT NULL REFERENCES "auth_user" ("id") ON DELETE CASCADE,
+	"credential_id" blob NOT NULL UNIQUE,
+	"public_key" blob NOT NULL,
+	"sign_count" integer NOT NULL DEFAULT 0,
+	"flags" integer NOT NULL DEFAULT 0,
+	"transports" text,
+	"aaguid" blob,
+	"name" text,
+	"created_at" text NOT NULL,
+	"last_used_at" text
+);
+
+CREATE INDEX IF NOT EXISTS "OmniDB_app_passkey_user_id" ON "OmniDB_app_passkey" ("user_id");
 
 CREATE TABLE IF NOT EXISTS "OmniDB_app_notifychannel" (
 	"id" integer NOT NULL PRIMARY KEY AUTOINCREMENT,

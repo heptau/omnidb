@@ -45803,6 +45803,71 @@ ${r2.message}`).join("\n\n");
     __proto__: null,
     activateHook
   }, Symbol.toStringTag, { value: "Module" }));
+  function renderUserPasskeys(card, userId, username) {
+    const box = document.createElement("div");
+    box.className = "mt-2 pt-2 border-top d-flex align-items-center flex-wrap";
+    card.appendChild(box);
+    const refresh = () => execAjax$2(
+      "/passkey/admin/summary",
+      "{}",
+      (ret) => {
+        const entry = (ret.v_data || []).find((e2) => e2.user_id === userId);
+        if (!entry || !box.isConnected) return;
+        box.replaceChildren();
+        const count = document.createElement("span");
+        count.className = "me-3";
+        count.textContent = t$1("users.passkeys.count", { n: entry.count });
+        box.appendChild(count);
+        const label = document.createElement("label");
+        label.className = "me-3 d-flex align-items-center";
+        label.title = t$1("users.passkeys.require_tooltip");
+        const check = document.createElement("input");
+        check.type = "checkbox";
+        check.className = "form-check-input me-2 mt-0";
+        check.checked = entry.required;
+        check.addEventListener(
+          "change",
+          () => execAjax$2(
+            "/passkey/admin/set_required",
+            JSON.stringify({ user_id: userId, required: check.checked }),
+            refresh,
+            () => refresh(),
+            "box"
+          )
+        );
+        label.appendChild(check);
+        label.appendChild(document.createTextNode(t$1("users.passkeys.require")));
+        box.appendChild(label);
+        if (entry.count > 0) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn btn-sm btn-danger";
+          btn.textContent = t$1("users.passkeys.remove_all");
+          btn.addEventListener(
+            "click",
+            () => showConfirm(
+              t$1("users.passkeys.remove_all_confirm", { name: username }),
+              () => execAjax$2("/passkey/admin/delete_all", JSON.stringify({ user_id: userId }), refresh, null, "box")
+            )
+          );
+          box.appendChild(btn);
+        }
+        const note = document.createElement("small");
+        note.className = "w-100 mt-1";
+        note.style.opacity = ".8";
+        note.textContent = t$1("users.passkeys.immediate");
+        box.appendChild(note);
+      },
+      () => {
+      },
+      "box",
+      false,
+      null,
+      () => {
+      }
+    );
+    refresh();
+  }
   function newUserConfirm() {
     execAjax$2(
       "/new_user/",
@@ -46098,6 +46163,12 @@ ${r2.message}`).join("\n\n");
         var v_superuser_checked = v_user_item[2] === 1 ? "checked" : "";
         if (i2 == v_index) {
           v_user_div_content.innerHTML = "<div class='col-12 mb-4'><div id='omnidb_user_item_" + i2 + "' class='omnidb__user-list__item card'><div class='d-flex align-items-center'><div class='input-group mb-2'><div class='input-group-prepend'><label for='user_item_username_" + i2 + "' type='button' class='input-group-text'><i class='fas fa-user'></i></label></div><input autofill='false' autocomplete='disabled' name='notChromeUsername' id='user_item_username_" + i2 + "' type='text' class='form-control my-0' placeholder='" + escapeHtmlAttribute(t$1("users.username_placeholder")) + "' value='" + escapeHtmlAttribute(v_user_item[0]) + `'></div><span class='ms-2'>${escapeHtml(t$1("users.superuser_label"))}</span><div class='ms-2 mb-2'><div class='omnidb__switch me-2' title='${escapeHtmlAttribute(t$1("users.superuser_toggle_tooltip"))}'><input type='checkbox' id='user_item_superuser_` + i2 + "' class='omnidb__switch--input' " + v_superuser_checked + "><label for='user_item_superuser_" + i2 + "' class='omnidb__switch--label'><span><i class='fas fa-star'></i></span></label></div></div></div><div class='input-group w-100 mb-2'><div class='input-group-prepend'><label for='user_item_password_" + i2 + "' type='button' class='input-group-text'><i class='fas fa-key'></i></label></div><input autofill='false' autocomplete='disabled' name='new-password' id='user_item_password_" + i2 + "' type='password' class='form-control my-0' placeholder='" + escapeHtmlAttribute(t$1("users.new_password_placeholder")) + "' value='" + escapeHtmlAttribute(v_user_item[1]) + "'></div><span class='me-2 text-danger omnidb__user-list__close'><i id='bt_remove_user_" + i2 + "' title='" + escapeHtmlAttribute(t$1("users.remove_user_tooltip")) + "' class='fas fa-times action-grid action-close text-danger'></i></span></div></div>";
+          renderUserPasskeys(
+            /** @type {HTMLElement} */
+            document.getElementById("omnidb_user_item_" + i2),
+            v_usersObject.v_user_ids[i2],
+            v_user_item[0]
+          );
           const rowIndex = i2;
           document.getElementById("user_item_username_" + rowIndex).addEventListener(
             "change",
@@ -46156,6 +46227,180 @@ ${r2.message}`).join("\n\n");
     renderSelectedUser,
     saveUsers
   }, Symbol.toStringTag, { value: "Module" }));
+  function b64urlToBuffer(s2) {
+    const pad2 = "=".repeat((4 - s2.length % 4) % 4);
+    const bin = atob((s2 + pad2).replace(/-/g, "+").replace(/_/g, "/"));
+    const out = new Uint8Array(bin.length);
+    for (let i2 = 0; i2 < bin.length; i2++) out[i2] = bin.charCodeAt(i2);
+    return out.buffer;
+  }
+  function bufferToB64url(buf) {
+    if (!buf) return "";
+    let bin = "";
+    for (const b2 of new Uint8Array(buf)) bin += String.fromCharCode(b2);
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  function passkeysSupported() {
+    return typeof window.PublicKeyCredential !== "undefined" && !!navigator.credentials;
+  }
+  function passkeysUsable() {
+    return passkeysSupported() && window.isSecureContext;
+  }
+  function decodeDescriptors(descriptors) {
+    return (descriptors || []).map((d2) => ({ ...d2, id: b64urlToBuffer(d2.id) }));
+  }
+  async function createCredential(options) {
+    const pk = options.publicKey;
+    const cred = (
+      /** @type {PublicKeyCredential | null} */
+      await navigator.credentials.create({
+        publicKey: {
+          ...pk,
+          challenge: b64urlToBuffer(pk.challenge),
+          user: { ...pk.user, id: b64urlToBuffer(pk.user.id) },
+          excludeCredentials: decodeDescriptors(pk.excludeCredentials)
+        }
+      })
+    );
+    if (!cred) throw new Error("no credential");
+    const resp = (
+      /** @type {AuthenticatorAttestationResponse} */
+      cred.response
+    );
+    return {
+      id: cred.id,
+      rawId: bufferToB64url(cred.rawId),
+      type: cred.type,
+      authenticatorAttachment: cred.authenticatorAttachment || void 0,
+      clientExtensionResults: cred.getClientExtensionResults(),
+      response: {
+        clientDataJSON: bufferToB64url(resp.clientDataJSON),
+        attestationObject: bufferToB64url(resp.attestationObject),
+        transports: resp.getTransports ? resp.getTransports() : []
+      }
+    };
+  }
+  function registerPasskey(name, onDone) {
+    execAjax$2("/passkey/register/begin", "{}", async (begin) => {
+      let credential;
+      try {
+        credential = await createCredential(begin.v_data.options);
+      } catch (e2) {
+        if (!(e2 instanceof DOMException) || e2.name !== "NotAllowedError" && e2.name !== "AbortError") {
+          showAlert$1(t$1("passkey.error.failed"));
+        }
+        return;
+      }
+      execAjax$2(
+        "/passkey/register/finish",
+        JSON.stringify({ session_id: begin.v_data.session_id, name, credential }),
+        () => {
+          onDone();
+        }
+      );
+    });
+  }
+  function formatTime(iso) {
+    const d2 = new Date(iso);
+    return isNaN(d2.getTime()) ? iso : d2.toLocaleString();
+  }
+  function loadPasskeysPane() {
+    const hint = document.getElementById("passkeys_support_hint");
+    const addRow = document.getElementById("passkeys_add_row");
+    if (hint) {
+      hint.textContent = !passkeysSupported() ? t$1("settings.passkeys.unsupported") : !window.isSecureContext ? t$1("settings.passkeys.insecure") : "";
+      hint.style.display = hint.textContent ? "" : "none";
+    }
+    if (addRow) addRow.style.display = passkeysUsable() ? "" : "none";
+    execAjax$2(
+      "/passkey/list",
+      "{}",
+      (ret) => {
+        const body = document.getElementById("passkeys_list_body");
+        if (!body) return;
+        body.replaceChildren();
+        const list = ret.v_data.passkeys || [];
+        const empty = document.getElementById("passkeys_empty");
+        if (empty) empty.style.display = list.length ? "none" : "";
+        const enforced = document.getElementById("passkeys_enforced_note");
+        if (enforced) enforced.style.display = list.length && ret.v_data.required ? "" : "none";
+        for (const p2 of list) {
+          const tr = document.createElement("tr");
+          for (const text of [
+            p2.name,
+            formatTime(p2.created_at),
+            p2.last_used_at ? formatTime(p2.last_used_at) : t$1("settings.passkeys.never")
+          ]) {
+            const td = document.createElement("td");
+            td.textContent = text;
+            tr.appendChild(td);
+          }
+          const act = document.createElement("td");
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn btn-sm btn-danger";
+          btn.textContent = t$1("settings.passkeys.remove");
+          btn.addEventListener(
+            "click",
+            () => showConfirm(
+              t$1("settings.passkeys.remove_confirm", { name: p2.name }),
+              () => execAjax$2("/passkey/delete", JSON.stringify({ id: p2.id }), () => loadPasskeysPane())
+            )
+          );
+          act.appendChild(btn);
+          tr.appendChild(act);
+          body.appendChild(tr);
+        }
+      },
+      null,
+      "box",
+      false
+    );
+  }
+  function addPasskeyFromPane() {
+    const input = (
+      /** @type {HTMLInputElement | null} */
+      document.getElementById("passkeys_name")
+    );
+    const name = input && input.value.trim() || t$1("settings.passkeys.default_name");
+    registerPasskey(name, () => {
+      if (input) input.value = "";
+      loadPasskeysPane();
+    });
+  }
+  const PROMPT_DISMISSED_KEY = "omnidb_passkey_prompt_dismissed";
+  function maybePromptForPasskey(openPane) {
+    if (!passkeysUsable()) return;
+    try {
+      if (localStorage.getItem(PROMPT_DISMISSED_KEY) === "1") return;
+    } catch (_2) {
+      return;
+    }
+    execAjax$2(
+      "/passkey/list",
+      "{}",
+      (ret) => {
+        if ((ret.v_data.passkeys || []).length) return;
+        showConfirm(
+          t$1("settings.passkeys.prompt"),
+          () => openPane(),
+          () => {
+            try {
+              localStorage.setItem(PROMPT_DISMISSED_KEY, "1");
+            } catch (_2) {
+            }
+          }
+        );
+      },
+      () => {
+      },
+      "box",
+      false,
+      null,
+      () => {
+      }
+    );
+  }
   class BsJsonComponent {
     /** @param {any} config */
     constructor(config) {
@@ -46996,6 +47241,8 @@ ${r2.message}`).join("\n\n");
     document.querySelectorAll(selector).forEach((el2) => el2.addEventListener(type, handler));
   }
   bind("button_open_users", "click", () => listUsers());
+  bind("settings_category_passkeys", "click", () => loadPasskeysPane());
+  bind("button_add_passkey", "click", () => addPasskeyFromPane());
   bind("button_new_connection", "click", () => newConnection());
   bind("button_delete_connection", "click", () => deleteSelectedConnection());
   bind("button_import_pgpass_connections", "click", () => importConnectionsFromPgpass());
@@ -47248,5 +47495,12 @@ ${r2.message}`).join("\n\n");
     omnisLegere,
     virtualGrid
   );
+  if (!gv_desktopMode) {
+    maybePromptForPasskey(() => {
+      switchSection("settings");
+      selectSettingsCategory("passkeys");
+      loadPasskeysPane();
+    });
+  }
 })();
 //# sourceMappingURL=omnidb.bundle.js.map

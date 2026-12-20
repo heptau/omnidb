@@ -59,13 +59,14 @@
 			<div class="loginWrap-body">
 				<div class="omnidb__login__input-wrapper">
 					<label id="user_title" data-i18n="login.user_label">user</label>
-					<input id="txt_user" type="text" placeholder="user" data-i18n-placeholder="login.user_label">
+					<input id="txt_user" type="text" autocomplete="username webauthn" placeholder="user" data-i18n-placeholder="login.user_label">
 				</div>
 				<div class="omnidb__login__input-wrapper">
 					<label id="pwd_title" data-i18n="login.password_label">pwd</label>
 					<input id="txt_pwd" type="password" placeholder="password" data-i18n-placeholder="common.password">
 				</div>
 				<button id="bt_sign_in" type="button" data-i18n="login.sign_in">Sign in</button>
+				<button id="bt_passkey_sign_in" type="button" style="display: none; margin-top: 10px; font-size: 15px;" data-i18n="login.sign_in_passkey">Sign in with a passkey</button>
 			</div>
 		</div>
 	</div>

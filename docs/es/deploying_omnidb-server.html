@@ -164,6 +164,10 @@ Options:
       --set-password=USER
                          set USER's password in the app database and exit
                          (prompts for it; does not start the server)
+      --public-url=URL
+                         public https:// address, used for passkeys
+      --reset-passkeys=USER
+                         turn passkey enforcement off for USER and exit
 </code></pre>
 <ul>
 <li>
@@ -233,6 +237,7 @@ la terminación TLS y reenvíe HTTP sin cifrar localmente.</p>
         proxy_set_header   X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header   X-Forwarded-Ssl https;
         proxy_set_header   X-Forwarded-Proto https;
+        proxy_set_header   X-Forwarded-Host $host;
         proxy_set_header   X-Forwarded-Port 443;
         proxy_set_header   Host localhost:9000;
         proxy_http_version 1.1;

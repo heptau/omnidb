@@ -414,6 +414,59 @@
       event.preventDefault();
     }
   });
+  function b64urlToBuffer(s) {
+    const pad = "=".repeat((4 - s.length % 4) % 4);
+    const bin = atob((s + pad).replace(/-/g, "+").replace(/_/g, "/"));
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out.buffer;
+  }
+  function bufferToB64url(buf) {
+    if (!buf) return "";
+    let bin = "";
+    for (const b of new Uint8Array(buf)) bin += String.fromCharCode(b);
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  function passkeysSupported() {
+    return typeof window.PublicKeyCredential !== "undefined" && !!navigator.credentials;
+  }
+  function decodeDescriptors(descriptors) {
+    return (descriptors || []).map((d) => ({ ...d, id: b64urlToBuffer(d.id) }));
+  }
+  async function getAssertion(options, opts = {}) {
+    const pk = options.publicKey;
+    const request = {
+      publicKey: {
+        ...pk,
+        challenge: b64urlToBuffer(pk.challenge),
+        allowCredentials: decodeDescriptors(pk.allowCredentials)
+      },
+      signal: opts.signal
+    };
+    if (opts.conditional) request.mediation = "conditional";
+    const cred = (
+      /** @type {PublicKeyCredential | null} */
+      await navigator.credentials.get(request)
+    );
+    if (!cred) throw new Error("no credential");
+    const resp = (
+      /** @type {AuthenticatorAssertionResponse} */
+      cred.response
+    );
+    return {
+      id: cred.id,
+      rawId: bufferToB64url(cred.rawId),
+      type: cred.type,
+      authenticatorAttachment: cred.authenticatorAttachment || void 0,
+      clientExtensionResults: cred.getClientExtensionResults(),
+      response: {
+        clientDataJSON: bufferToB64url(resp.clientDataJSON),
+        authenticatorData: bufferToB64url(resp.authenticatorData),
+        signature: bufferToB64url(resp.signature),
+        userHandle: bufferToB64url(resp.userHandle)
+      }
+    };
+  }
   function validateField(field) {
     if (!field) return;
     const parent = field.parentElement;
@@ -441,6 +494,61 @@
     return anyEmpty;
   }
   let pendingConnectURL = null;
+  function openWorkspace() {
+    const connect = pendingConnectURL;
+    const query = connect ? "?connect=" + encodeURIComponent(connect) : "";
+    window.open(v_url_folder + "/workspace/" + query, "_self");
+  }
+  let conditionalAbort = null;
+  function passkeySignIn(conditional) {
+    if (conditionalAbort) {
+      conditionalAbort.abort();
+      conditionalAbort = null;
+    }
+    const quiet = () => {
+    };
+    execAjax$1(
+      "/passkey/login/begin",
+      "{}",
+      async (begin) => {
+        const abort = new AbortController();
+        if (conditional) conditionalAbort = abort;
+        let credential;
+        try {
+          credential = await getAssertion(begin.v_data.options, { conditional, signal: abort.signal });
+        } catch (_) {
+          return;
+        }
+        if (conditional) conditionalAbort = null;
+        execAjax$1(
+          "/passkey/login/finish",
+          JSON.stringify({ session_id: begin.v_data.session_id, credential }),
+          (ret) => {
+            if (ret.v_data === 0) openWorkspace();
+            else showAlert$1(t("passkey.error.failed"));
+          },
+          (ret) => {
+            showAlert$1(ret.v_data);
+            startConditionalPasskeySignIn();
+          },
+          "box"
+        );
+      },
+      conditional ? quiet : null,
+      "box",
+      false,
+      null,
+      conditional ? quiet : false
+    );
+  }
+  async function startConditionalPasskeySignIn() {
+    try {
+      if (!await PublicKeyCredential.isConditionalMediationAvailable?.()) return;
+    } catch (_) {
+      return;
+    }
+    passkeySignIn(true);
+  }
   function signIn() {
     const user = userField();
     const pwd = pwdField();
@@ -452,11 +560,13 @@
       JSON.stringify({ p_username: user.value, p_pwd: pwd.value }),
       function(p_return) {
         if (p_return.v_data >= 0) {
-          const connect = pendingConnectURL;
-          const query = connect ? "?connect=" + encodeURIComponent(connect) : "";
-          window.open(v_url_folder + "/workspace/" + query, "_self");
+          openWorkspace();
         } else if (p_return.v_data == -2) {
           showAlert$1(t("login.invalid_token"));
+        } else if (p_return.v_data == -3) {
+          showAlert$1(
+            t("login.passkey_required") + (window.isSecureContext ? "" : " " + t("login.passkey_required_https"))
+          );
         } else {
           showAlert$1(t("login.invalid_credentials"));
         }
@@ -482,6 +592,12 @@
     }
     const signInButton = document.getElementById("bt_sign_in");
     if (signInButton) signInButton.addEventListener("click", () => signIn());
+    const passkeyButton = document.getElementById("bt_passkey_sign_in");
+    if (passkeyButton && passkeysSupported()) {
+      passkeyButton.style.display = "";
+      passkeyButton.addEventListener("click", () => passkeySignIn(false));
+      startConditionalPasskeySignIn();
+    }
     if (v_cancel_button) {
       v_cancel_button.addEventListener("click", cancelAjax);
     }

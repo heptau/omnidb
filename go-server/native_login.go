@@ -392,6 +392,17 @@ func handleSignIn(upstream *url.URL) http.HandlerFunc {
 			return
 		}
 
+		// A correct password for an account that must use a passkey: refuse,
+		// with a dedicated answer. Only reached after the password check, so a
+		// wrong password still gets the generic failure (no enumeration).
+		if enforced, err := passkeyEnforced(db, user.ID); err != nil {
+			writeEnvelope(w, -1, false, -1)
+			return
+		} else if enforced {
+			writeEnvelope(w, passkeyRequiredResult, false, -1)
+			return
+		}
+
 		clearLoginFailures(r, req.PUsername)
 		if err := finishLogin(w, r, db, user); err != nil {
 			writeEnvelope(w, -1, false, -1)

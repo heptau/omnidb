@@ -192,6 +192,14 @@ Superuser-Status wirkt sofort. Eine Passwortänderung (in den Einstellungen oder
 <code>--set-password</code>) gilt sofort für neue Anmeldungen; ein in den Einstellungen geändertes Passwort
 meldet zusätzlich die anderen Sitzungen dieses Benutzers ab.</li>
 </ul>
+<h4>Passkeys</h4>
+<p>Benutzer eines Mehrbenutzer-Servers können sich mit einem <strong>Passkey</strong> (WebAuthn) anmelden: per Fingerabdruck, Gesicht oder Geräte-PIN, ohne Benutzernamen oder Passwort einzutippen. Passkeys sind standardmäßig aktiv und brauchen keine Konfiguration. Fügen Sie einen unter <em>Einstellungen &gt; Passkeys</em> hinzu; die Anmeldeseite bietet dann <em>Mit Passkey anmelden</em> an (der Browser kann ihn auch im Benutzerfeld anbieten). Synchronisierte Passkeys (iCloud-Schlüsselbund, Google Passwortmanager, 1Password u. a.) funktionieren. Der Server speichert nur den öffentlichen Schlüssel.</p>
+<ul>
+<li><strong>Standardmäßig erzwungen.</strong> Sobald ein Benutzer einen Passkey hat, wird die Anmeldung mit Passwort für ihn abgelehnt (nach korrektem Passwort meldet die Anmeldeseite, dass das Konto einen Passkey verlangt). Ein Benutzer ohne Passkey meldet sich weiter mit dem Passwort an und bekommt angeboten, einen hinzuzufügen. Ein Superuser kann <em>Passkey erzwingen</em> pro Benutzer unter <em>Einstellungen &gt; Konto &gt; Benutzer verwalten</em> ausschalten, damit beides funktioniert, und alle Passkeys eines Benutzers entfernen.</li>
+<li><strong>HTTPS ist nötig.</strong> Browser bieten Passkeys nur über HTTPS und <code>localhost</code> an; ein Benutzer mit erzwungenem Passkey kann sich daher nicht über einfaches HTTP anmelden — stellen Sie einen TLS-terminierenden <a href="deploying_omnidb-server.html">Reverse-Proxy</a> davor. Der Server entnimmt die Domain dem Header <code>Host</code> bzw. <code>X-Forwarded-Host</code> (und <code>X-Forwarded-Proto</code>); der Proxy muss also den öffentlichen Hostnamen weiterreichen: In Nginx <code>proxy_set_header X-Forwarded-Host $host;</code> ergänzen oder den Server mit <code>--public-url https://omnidb.example.com</code> starten. Ein Passkey ist an diese Domain gebunden; bei einem Domainwechsel funktionieren vorhandene Passkeys nicht mehr.</li>
+<li><strong>Passkey verloren.</strong> <code>omnidb-server --reset-passkeys BENUTZER [-d /pfad/zum/homedir]</code> schaltet die Erzwingung für diesen Benutzer ab, sodass das Passwort wieder funktioniert; die Passkeys bleiben registriert.</li>
+<li>Die Desktop-App verwendet keine Passkeys; sie meldet sich automatisch an.</li>
+</ul>
 <h4>Einschränkungen im Server-Modus</h4>
 <p>Da jede Verbindung eines Mehrbenutzer-Servers vom Serverprozess auf dem Serverrechner geöffnet wird, sind
 einige Verbindungsoptionen eingeschränkt, mit denen sich eigene Dateien des Servers lesen ließen:</p>

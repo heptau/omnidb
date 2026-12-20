@@ -194,6 +194,14 @@ stato di superuser ha effetto immediato. Il cambio di una password (nelle Impost
 <code>--set-password</code>) vale subito per i nuovi accessi; una password cambiata nelle
 Impostazioni chiude inoltre le altre sessioni di quell’utente.</li>
 </ul>
+<h4>Passkey</h4>
+<p>Gli utenti di un server multiutente possono accedere con una <strong>passkey</strong> (WebAuthn): impronta, volto o PIN del dispositivo, senza digitare nome utente o password. Le passkey sono attive per impostazione predefinita e non richiedono configurazione. Ne aggiunga una in <em>Impostazioni &gt; Passkey</em>; la pagina di accesso offrirà poi <em>Accedi con una passkey</em> (il browser può proporla anche nel campo utente). Le passkey sincronizzate (Portachiavi iCloud, Gestore password di Google, 1Password e altri) funzionano. Il server memorizza solo la chiave pubblica.</p>
+<ul>
+<li><strong>Imposte per impostazione predefinita.</strong> Quando un utente ha una passkey, l’accesso con password gli viene rifiutato (dopo una password corretta la pagina indica che l’account richiede una passkey). Un utente senza passkey continua ad accedere con la password e gli viene proposto di aggiungerne una. Un superutente può disattivare <em>Richiedi passkey</em> per utente in <em>Impostazioni &gt; Account &gt; Gestisci utenti</em> per consentire entrambi i metodi, e può rimuovere tutte le passkey di un utente.</li>
+<li><strong>Serve HTTPS.</strong> I browser offrono le passkey solo su HTTPS e <code>localhost</code>, quindi un utente con passkey obbligatoria non può accedere via HTTP semplice: metta davanti un <a href="deploying_omnidb-server.html">reverse proxy</a> che termini TLS. Il server ricava il dominio dall’intestazione <code>Host</code> o <code>X-Forwarded-Host</code> (e <code>X-Forwarded-Proto</code>), quindi il proxy deve inoltrare il nome host pubblico: in Nginx aggiunga <code>proxy_set_header X-Forwarded-Host $host;</code>, oppure avvii il server con <code>--public-url https://omnidb.example.com</code>. Una passkey è legata a quel dominio; se lo cambia, le passkey esistenti non funzionano più.</li>
+<li><strong>Passkey smarrita.</strong> <code>omnidb-server --reset-passkeys UTENTE [-d /percorso/homedir]</code> disattiva l’obbligo per quell’utente e la password torna a funzionare; le passkey restano registrate.</li>
+<li>L’app desktop non usa le passkey; accede automaticamente.</li>
+</ul>
 <h4>Restrizioni in modalità server</h4>
 <p>Poiché ogni connessione di un server multiutente viene aperta dal processo del server, sulla
 macchina del server, alcune opzioni di connessione che leggerebbero file del server stesso sono

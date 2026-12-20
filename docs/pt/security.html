@@ -189,6 +189,14 @@ tem efeito imediato. Alterar uma palavra-passe (nas Definições ou com <code>--
 aplica-se de imediato aos novos inícios de sessão; uma palavra-passe alterada nas Definições também termina as outras
 sessões desse utilizador.</li>
 </ul>
+<h4>Chaves de acesso (passkeys)</h4>
+<p>Os utilizadores de um servidor multiutilizador podem iniciar sessão com uma <strong>chave de acesso</strong> (WebAuthn): impressão digital, rosto ou PIN do dispositivo, sem escrever nome de utilizador nem palavra-passe. As chaves de acesso estão ativadas por predefinição e não requerem configuração. Adicione uma em <em>Definições &gt; Chaves de acesso</em>; a página de início de sessão passa a oferecer <em>Iniciar sessão com uma chave de acesso</em> (o navegador também a pode oferecer no campo de utilizador). As chaves sincronizadas (Porta-chaves do iCloud, Gestor de palavras-passe da Google, 1Password e outras) funcionam. O servidor guarda apenas a chave pública.</p>
+<ul>
+<li><strong>Obrigatório por predefinição.</strong> Quando um utilizador tem uma chave de acesso, o início de sessão com palavra-passe é recusado (após uma palavra-passe correta, a página indica que a conta requer uma chave de acesso). Um utilizador sem chave continua a entrar com a palavra-passe e é convidado a adicionar uma. Um superutilizador pode desativar <em>Exigir chave de acesso</em> por utilizador em <em>Definições &gt; Conta &gt; Gerir utilizadores</em> para permitir ambos os métodos, e pode remover todas as chaves de um utilizador.</li>
+<li><strong>É necessário HTTPS.</strong> Os navegadores só oferecem chaves de acesso em HTTPS e <code>localhost</code>, pelo que um utilizador com chave obrigatória não consegue entrar por HTTP simples: coloque à frente um <a href="deploying_omnidb-server.html">proxy inverso</a> que termine TLS. O servidor obtém o domínio do cabeçalho <code>Host</code> ou <code>X-Forwarded-Host</code> (e <code>X-Forwarded-Proto</code>), por isso o proxy tem de passar o nome de anfitrião público: no Nginx adicione <code>proxy_set_header X-Forwarded-Host $host;</code>, ou inicie o servidor com <code>--public-url https://omnidb.example.com</code>. Uma chave fica ligada a esse domínio; se o mudar, as chaves existentes deixam de funcionar.</li>
+<li><strong>Chave perdida.</strong> <code>omnidb-server --reset-passkeys UTILIZADOR [-d /caminho/para/homedir]</code> desativa a obrigatoriedade para esse utilizador e a palavra-passe volta a funcionar; as chaves continuam registadas.</li>
+<li>A aplicação de ambiente de trabalho não usa chaves de acesso; inicia sessão automaticamente.</li>
+</ul>
 <h4>Restrições no modo servidor</h4>
 <p>Como todas as ligações de um servidor multiutilizador são abertas pelo processo do servidor, na máquina do
 servidor, algumas opções de ligação que leriam ficheiros do próprio servidor estão restringidas:</p>

@@ -124,6 +124,12 @@ func bootstrapAppDB(db *sql.DB) error {
 	if err := tx.Commit(); err != nil {
 		return fmt.Errorf("commit app db bootstrap: %w", err)
 	}
+	// appdb_schema.sql lacks the tables later versions added (uipref,
+	// schedules, ...), which migrateAppDB creates; without this a fresh
+	// install would only get them on its second start.
+	if err := migrateAppDB(db); err != nil {
+		return fmt.Errorf("migrate fresh app db: %w", err)
+	}
 
 	if appToken == "" {
 		fmt.Fprintf(os.Stderr, "omnidb-server: initialized a new app database — initial login: admin / %s (shown only once; change it under Settings, or run: omnidb-server --set-password admin)\n", initialPassword)
@@ -199,6 +205,21 @@ func migrateAppDB(db *sql.DB) error {
 	// Per-user interface preferences (v5.5.0+) -- see appdb_uiprefs.go.
 	if _, err := db.Exec(uiPrefTableDDL); err != nil {
 		return fmt.Errorf("create OmniDB_app_uipref: %w", err)
+	}
+
+	// Passkeys (WebAuthn) -- see passkeys.go. The enforcement flag is on by
+	// default: a user who registers a passkey must then sign in with it.
+	if _, err := db.Exec(passkeyTableDDL); err != nil {
+		return fmt.Errorf("create OmniDB_app_passkey: %w", err)
+	}
+	var hasPasskeyRequired string
+	err = db.QueryRow(`select name from pragma_table_info('OmniDB_app_userdetails') where name = 'passkey_required'`).Scan(&hasPasskeyRequired)
+	if err == sql.ErrNoRows {
+		if _, err := db.Exec(`alter table OmniDB_app_userdetails add column "passkey_required" integer NOT NULL DEFAULT 1`); err != nil {
+			return fmt.Errorf("add passkey_required to OmniDB_app_userdetails: %w", err)
+		}
+	} else if err != nil {
+		return fmt.Errorf("check OmniDB_app_userdetails.passkey_required: %w", err)
 	}
 
 	// Scheduled queries (v5.5.0+) -- see appdb_schedules.go.

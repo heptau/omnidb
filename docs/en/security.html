@@ -190,6 +190,14 @@ takes effect immediately. Changing a password (in Settings or with <code>--set-p
 applies to new sign-ins at once; a password changed in Settings also signs out that user's other
 sessions.</li>
 </ul>
+<h4>Passkeys</h4>
+<p>Users of a multi-user server can sign in with a <strong>passkey</strong> (WebAuthn): fingerprint, face or device PIN, with no user name or password to type. Passkeys are on by default and need no configuration. Add one under <em>Settings &gt; Passkeys</em>; the login page then offers <em>Sign in with a passkey</em> (and your browser may offer it in the user name field). Synced passkeys (iCloud Keychain, Google Password Manager, 1Password and others) work. The server stores only the public key.</p>
+<ul>
+<li><strong>Enforced by default.</strong> Once a user has a passkey, password sign-in is refused for that user (after a correct password the login page says the account requires a passkey). A user without a passkey keeps signing in with the password and is offered to add one. A superuser can turn <em>Require passkey</em> off per user under <em>Settings &gt; Account &gt; Manage Users</em> to allow both, and can remove all of a user's passkeys.</li>
+<li><strong>HTTPS is required.</strong> Browsers offer passkeys only on HTTPS and <code>localhost</code>, so a user whose passkey is required cannot sign in over plain HTTP — put a TLS-terminating <a href="deploying_omnidb-server.html">reverse proxy</a> in front. The server takes its domain from the <code>Host</code> or <code>X-Forwarded-Host</code> header (and <code>X-Forwarded-Proto</code>), so the proxy must pass the public host name: add <code>proxy_set_header X-Forwarded-Host $host;</code> in Nginx, or start the server with <code>--public-url https://omnidb.example.com</code>. A passkey is bound to that domain; changing the domain makes existing passkeys unusable.</li>
+<li><strong>Lost passkey.</strong> <code>omnidb-server --reset-passkeys USER [-d /path/to/homedir]</code> turns enforcement off for that user so the password works again; the passkeys stay registered.</li>
+<li>The desktop app does not use passkeys; it signs in automatically.</li>
+</ul>
 <h4>Restrictions in server mode</h4>
 <p>Because every connection of a multi-user server is opened by the server process, on the server
 machine, some connection options that would read the server's own files are restricted:</p>

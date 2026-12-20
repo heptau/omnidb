@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Passkey (WebAuthn) sign-in for `omnidb-server`** The login page gets a "Sign in with a passkey" button and offers passkeys in the username field's autofill; Settings > Passkeys lists, adds and removes your passkeys, and a user without one is offered to add one after signing in, and Manage Users shows each user's passkey count with a "Require passkey" switch and "Remove all passkeys". Endpoints under `/passkey/`
+  register a passkey for a signed-in user and sign in with it without a username or password (discoverable credentials,
+  user verification required, no attestation so synced passkeys work). Once a user has a passkey, password sign-in is
+  refused for them (a correct password gets a dedicated "passkey required" result, a wrong one the usual generic failure)
+  until a superuser turns enforcement off per user. The relying-party domain and origin come from the request
+  (`Host` / `X-Forwarded-*`), or from the new optional `--public-url`. A non-increasing signature counter is rejected as a
+  possible cloned authenticator, and sign-in shares the existing throttling. `omnidb-server --reset-passkeys <user>`
+  turns enforcement off for a user who lost their passkey. Disabled in desktop app mode. New table `OmniDB_app_passkey`
+  and column `OmniDB_app_userdetails.passkey_required` (plans/passkeys.md). Documented in *Security and Multi-user Server* (all seven docs languages): behind a reverse proxy pass `X-Forwarded-Host` (the Nginx example in *Deploying omnidb-server* now does) or set `--public-url`, otherwise passkeys are bound to the wrong domain.
 - Documentation: **Compare with Other Tools** and **About the Project** pages in every docs language
   (`docs/<lang>/compare.html`, `about.html`), linked from every page's navigation, the sitemap and `llms.txt` /
   `llms-full.txt`. The comparison covers licence, technology, deployment modes and databases, and spells out OmniDB's strengths
@@ -31,6 +40,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A brand-new app database now also gets the tables later versions added (UI preferences, scheduled queries, ...)
+  on its first start instead of only after a restart: the fresh-install path now runs the incremental migrations too.
 - Windows: `omnidb-server` no longer opens in a visible console window (closing it killed the server while the GUI stayed open with "server not running"); the shell starts it hidden (`CREATE_NO_WINDOW`).
 - winget never got past 5.5.1: since 5.5.2 the generated manifest carried an `Icons` block, which winget-pkgs only accepts from verified publishers, so every version-bump PR failed validation. The block is gone from `scripts/gen_winget_manifest.sh`.
 

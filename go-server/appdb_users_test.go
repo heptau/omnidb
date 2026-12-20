@@ -30,6 +30,7 @@ var cascadeSchema = []string{
 	`create table OmniDB_app_schedule_run (id integer primary key, schedule_id integer)`,
 	`create table OmniDB_app_notifychannel (id integer primary key, user_id integer, connection_id integer)`,
 	`create table OmniDB_app_uipref (user_id integer, key text, value text)`,
+	`create table OmniDB_app_passkey (id integer primary key, user_id integer)`,
 }
 
 // The four Django framework tables bootstrapAppDB deliberately never creates.

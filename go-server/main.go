@@ -56,6 +56,16 @@ func run() error {
 	if _, ok := setPasswordFlag(os.Args[1:]); ok {
 		return runSetPasswordCommand(os.Args[1:])
 	}
+	if _, ok := resetPasskeysFlag(os.Args[1:]); ok {
+		return runResetPasskeysCommand(os.Args[1:])
+	}
+	if raw := publicURLFlag(os.Args[1:]); raw != "" {
+		origin, err := normalizePublicURL(raw)
+		if err != nil {
+			return err
+		}
+		publicURL = origin
+	}
 
 	var upstream *url.URL
 	standalone := false // true once there's no real Django to compare against — see devUpstreamEnv
@@ -557,6 +567,7 @@ func run() error {
 	mux.Handle("/omnidb_login/", handleLoginPage(upstream))
 	mux.Handle("/sign_in/", handleSignIn(upstream))
 	mux.Handle("/logout/", handleLogout())
+	registerPasskeyRoutes(mux, upstream)
 
 	// Fáze 8b: native /workspace/ page render + root "/" (check_session) +
 	// check_session_message — see workspace_page.go.

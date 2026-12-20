@@ -234,7 +234,9 @@ body.loading .div_loading {
 }
 
 .omnidb__login .loginWrap-body {
-  height: 0;
+  /* max-height, not a fixed height: the body's height depends on whether the
+     passkey button is shown and on how long its translated label is. */
+  max-height: 0;
   overflow: hidden;
   animation: growInFromTop 0.4s linear forwards 1.4s;
 }
@@ -309,7 +311,7 @@ body.loading .div_loading {
 }
 @keyframes growInFromTop {
   to {
-    height: 210px;
+    max-height: 400px;
   }
 }
 @media (prefers-color-scheme: dark) {
