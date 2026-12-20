@@ -291,6 +291,12 @@ monitoring unit list footer). Things worth knowing before touching it:
   (`v_nav_layout`); `rebuildSectionNav` rebuilds it live. A layout is always
   resolved against the items that exist, so adding an item to `NAV_ITEMS` needs
   no migration.
+- **What's New (mandatory with every release)**: `docs/whats_new.json` is the single source of the
+  `docs/<lang>/whats_new.html` pages and `whats_new.xml` RSS feeds (styled by `docs/assets/rss.xsl`). **Every new
+  version needs an entry there, in all seven docs languages**, written for users (what they gain, not the commit log).
+  Add it before running `make prepare-release`, then run `make docs-news` to regenerate. `prepare_release.sh` refuses to
+  release without the entry and CI runs `go run scripts/gen_whats_new.go -check` (entry for `VERSION` present, generated
+  files up to date). Never edit the generated `whats_new.html`/`.xml` by hand.
 - **Documentation**: the HTML pages in `docs/<lang>/` are hand-maintained (no
   generator); a new page must be added to the `<nav>` of every page of every
   language, to `docs/sitemap.xml` and to `docs/llms.txt` / `llms-full.txt`.

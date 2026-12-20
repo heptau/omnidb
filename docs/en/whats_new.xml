@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<?xml-stylesheet type="text/xsl" href="../assets/rss.xsl"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>
+<title>OmniDB – What&#39;s New</title>
+<link>https://www.omnidb.net/en/whats_new.html</link>
+<description>What&#39;s new in OmniDB releases. Subscribe by copying this feed&#39;s address into your RSS reader.</description>
+<language>en</language>
+<lastBuildDate>Sat, 19 Dec 2026 00:00:00 +0000</lastBuildDate>
+<image><url>https://www.omnidb.net/assets/omnidb_logo.png</url><title>OmniDB</title><link>https://www.omnidb.net/en/whats_new.html</link></image>
+<atom:link href="https://www.omnidb.net/en/whats_new.xml" rel="self" type="application/rss+xml"/>
+<item><title>OmniDB 5.6.2</title><link>https://www.omnidb.net/en/whats_new.html#v5.6.2</link><guid isPermaLink="false">omnidb-5.6.2</guid><pubDate>Sat, 19 Dec 2026 00:00:00 +0000</pubDate><description><![CDATA[<ul>
+<li>🪟 <strong>No console window on Windows</strong>: <code>omnidb-server</code> no longer opens in a visible console window. Closing that window used to kill the server while the app stayed open with “server not running”.</li>
+<li>🎨 <strong>Rounded Windows icon</strong>: The Windows app and installer icon now has rounded corners on a transparent background, like the macOS icon.</li>
+<li>📦 <strong>winget updates work again</strong>: winget had been stuck at 5.5.1 because its manifest carried an <code>Icons</code> block that winget-pkgs only accepts from verified publishers. The block is gone, so new versions are accepted again.</li>
+</ul>]]></description></item>
+<item><title>OmniDB 5.6.1</title><link>https://www.omnidb.net/en/whats_new.html#v5.6.1</link><guid isPermaLink="false">omnidb-5.6.1</guid><pubDate>Mon, 14 Dec 2026 00:00:00 +0000</pubDate><description><![CDATA[<ul>
+<li>🔎 <strong>Object tree filter</strong>: A filter field above the tree finds objects by name and shows the path to each match. Branches that are not loaded yet are loaded in the background; on PostgreSQL a single catalog query tells which branches to load, so even thousands of tables are searched in seconds. Search Everywhere now finds views too.</li>
+<li>📋 <strong>Copy the result to the clipboard</strong>: A new button next to export copies the whole result set in the format chosen in the export selector (spreadsheets get tab-separated text), always as plain UTF-8. Markdown export now starts with the executed query.</li>
+<li>🎨 <strong>One search field, clearer result grids</strong>: All filter fields share one rounded search field with a clear button. “Fetch more”, “Fetch all” and the row filter moved to the result tab strip, and the selected row is highlighted across all its cells in both the light and the dark theme.</li>
+<li>🐛 <strong>Fixes</strong>: PostgreSQL foreign tables and foreign data wrappers open without an error again; after a long idle period (for example the computer sleeping) requests no longer fail with “Invalid or missing request data”; a rejected query no longer leaves its tab stuck on “activity in progress”; the selected row in the dark theme is visible; some toolbar icons no longer show as black squares.</li>
+</ul>]]></description></item>
+<item><title>OmniDB 5.6.0</title><link>https://www.omnidb.net/en/whats_new.html#v5.6.0</link><guid isPermaLink="false">omnidb-5.6.0</guid><pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate><description><![CDATA[<ul>
+<li>🐘 <strong>PostgreSQL 19 support</strong>: SQL templates follow the new syntax: a <strong>Repack Table</strong> action (<code>REPACK</code>, the successor of <code>VACUUM FULL</code> / <code>CLUSTER</code>), <code>ALL SEQUENCES</code> and <code>ALL TABLES EXCEPT</code> for publications, new subscription options and <code>ALTER CONSTRAINT … [NOT] ENFORCED</code>. Publication and subscription properties and generated DDL know the newer settings from PostgreSQL 13 up.</li>
+<li>🧪 <strong>Explain options</strong>: A new button next to Explain / Explain Analyze chooses the <code>EXPLAIN</code> options they use: VERBOSE, COSTS, BUFFERS, TIMING, SETTINGS, WAL, MEMORY, SERIALIZE, GENERIC_PLAN and, on PostgreSQL 19, IO. Options the connected server is too old for are disabled.</li>
+<li>📊 <strong>Four new monitoring units for PostgreSQL 19</strong>: <strong>Lock Waits</strong>, <strong>Recovery Replay Delay</strong>, <strong>Running REPACK</strong> and <strong>Autovacuum Priority</strong> are available from “Manage Units” (they are not added to existing dashboards). On an older server they report that PostgreSQL 19 is required.</li>
+<li>🖱️ <strong>Draggable dialogs</strong>: Modal dialogs (About OmniDB, connection form, settings and others) can be moved by dragging their title bar. The position resets when the dialog is closed, and the title bar cannot be dragged out of the window.</li>
+<li>🔒 <strong>Security: safer generated scripts</strong>: In schema/data compare and table dump, a table, column or schema name containing a line break could escape from a <code>--</code> comment in the generated script, so running the sync script or restoring the dump could execute a statement hidden in a name. Names in comments are now flattened and commented-out statements are commented line by line.</li>
+<li>🐛 <strong>Fixes</strong>: Temporary “Connect without saving” connections are now removed after 12 hours of inactivity and on every server start; opening a database URL with query parameters no longer ignores the user name; PostgreSQL generated DDL is correct for generated columns, pre-release server versions and the new PostgreSQL 18 NOT NULL constraints.</li>
+</ul>]]></description></item>
+</channel></rss>

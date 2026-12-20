@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Novinky – Dokumentace OmniDB</title>
+	<meta name="description" content="Co přinesla která verze OmniDB: nové funkce, vylepšení a opravy, s kanálem RSS.">
+	<link rel="canonical" href="https://www.omnidb.net/cs/whats_new.html">
+	<link rel="alternate" hreflang="en" href="https://www.omnidb.net/en/whats_new.html">
+	<link rel="alternate" hreflang="cs" href="https://www.omnidb.net/cs/whats_new.html">
+	<link rel="alternate" hreflang="de" href="https://www.omnidb.net/de/whats_new.html">
+	<link rel="alternate" hreflang="es" href="https://www.omnidb.net/es/whats_new.html">
+	<link rel="alternate" hreflang="fr" href="https://www.omnidb.net/fr/whats_new.html">
+	<link rel="alternate" hreflang="it" href="https://www.omnidb.net/it/whats_new.html">
+	<link rel="alternate" hreflang="pt" href="https://www.omnidb.net/pt/whats_new.html">
+	<link rel="alternate" hreflang="x-default" href="https://www.omnidb.net/en/whats_new.html">
+	<meta name="robots" content="index, follow">
+	<meta name="theme-color" content="#192e4d">
+	<link rel="manifest" href="../manifest.json">
+	<link rel="apple-touch-icon" href="../assets/omnidb_logo.png">
+
+	<meta property="og:type" content="article">
+	<meta property="og:url" content="https://www.omnidb.net/cs/whats_new.html">
+	<meta property="og:title" content="Novinky - Dokumentace OmniDB">
+	<meta property="og:description" content="Co přinesla která verze OmniDB: nové funkce, vylepšení a opravy, s kanálem RSS.">
+	<meta property="og:image" content="https://www.omnidb.net/assets/omnidb_logo.png">
+	<meta property="og:site_name" content="OmniDB">
+
+	<link rel="stylesheet" href="../assets/topbar.css">
+	<link rel="stylesheet" href="../assets/style.css">
+	<script src="../assets/theme-switcher.js"></script>
+	<link rel="alternate" type="text/plain" title="llms.txt" href="../llms.txt">
+	<link rel="alternate" type="application/rss+xml" title="Novinky – OmniDB" href="whats_new.xml">
+	<link rel="alternate" type="text/plain" title="llms-full.txt" href="../llms-full.txt">
+
+	<script type="application/ld+json">
+	{
+		"@context": "https://schema.org",
+		"@type": "BreadcrumbList",
+		"itemListElement": [
+			{ "@type": "ListItem", "position": 1, "name": "OmniDB", "item": "https://www.omnidb.net/cs/" },
+			{ "@type": "ListItem", "position": 2, "name": "Dokumentace", "item": "https://www.omnidb.net/cs/introduction.html" },
+			{ "@type": "ListItem", "position": 3, "name": "Novinky", "item": "https://www.omnidb.net/cs/whats_new.html" }
+		]
+	}
+	</script>
+</head>
+<body>
+	<header class="site-topbar">
+		<div class="site-topbar-inner">
+			<button class="menu-toggle" id="menuToggle" aria-label="Přepnout navigaci">☰</button>
+			<a class="site-topbar-brand" href="./index.html">
+				<img src="../assets/logo.svg" alt="OmniDB" class="brand-logo">
+				<img src="../assets/net.png" alt=".NET" class="brand-net">
+			</a>
+			<nav class="site-topbar-links">
+				<a href="introduction.html" class="active">Dokumentace</a>
+				<a href="https://github.com/heptau/omnidb" target="_blank" rel="noopener">GitHub</a>
+			</nav>
+			<div class="site-topbar-spacer"></div>
+			<div class="site-topbar-actions">
+				<a class="nav-icon-btn nav-heart" href="https://github.com/sponsors/heptau" target="_blank" rel="noopener" aria-label="Podpora" title="Podpora">
+					<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-.87-.6-2.02-1.44C6.1 16.9 2 13.5 2 9.5c0-2.8 2.2-5 5-5 1.6 0 3.15.75 4.13 1.94L12 7.5l.87-1.06C13.85 5.25 15.4 4.5 17 4.5c2.8 0 5 2.2 5 5 0 4-4.1 7.4-7.98 10.06C12.87 20.4 12 21 12 21z"></path></svg>
+				</a>
+				<a class="nav-icon-btn nav-star" href="https://github.com/heptau/omnidb" target="_blank" rel="noopener" aria-label="Hvězdička na GitHubu" title="Hvězdička na GitHubu">
+					<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>
+				</a>
+				<div class="dropdown" data-dropdown="lang">
+					<button class="dropdown-trigger" aria-label="Změnit jazyk" aria-haspopup="true" aria-expanded="false">
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+					</button>
+					<div class="dropdown-menu">
+						<button class="dropdown-option" data-lang-value="auto"><span class="dropdown-option-icon">🖥️</span><span>Automaticky</span></button>
+						<button class="dropdown-option" data-lang-value="en"><span class="dropdown-option-icon">🇬🇧</span><span>Angličtina</span></button>
+						<button class="dropdown-option" data-lang-value="cs"><span class="dropdown-option-icon">🇨🇿</span><span>Čeština</span></button>
+						<button class="dropdown-option" data-lang-value="de"><span class="dropdown-option-icon">🇩🇪</span><span>Deutsch</span></button>
+						<button class="dropdown-option" data-lang-value="es"><span class="dropdown-option-icon">🇪🇸</span><span>Español</span></button>
+						<button class="dropdown-option" data-lang-value="fr"><span class="dropdown-option-icon">🇫🇷</span><span>Français</span></button>
+						<button class="dropdown-option" data-lang-value="it"><span class="dropdown-option-icon">🇮🇹</span><span>Italiano</span></button>
+						<button class="dropdown-option" data-lang-value="pt"><span class="dropdown-option-icon">🇵🇹</span><span>Português</span></button>
+					</div>
+				</div>
+				<div class="dropdown" data-dropdown="theme">
+					<button class="dropdown-trigger" aria-label="Změnit motiv" aria-haspopup="true" aria-expanded="false">
+						<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm0 18V4c4.42 0 8 3.58 8 8s-3.58 8-8 8z"></path></svg>
+					</button>
+					<div class="dropdown-menu">
+						<button class="dropdown-option" data-theme-value="auto"><span class="dropdown-option-icon">🖥️</span><span>Automaticky</span></button>
+						<button class="dropdown-option" data-theme-value="light"><span class="dropdown-option-icon">☀️</span><span>Světlý</span></button>
+						<button class="dropdown-option" data-theme-value="dark"><span class="dropdown-option-icon">🌙</span><span>Tmavý</span></button>
+					</div>
+				</div>
+			</div>
+		</div>
+	</header>
+	<div class="docs-shell">
+		<div class="menu-overlay" id="menuOverlay"></div>
+		<nav>
+					<a href="./index.html" class="nav-home">Domů</a>
+		<div class="nav-group">
+			<span class="nav-group-label">Začínáme</span>
+			<a href="introduction.html">Úvod</a>
+			<a href="whats_new.html" class="active">Novinky</a>
+			<a href="installation.html">Instalace</a>
+			<a href="desktop_app.html">Desktopová aplikace</a>
+			<a href="creating_users_and_connections.html">Vytváření uživatelů a připojení</a>
+			<a href="settings_and_languages.html">Nastavení a jazyky</a>
+		</div>
+		<div class="nav-group">
+			<span class="nav-group-label">Práce s daty</span>
+			<a href="managing_databases.html">Správa databází</a>
+			<a href="creating_changing_and_removing_tables.html">Vytváření, úprava a odstraňování tabulek</a>
+			<a href="managing_table_data.html">Správa dat v tabulkách</a>
+			<a href="writing_sql_queries.html">Psaní SQL dotazů</a>
+			<a href="productivity_tools.html">Nástroje pro rychlejší práci</a>
+			<a href="snippets.html">Snippety</a>
+			<a href="visualizing_query_plans.html">Vizualizace plánů dotazů</a>
+			<a href="visualizing_data.html">Vizualizace dat</a>
+			<a href="managing_other_elements.html">Správa dalších prvků</a>
+		</div>
+		<div class="nav-group">
+			<span class="nav-group-label">Pokročilé</span>
+			<a href="additional_features.html">Další funkce</a>
+			<a href="omnidb_config_tool.html">Konfigurační nástroj OmniDB</a>
+			<a href="writing_plpgsql_functions.html">Psaní funkcí PL/pgSQL</a>
+			<a href="monitoring_dashboard.html">Monitorovací panel</a>
+			<a href="notify.html">Oznámení</a>
+			<a href="connected_users.html">Připojení uživatelé</a>
+			<a href="permissions.html">Role a oprávnění</a>
+			<a href="logical_replication.html">Logická replikace</a>
+		</div>
+		<div class="nav-group">
+			<span class="nav-group-label">Server a nástroje</span>
+			<a href="deploying_omnidb-server.html">Nasazení omnidb-server</a>
+			<a href="security.html">Zabezpečení a víceuživatelský server</a>
+			<a href="console_tab.html">Panel konzole</a>
+			<a href="editor_keyboard_shortcuts.html">Klávesové zkratky editoru</a>
+		</div>
+		<div class="nav-group">
+			<span class="nav-group-label">Reference</span>
+			<a href="legacy_features_and_history.html">Starší funkce a historie</a>
+		</div>
+		</nav>
+		<main>
+		<h1>Novinky</h1>
+<p>Co se změnilo v jednotlivých verzích OmniDB. Všechny podrobnosti najdete v <a href="https://github.com/heptau/omnidb/blob/master/CHANGELOG.md" target="_blank" rel="noopener">úplném seznamu změn na GitHubu</a>. <a class="wn-rss" href="whats_new.xml" type="application/rss+xml">Kanál RSS</a></p>
+<h2 id="v5.6.2">OmniDB 5.6.2 <time datetime="2026-12-19" class="wn-date">2026-12-19</time></h2>
+<ul class="whats-new">
+<li><span class="wn-icon" aria-hidden="true">🪟</span><strong>Na Windows už žádné okno konzole</strong>: <code>omnidb-server</code> se už neotevírá ve viditelném okně konzole. Zavření tohoto okna dříve zabilo server, zatímco aplikace zůstala otevřená s hláškou „server neběží“.</li>
+<li><span class="wn-icon" aria-hidden="true">🎨</span><strong>Zaoblená ikona na Windows</strong>: Ikona aplikace a instalátoru na Windows má nově zaoblené rohy na průhledném pozadí, stejně jako ikona na macOS.</li>
+<li><span class="wn-icon" aria-hidden="true">📦</span><strong>Aktualizace přes winget opět fungují</strong>: winget uvízl na verzi 5.5.1, protože manifest obsahoval blok <code>Icons</code>, který winget-pkgs přijímá jen od ověřených vydavatelů. Blok je pryč, takže nové verze se opět přijímají.</li>
+</ul>
+<h2 id="v5.6.1">OmniDB 5.6.1 <time datetime="2026-12-14" class="wn-date">2026-12-14</time></h2>
+<ul class="whats-new">
+<li><span class="wn-icon" aria-hidden="true">🔎</span><strong>Filtr stromu objektů</strong>: Pole filtru nad stromem hledá objekty podle názvu a ukazuje cestu ke každé shodě. Dosud nenačtené větve se načítají na pozadí; v PostgreSQL stačí jeden dotaz do katalogu, který určí, které větve načíst, takže i tisíce tabulek se prohledají během vteřin. Hledat všude nově najde i pohledy.</li>
+<li><span class="wn-icon" aria-hidden="true">📋</span><strong>Kopírování výsledku do schránky</strong>: Nové tlačítko vedle exportu zkopíruje celý výsledek ve formátu zvoleném v selektoru exportu (tabulkové procesory dostanou text oddělený tabulátory), vždy jako čisté UTF-8. Export do Markdownu nově začíná provedeným dotazem.</li>
+<li><span class="wn-icon" aria-hidden="true">🎨</span><strong>Jedno vyhledávací pole, přehlednější mřížky výsledků</strong>: Všechna filtrovací pole sdílejí jedno zaoblené vyhledávací pole s tlačítkem pro smazání. „Načíst další“, „Načíst vše“ a filtr řádků se přesunuly do pruhu záložek výsledku a vybraný řádek je ve světlém i tmavém motivu zvýrazněn přes všechny buňky.</li>
+<li><span class="wn-icon" aria-hidden="true">🐛</span><strong>Opravy</strong>: Cizí tabulky a wrappery cizích dat v PostgreSQL se opět otevírají bez chyby; po delší nečinnosti (například uspání počítače) už požadavky nekončí hláškou „Neplatná nebo chybějící data požadavku“; odmítnutý dotaz už nenechá záložku zaseknutou na „probíhá aktivita“; vybraný řádek je vidět i v tmavém motivu; některé ikony v panelu nástrojů se už nezobrazují jako černé čtverce.</li>
+</ul>
+<h2 id="v5.6.0">OmniDB 5.6.0 <time datetime="2026-12-08" class="wn-date">2026-12-08</time></h2>
+<ul class="whats-new">
+<li><span class="wn-icon" aria-hidden="true">🐘</span><strong>Podpora PostgreSQL 19</strong>: Šablony SQL sledují novou syntaxi: akce <strong>Repack Table</strong> (<code>REPACK</code>, nástupce <code>VACUUM FULL</code> / <code>CLUSTER</code>), <code>ALL SEQUENCES</code> a <code>ALL TABLES EXCEPT</code> pro publikace, nové volby předplatných a <code>ALTER CONSTRAINT … [NOT] ENFORCED</code>. Vlastnosti a generované DDL publikací a předplatných znají novější nastavení od PostgreSQL 13.</li>
+<li><span class="wn-icon" aria-hidden="true">🧪</span><strong>Volby pro Explain</strong>: Nové tlačítko vedle Explain / Explain Analyze volí, které volby <code>EXPLAIN</code> se použijí: VERBOSE, COSTS, BUFFERS, TIMING, SETTINGS, WAL, MEMORY, SERIALIZE, GENERIC_PLAN a v PostgreSQL 19 také IO. Volby, na které je připojený server příliš starý, jsou zakázané.</li>
+<li><span class="wn-icon" aria-hidden="true">📊</span><strong>Čtyři nové monitorovací jednotky pro PostgreSQL 19</strong>: <strong>Lock Waits</strong>, <strong>Recovery Replay Delay</strong>, <strong>Running REPACK</strong> a <strong>Autovacuum Priority</strong> najdete v „Správě jednotek“ (do stávajících dashboardů se nepřidávají). Na starším serveru hlásí, že je potřeba PostgreSQL 19.</li>
+<li><span class="wn-icon" aria-hidden="true">🖱️</span><strong>Přesouvatelné dialogy</strong>: Modální dialogy (O aplikaci OmniDB, formulář připojení, nastavení a další) lze přesouvat tažením za záhlaví. Poloha se po zavření dialogu vrátí a záhlaví nelze vytáhnout mimo okno.</li>
+<li><span class="wn-icon" aria-hidden="true">🔒</span><strong>Zabezpečení: bezpečnější generované skripty</strong>: V porovnání schémat/dat a ve výpisu tabulky mohl název tabulky, sloupce nebo schématu obsahující zalomení řádku uniknout z komentáře <code>--</code> ve vygenerovaném skriptu, takže spuštění synchronizačního skriptu nebo obnova výpisu mohly provést příkaz ukrytý v názvu. Názvy v komentářích jsou nyní zploštěny a zakomentované příkazy se komentují po řádcích.</li>
+<li><span class="wn-icon" aria-hidden="true">🐛</span><strong>Opravy</strong>: Dočasná připojení „Připojit bez uložení“ se nově odstraňují po 12 hodinách nečinnosti a při každém startu serveru; otevření URL databáze s parametry dotazu už neignoruje uživatelské jméno; generované DDL v PostgreSQL je správné pro generované sloupce, předběžné verze serveru i nová omezení NOT NULL z PostgreSQL 18.</li>
+</ul>
+		</main>
+	</div>
+	<script src="../assets/dropdown.js"></script>
+	<script src="../assets/lang-switcher.js"></script>
+	<script src="../assets/script.js"></script>
+</body>
+</html>

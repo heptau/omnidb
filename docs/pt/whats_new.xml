@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<?xml-stylesheet type="text/xsl" href="../assets/rss.xsl"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>
+<title>OmniDB – Novidades</title>
+<link>https://www.omnidb.net/pt/whats_new.html</link>
+<description>Novidades das versões do OmniDB. Subscreva copiando o endereço deste feed para o seu leitor RSS.</description>
+<language>pt</language>
+<lastBuildDate>Sat, 19 Dec 2026 00:00:00 +0000</lastBuildDate>
+<image><url>https://www.omnidb.net/assets/omnidb_logo.png</url><title>OmniDB</title><link>https://www.omnidb.net/pt/whats_new.html</link></image>
+<atom:link href="https://www.omnidb.net/pt/whats_new.xml" rel="self" type="application/rss+xml"/>
+<item><title>OmniDB 5.6.2</title><link>https://www.omnidb.net/pt/whats_new.html#v5.6.2</link><guid isPermaLink="false">omnidb-5.6.2</guid><pubDate>Sat, 19 Dec 2026 00:00:00 +0000</pubDate><description><![CDATA[<ul>
+<li>🪟 <strong>Sem janela de consola no Windows</strong>: O <code>omnidb-server</code> já não abre numa janela de consola visível. Fechá-la antes terminava o servidor, enquanto a aplicação ficava aberta com «servidor não está em execução».</li>
+<li>🎨 <strong>Ícone arredondado no Windows</strong>: O ícone da aplicação e do instalador no Windows tem agora cantos arredondados sobre fundo transparente, como o do macOS.</li>
+<li>📦 <strong>As atualizações via winget voltam a funcionar</strong>: O winget ficara na 5.5.1 porque o manifesto incluía um bloco <code>Icons</code> que o winget-pkgs só aceita de editores verificados. O bloco foi removido e as novas versões voltam a ser aceites.</li>
+</ul>]]></description></item>
+<item><title>OmniDB 5.6.1</title><link>https://www.omnidb.net/pt/whats_new.html#v5.6.1</link><guid isPermaLink="false">omnidb-5.6.1</guid><pubDate>Mon, 14 Dec 2026 00:00:00 +0000</pubDate><description><![CDATA[<ul>
+<li>🔎 <strong>Filtro da árvore de objetos</strong>: Um campo de filtro acima da árvore procura objetos por nome e mostra o caminho de cada resultado. Os ramos ainda não carregados são carregados em segundo plano; no PostgreSQL uma única consulta ao catálogo indica que ramos carregar, pelo que até milhares de tabelas são pesquisadas em segundos. «Pesquisar em todo o lado» passa a encontrar também vistas.</li>
+<li>📋 <strong>Copiar o resultado para a área de transferência</strong>: Um novo botão junto à exportação copia todo o resultado no formato escolhido no seletor de exportação (as folhas de cálculo recebem texto separado por tabulações), sempre como UTF-8 simples. A exportação para Markdown começa agora com a consulta executada.</li>
+<li>🎨 <strong>Um só campo de pesquisa, grelhas mais claras</strong>: Todos os campos de filtro partilham um campo de pesquisa arredondado com botão de limpar. «Carregar mais», «Carregar tudo» e o filtro de linhas passaram para a barra de separadores do resultado, e a linha selecionada é realçada em todas as células, nos temas claro e escuro.</li>
+<li>🐛 <strong>Correções</strong>: As tabelas externas e os foreign data wrappers do PostgreSQL voltam a abrir sem erro; após um longo período de inatividade (por exemplo, o computador em suspensão) os pedidos já não falham com «Dados do pedido inválidos ou em falta»; uma consulta rejeitada já não deixa o separador preso em «atividade em curso»; a linha selecionada é visível no tema escuro; alguns ícones da barra de ferramentas já não aparecem como quadrados pretos.</li>
+</ul>]]></description></item>
+<item><title>OmniDB 5.6.0</title><link>https://www.omnidb.net/pt/whats_new.html#v5.6.0</link><guid isPermaLink="false">omnidb-5.6.0</guid><pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate><description><![CDATA[<ul>
+<li>🐘 <strong>Suporte para PostgreSQL 19</strong>: Os modelos SQL seguem a nova sintaxe: uma ação <strong>Repack Table</strong> (<code>REPACK</code>, sucessor de <code>VACUUM FULL</code> / <code>CLUSTER</code>), <code>ALL SEQUENCES</code> e <code>ALL TABLES EXCEPT</code> para publicações, novas opções de subscrição e <code>ALTER CONSTRAINT … [NOT] ENFORCED</code>. As propriedades e o DDL gerado de publicações e subscrições conhecem as definições mais recentes desde o PostgreSQL 13.</li>
+<li>🧪 <strong>Opções do Explain</strong>: Um novo botão junto a Explain / Explain Analyze escolhe as opções de <code>EXPLAIN</code> que usam: VERBOSE, COSTS, BUFFERS, TIMING, SETTINGS, WAL, MEMORY, SERIALIZE, GENERIC_PLAN e, no PostgreSQL 19, IO. As opções que o servidor ligado é demasiado antigo para suportar ficam desativadas.</li>
+<li>📊 <strong>Quatro novas unidades de monitorização para PostgreSQL 19</strong>: <strong>Lock Waits</strong>, <strong>Recovery Replay Delay</strong>, <strong>Running REPACK</strong> e <strong>Autovacuum Priority</strong> estão disponíveis em «Gerir unidades» (não são adicionadas aos painéis existentes). Num servidor mais antigo indicam que é necessário o PostgreSQL 19.</li>
+<li>🖱️ <strong>Diálogos movíveis</strong>: Os diálogos modais (Acerca do OmniDB, formulário de ligação, definições e outros) podem ser movidos arrastando a barra de título. A posição é reposta ao fechar o diálogo e a barra de título não pode ser arrastada para fora da janela.</li>
+<li>🔒 <strong>Segurança: scripts gerados mais seguros</strong>: Na comparação de esquemas/dados e no dump de tabelas, um nome de tabela, coluna ou esquema com uma quebra de linha podia escapar de um comentário <code>--</code> do script gerado, pelo que executar o script de sincronização ou restaurar o dump podia executar uma instrução escondida num nome. Os nomes em comentários são agora achatados e as instruções comentadas são comentadas linha a linha.</li>
+<li>🐛 <strong>Correções</strong>: As ligações temporárias de «Ligar sem guardar» são agora removidas após 12 horas de inatividade e em cada arranque do servidor; abrir um URL de base de dados com parâmetros já não ignora o nome de utilizador; o DDL gerado do PostgreSQL está correto para colunas geradas, versões preliminares do servidor e as novas restrições NOT NULL do PostgreSQL 18.</li>
+</ul>]]></description></item>
+</channel></rss>

@@ -50,7 +50,7 @@ endif
         _prepare_dirs _ensure_wails _ensure_local_signing_cert _ensure_nsis_docker_image \
         _build_frontend_release _restore_frontend \
         _build_mac _build_linux _build_win _build_win_installer \
-        docs-typo docs-typo-dry _ensure_typolima
+        docs-typo docs-typo-dry docs-news _ensure_typolima
 
 # --- Default Target: Help ---
 help:
@@ -94,6 +94,7 @@ help:
 	@echo "Docs targets:"
 	@echo "  make docs-typo-dry    - Preview TypoLima typography fixes for docs/<lang> ($(DOCS_LANGS))"
 	@echo "  make docs-typo        - Apply TypoLima typography fixes in-place, same languages"
+	@echo "  make docs-news        - Regenerate the What's New pages + RSS feeds from docs/whats_new.json"
 	@echo "==========================================================="
 
 all: help
@@ -454,6 +455,11 @@ _ensure_typolima:
 		echo "Installing TypoLima CLI..."; \
 		pip install --user git+https://github.com/heptau/typolima.git@v1.3.0; \
 	fi
+
+# Regenerate docs/<lang>/whats_new.html + whats_new.xml from docs/whats_new.json.
+# A release needs an entry there (prepare-release refuses without one).
+docs-news:
+	go run scripts/gen_whats_new.go
 
 # Preview typography fixes (smart quotes, non-breaking spaces, dashes, ...)
 # for every translated docs/<lang>/ directory without touching any file.

@@ -16,6 +16,13 @@
   </url>
 
   <url>
+    <loc>https://www.omnidb.net/en/whats_new.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.70</priority>
+  </url>
+
+  <url>
     <loc>https://www.omnidb.net/en/installation.html</loc>
     <lastmod>2026-09-26</lastmod>
     <changefreq>monthly</changefreq>
@@ -209,6 +216,13 @@
     <lastmod>2026-07-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.80</priority>
+  </url>
+
+  <url>
+    <loc>https://www.omnidb.net/cs/whats_new.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.70</priority>
   </url>
 
   <url>
@@ -516,6 +530,13 @@
   </url>
 
   <url>
+    <loc>https://www.omnidb.net/de/whats_new.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.70</priority>
+  </url>
+
+  <url>
     <loc>https://www.omnidb.net/de/desktop_app.html</loc>
     <lastmod>2026-09-26</lastmod>
     <changefreq>yearly</changefreq>
@@ -691,6 +712,13 @@
     <lastmod>2026-07-26</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.50</priority>
+  </url>
+
+  <url>
+    <loc>https://www.omnidb.net/es/whats_new.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.70</priority>
   </url>
 
   <url>
@@ -872,6 +900,13 @@
   </url>
 
   <url>
+    <loc>https://www.omnidb.net/fr/whats_new.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.70</priority>
+  </url>
+
+  <url>
     <loc>https://www.omnidb.net/fr/desktop_app.html</loc>
     <lastmod>2026-09-26</lastmod>
     <changefreq>yearly</changefreq>
@@ -1050,6 +1085,13 @@
   </url>
 
   <url>
+    <loc>https://www.omnidb.net/it/whats_new.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.70</priority>
+  </url>
+
+  <url>
     <loc>https://www.omnidb.net/it/desktop_app.html</loc>
     <lastmod>2026-09-26</lastmod>
     <changefreq>yearly</changefreq>
@@ -1225,6 +1267,13 @@
     <lastmod>2026-07-26</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.50</priority>
+  </url>
+
+  <url>
+    <loc>https://www.omnidb.net/pt/whats_new.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.70</priority>
   </url>
 
   <url>

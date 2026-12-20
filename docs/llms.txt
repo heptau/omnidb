@@ -20,6 +20,19 @@ URL: https://www.omnidb.net/en/introduction.html
 
 ---
 
+## What's New
+
+URL: https://www.omnidb.net/en/whats_new.html
+RSS feed: https://www.omnidb.net/en/whats_new.xml
+
+**Description:** What changed in each OmniDB release: new features, improvements and fixes, newest first. Available in every documentation language (cs, de, es, fr, it, pt) with a matching RSS feed per language.
+
+**Key Topics:**
+- Release notes per version
+- RSS feed (whats_new.xml)
+
+---
+
 ## Installation
 
 URL: https://www.omnidb.net/en/installation.html

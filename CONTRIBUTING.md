@@ -43,6 +43,13 @@ Monitors (charts, grids) for the Monitoring Dashboard.
 official plugins.
 
 
+## Release notes on the website
+
+Every release needs an entry in `docs/whats_new.json` (the What's New pages and RSS feeds on
+omnidb.net, all seven docs languages). Add it before `make prepare-release` and run
+`make docs-news`; the release script and CI refuse a version without one.
+
+
 ## We Develop with Github
 
 We use GitHub to host code, to track issues and feature requests, as well as

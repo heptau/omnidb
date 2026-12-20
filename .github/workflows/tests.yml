@@ -63,6 +63,12 @@ jobs:
           fi
         working-directory: go-server
 
+      # Every release needs a What's New entry (docs/whats_new.json, all
+      # languages) and the generated pages + RSS feeds must match it.
+      - name: Check the What's New pages and feeds
+        run: go run scripts/gen_whats_new.go -check
+        working-directory: .
+
       - name: Build
         run: go build ./...
         working-directory: go-server

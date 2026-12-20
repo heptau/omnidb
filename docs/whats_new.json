@@ -1,0 +1,179 @@
+{
+	"_comment": "Source of the What's New pages and RSS feeds (docs/<lang>/whats_new.html + whats_new.xml). Newest release first. Every release needs all seven languages. After editing run: make docs-news (go run scripts/gen_whats_new.go). Item text may contain <code>, <strong> and <a>; it is used verbatim in HTML and RSS.",
+	"releases": [
+		{
+			"version": "5.6.2",
+			"date": "2026-12-19",
+			"items": [
+				{
+					"icon": "🪟",
+					"t": {
+						"en": { "title": "No console window on Windows", "text": "<code>omnidb-server</code> no longer opens in a visible console window. Closing that window used to kill the server while the app stayed open with “server not running”." },
+						"cs": { "title": "Na Windows už žádné okno konzole", "text": "<code>omnidb-server</code> se už neotevírá ve viditelném okně konzole. Zavření tohoto okna dříve zabilo server, zatímco aplikace zůstala otevřená s hláškou „server neběží“." },
+						"de": { "title": "Kein Konsolenfenster mehr unter Windows", "text": "<code>omnidb-server</code> öffnet sich nicht mehr in einem sichtbaren Konsolenfenster. Wer es schloss, beendete früher den Server, während die App mit „Server läuft nicht“ geöffnet blieb." },
+						"es": { "title": "Sin ventana de consola en Windows", "text": "<code>omnidb-server</code> ya no se abre en una ventana de consola visible. Cerrarla antes detenía el servidor mientras la aplicación seguía abierta con el aviso «el servidor no está en ejecución»." },
+						"fr": { "title": "Plus de fenêtre de console sous Windows", "text": "<code>omnidb-server</code> ne s’ouvre plus dans une fenêtre de console visible. La fermer arrêtait auparavant le serveur alors que l’application restait ouverte avec « serveur non démarré »." },
+						"it": { "title": "Nessuna finestra di console su Windows", "text": "<code>omnidb-server</code> non si apre più in una finestra di console visibile. Chiuderla in precedenza terminava il server mentre l’app restava aperta con «server non in esecuzione»." },
+						"pt": { "title": "Sem janela de consola no Windows", "text": "O <code>omnidb-server</code> já não abre numa janela de consola visível. Fechá-la antes terminava o servidor, enquanto a aplicação ficava aberta com «servidor não está em execução»." }
+					}
+				},
+				{
+					"icon": "🎨",
+					"t": {
+						"en": { "title": "Rounded Windows icon", "text": "The Windows app and installer icon now has rounded corners on a transparent background, like the macOS icon." },
+						"cs": { "title": "Zaoblená ikona na Windows", "text": "Ikona aplikace a instalátoru na Windows má nově zaoblené rohy na průhledném pozadí, stejně jako ikona na macOS." },
+						"de": { "title": "Abgerundetes Windows-Symbol", "text": "Das Symbol von App und Installer unter Windows hat jetzt abgerundete Ecken auf transparentem Hintergrund, wie das macOS-Symbol." },
+						"es": { "title": "Icono redondeado en Windows", "text": "El icono de la aplicación y del instalador en Windows tiene ahora esquinas redondeadas sobre fondo transparente, como el de macOS." },
+						"fr": { "title": "Icône arrondie sous Windows", "text": "L’icône de l’application et de l’installateur Windows a désormais des coins arrondis sur fond transparent, comme celle de macOS." },
+						"it": { "title": "Icona arrotondata su Windows", "text": "L’icona dell’app e dell’installer su Windows ha ora gli angoli arrotondati su sfondo trasparente, come quella di macOS." },
+						"pt": { "title": "Ícone arredondado no Windows", "text": "O ícone da aplicação e do instalador no Windows tem agora cantos arredondados sobre fundo transparente, como o do macOS." }
+					}
+				},
+				{
+					"icon": "📦",
+					"t": {
+						"en": { "title": "winget updates work again", "text": "winget had been stuck at 5.5.1 because its manifest carried an <code>Icons</code> block that winget-pkgs only accepts from verified publishers. The block is gone, so new versions are accepted again." },
+						"cs": { "title": "Aktualizace přes winget opět fungují", "text": "winget uvízl na verzi 5.5.1, protože manifest obsahoval blok <code>Icons</code>, který winget-pkgs přijímá jen od ověřených vydavatelů. Blok je pryč, takže nové verze se opět přijímají." },
+						"de": { "title": "winget-Updates funktionieren wieder", "text": "winget steckte bei 5.5.1 fest, weil das Manifest einen <code>Icons</code>-Block enthielt, den winget-pkgs nur von verifizierten Herausgebern akzeptiert. Der Block ist entfernt, neue Versionen werden wieder angenommen." },
+						"es": { "title": "Las actualizaciones por winget funcionan de nuevo", "text": "winget se había quedado en la 5.5.1 porque el manifiesto incluía un bloque <code>Icons</code> que winget-pkgs solo acepta de editores verificados. El bloque se ha eliminado y las nuevas versiones vuelven a aceptarse." },
+						"fr": { "title": "Les mises à jour winget refonctionnent", "text": "winget était resté bloqué en 5.5.1 car le manifeste contenait un bloc <code>Icons</code> que winget-pkgs n’accepte que d’éditeurs vérifiés. Le bloc est supprimé, les nouvelles versions sont de nouveau acceptées." },
+						"it": { "title": "Gli aggiornamenti winget funzionano di nuovo", "text": "winget era rimasto alla 5.5.1 perché il manifest conteneva un blocco <code>Icons</code> che winget-pkgs accetta solo da publisher verificati. Il blocco è stato rimosso e le nuove versioni vengono di nuovo accettate." },
+						"pt": { "title": "As atualizações via winget voltam a funcionar", "text": "O winget ficara na 5.5.1 porque o manifesto incluía um bloco <code>Icons</code> que o winget-pkgs só aceita de editores verificados. O bloco foi removido e as novas versões voltam a ser aceites." }
+					}
+				}
+			]
+		},
+		{
+			"version": "5.6.1",
+			"date": "2026-12-14",
+			"items": [
+				{
+					"icon": "🔎",
+					"t": {
+						"en": { "title": "Object tree filter", "text": "A filter field above the tree finds objects by name and shows the path to each match. Branches that are not loaded yet are loaded in the background; on PostgreSQL a single catalog query tells which branches to load, so even thousands of tables are searched in seconds. Search Everywhere now finds views too." },
+						"cs": { "title": "Filtr stromu objektů", "text": "Pole filtru nad stromem hledá objekty podle názvu a ukazuje cestu ke každé shodě. Dosud nenačtené větve se načítají na pozadí; v PostgreSQL stačí jeden dotaz do katalogu, který určí, které větve načíst, takže i tisíce tabulek se prohledají během vteřin. Hledat všude nově najde i pohledy." },
+						"de": { "title": "Filter für den Objektbaum", "text": "Ein Filterfeld über dem Baum sucht Objekte nach Namen und zeigt den Pfad zu jedem Treffer. Noch nicht geladene Zweige werden im Hintergrund geladen; bei PostgreSQL bestimmt eine einzige Katalogabfrage, welche Zweige geladen werden müssen, sodass selbst Tausende Tabellen in Sekunden durchsucht sind. „Überall suchen“ findet jetzt auch Views." },
+						"es": { "title": "Filtro del árbol de objetos", "text": "Un campo de filtro sobre el árbol busca objetos por nombre y muestra la ruta de cada coincidencia. Las ramas aún no cargadas se cargan en segundo plano; en PostgreSQL una única consulta al catálogo indica qué ramas cargar, así que incluso miles de tablas se recorren en segundos. «Buscar en todas partes» ahora también encuentra vistas." },
+						"fr": { "title": "Filtre de l’arborescence des objets", "text": "Un champ de filtre au-dessus de l’arbre recherche les objets par nom et affiche le chemin de chaque résultat. Les branches pas encore chargées le sont en arrière-plan ; sous PostgreSQL, une seule requête sur le catalogue indique quelles branches charger, si bien que même des milliers de tables sont parcourues en quelques secondes. « Rechercher partout » trouve aussi les vues." },
+						"it": { "title": "Filtro dell’albero degli oggetti", "text": "Un campo filtro sopra l’albero cerca gli oggetti per nome e mostra il percorso di ogni risultato. I rami non ancora caricati vengono caricati in background; su PostgreSQL una sola query sul catalogo indica quali rami caricare, così anche migliaia di tabelle si cercano in pochi secondi. «Cerca ovunque» ora trova anche le viste." },
+						"pt": { "title": "Filtro da árvore de objetos", "text": "Um campo de filtro acima da árvore procura objetos por nome e mostra o caminho de cada resultado. Os ramos ainda não carregados são carregados em segundo plano; no PostgreSQL uma única consulta ao catálogo indica que ramos carregar, pelo que até milhares de tabelas são pesquisadas em segundos. «Pesquisar em todo o lado» passa a encontrar também vistas." }
+					}
+				},
+				{
+					"icon": "📋",
+					"t": {
+						"en": { "title": "Copy the result to the clipboard", "text": "A new button next to export copies the whole result set in the format chosen in the export selector (spreadsheets get tab-separated text), always as plain UTF-8. Markdown export now starts with the executed query." },
+						"cs": { "title": "Kopírování výsledku do schránky", "text": "Nové tlačítko vedle exportu zkopíruje celý výsledek ve formátu zvoleném v selektoru exportu (tabulkové procesory dostanou text oddělený tabulátory), vždy jako čisté UTF-8. Export do Markdownu nově začíná provedeným dotazem." },
+						"de": { "title": "Ergebnis in die Zwischenablage kopieren", "text": "Eine neue Schaltfläche neben dem Export kopiert das gesamte Ergebnis im gewählten Exportformat (Tabellenkalkulationen erhalten tabulatorgetrennten Text), immer als reines UTF-8. Der Markdown-Export beginnt jetzt mit der ausgeführten Abfrage." },
+						"es": { "title": "Copiar el resultado al portapapeles", "text": "Un botón nuevo junto a exportar copia todo el resultado en el formato elegido en el selector de exportación (las hojas de cálculo reciben texto separado por tabuladores), siempre como UTF-8 plano. La exportación a Markdown ahora empieza con la consulta ejecutada." },
+						"fr": { "title": "Copier le résultat dans le presse-papiers", "text": "Un nouveau bouton à côté de l’export copie tout le résultat dans le format choisi dans le sélecteur d’export (les tableurs reçoivent du texte séparé par des tabulations), toujours en UTF-8 brut. L’export Markdown commence désormais par la requête exécutée." },
+						"it": { "title": "Copia del risultato negli appunti", "text": "Un nuovo pulsante accanto all’esportazione copia l’intero risultato nel formato scelto nel selettore di esportazione (i fogli di calcolo ricevono testo separato da tabulazioni), sempre come UTF-8 semplice. L’esportazione in Markdown ora inizia con la query eseguita." },
+						"pt": { "title": "Copiar o resultado para a área de transferência", "text": "Um novo botão junto à exportação copia todo o resultado no formato escolhido no seletor de exportação (as folhas de cálculo recebem texto separado por tabulações), sempre como UTF-8 simples. A exportação para Markdown começa agora com a consulta executada." }
+					}
+				},
+				{
+					"icon": "🎨",
+					"t": {
+						"en": { "title": "One search field, clearer result grids", "text": "All filter fields share one rounded search field with a clear button. “Fetch more”, “Fetch all” and the row filter moved to the result tab strip, and the selected row is highlighted across all its cells in both the light and the dark theme." },
+						"cs": { "title": "Jedno vyhledávací pole, přehlednější mřížky výsledků", "text": "Všechna filtrovací pole sdílejí jedno zaoblené vyhledávací pole s tlačítkem pro smazání. „Načíst další“, „Načíst vše“ a filtr řádků se přesunuly do pruhu záložek výsledku a vybraný řádek je ve světlém i tmavém motivu zvýrazněn přes všechny buňky." },
+						"de": { "title": "Ein Suchfeld, übersichtlichere Ergebnisraster", "text": "Alle Filterfelder verwenden ein gemeinsames abgerundetes Suchfeld mit Löschen-Schaltfläche. „Mehr laden“, „Alle laden“ und der Zeilenfilter wanderten in die Ergebnis-Tab-Leiste, und die gewählte Zeile wird im hellen wie im dunklen Design über alle Zellen hervorgehoben." },
+						"es": { "title": "Un único campo de búsqueda y cuadrículas más claras", "text": "Todos los campos de filtro comparten un campo de búsqueda redondeado con botón de borrado. «Cargar más», «Cargar todo» y el filtro de filas pasaron a la barra de pestañas del resultado, y la fila seleccionada se resalta en todas sus celdas tanto en el tema claro como en el oscuro." },
+						"fr": { "title": "Un seul champ de recherche, des grilles plus lisibles", "text": "Tous les champs de filtre partagent un même champ de recherche arrondi avec bouton d’effacement. « Charger plus », « Tout charger » et le filtre de lignes ont rejoint la barre d’onglets du résultat, et la ligne sélectionnée est mise en évidence sur toutes ses cellules, en thème clair comme sombre." },
+						"it": { "title": "Un unico campo di ricerca, griglie più chiare", "text": "Tutti i campi filtro condividono un unico campo di ricerca arrotondato con pulsante di cancellazione. «Carica altro», «Carica tutto» e il filtro righe sono passati nella barra delle schede del risultato, e la riga selezionata è evidenziata su tutte le celle sia nel tema chiaro sia in quello scuro." },
+						"pt": { "title": "Um só campo de pesquisa, grelhas mais claras", "text": "Todos os campos de filtro partilham um campo de pesquisa arredondado com botão de limpar. «Carregar mais», «Carregar tudo» e o filtro de linhas passaram para a barra de separadores do resultado, e a linha selecionada é realçada em todas as células, nos temas claro e escuro." }
+					}
+				},
+				{
+					"icon": "🐛",
+					"t": {
+						"en": { "title": "Fixes", "text": "PostgreSQL foreign tables and foreign data wrappers open without an error again; after a long idle period (for example the computer sleeping) requests no longer fail with “Invalid or missing request data”; a rejected query no longer leaves its tab stuck on “activity in progress”; the selected row in the dark theme is visible; some toolbar icons no longer show as black squares." },
+						"cs": { "title": "Opravy", "text": "Cizí tabulky a wrappery cizích dat v PostgreSQL se opět otevírají bez chyby; po delší nečinnosti (například uspání počítače) už požadavky nekončí hláškou „Neplatná nebo chybějící data požadavku“; odmítnutý dotaz už nenechá záložku zaseknutou na „probíhá aktivita“; vybraný řádek je vidět i v tmavém motivu; některé ikony v panelu nástrojů se už nezobrazují jako černé čtverce." },
+						"de": { "title": "Korrekturen", "text": "Fremdtabellen und Foreign Data Wrapper in PostgreSQL lassen sich wieder fehlerfrei öffnen; nach längerer Inaktivität (etwa im Ruhezustand des Computers) schlagen Anfragen nicht mehr mit „Ungültige oder fehlende Anfragedaten“ fehl; eine abgelehnte Abfrage lässt ihren Tab nicht mehr bei „Aktivität läuft“ hängen; die gewählte Zeile ist im dunklen Design sichtbar; einige Symbolleisten-Icons erscheinen nicht mehr als schwarze Quadrate." },
+						"es": { "title": "Correcciones", "text": "Las tablas foráneas y los foreign data wrappers de PostgreSQL se abren de nuevo sin error; tras un largo periodo de inactividad (por ejemplo, el equipo en suspensión) las peticiones ya no fallan con «Datos de la petición no válidos o ausentes»; una consulta rechazada ya no deja su pestaña atascada en «actividad en curso»; la fila seleccionada se ve en el tema oscuro; algunos iconos de la barra de herramientas ya no aparecen como cuadrados negros." },
+						"fr": { "title": "Corrections", "text": "Les tables étrangères et les foreign data wrappers PostgreSQL s’ouvrent de nouveau sans erreur ; après une longue inactivité (par exemple mise en veille de l’ordinateur), les requêtes n’échouent plus avec « Données de requête invalides ou manquantes » ; une requête rejetée ne laisse plus son onglet bloqué sur « activité en cours » ; la ligne sélectionnée est visible en thème sombre ; certaines icônes de la barre d’outils ne s’affichent plus comme des carrés noirs." },
+						"it": { "title": "Correzioni", "text": "Le tabelle esterne e i foreign data wrapper di PostgreSQL si aprono di nuovo senza errori; dopo un lungo periodo di inattività (ad esempio il computer in stop) le richieste non falliscono più con «Dati della richiesta non validi o mancanti»; una query rifiutata non lascia più la sua scheda bloccata su «attività in corso»; la riga selezionata è visibile nel tema scuro; alcune icone della barra degli strumenti non appaiono più come quadrati neri." },
+						"pt": { "title": "Correções", "text": "As tabelas externas e os foreign data wrappers do PostgreSQL voltam a abrir sem erro; após um longo período de inatividade (por exemplo, o computador em suspensão) os pedidos já não falham com «Dados do pedido inválidos ou em falta»; uma consulta rejeitada já não deixa o separador preso em «atividade em curso»; a linha selecionada é visível no tema escuro; alguns ícones da barra de ferramentas já não aparecem como quadrados pretos." }
+					}
+				}
+			]
+		},
+		{
+			"version": "5.6.0",
+			"date": "2026-12-08",
+			"items": [
+				{
+					"icon": "🐘",
+					"t": {
+						"en": { "title": "PostgreSQL 19 support", "text": "SQL templates follow the new syntax: a <strong>Repack Table</strong> action (<code>REPACK</code>, the successor of <code>VACUUM FULL</code> / <code>CLUSTER</code>), <code>ALL SEQUENCES</code> and <code>ALL TABLES EXCEPT</code> for publications, new subscription options and <code>ALTER CONSTRAINT … [NOT] ENFORCED</code>. Publication and subscription properties and generated DDL know the newer settings from PostgreSQL 13 up." },
+						"cs": { "title": "Podpora PostgreSQL 19", "text": "Šablony SQL sledují novou syntaxi: akce <strong>Repack Table</strong> (<code>REPACK</code>, nástupce <code>VACUUM FULL</code> / <code>CLUSTER</code>), <code>ALL SEQUENCES</code> a <code>ALL TABLES EXCEPT</code> pro publikace, nové volby předplatných a <code>ALTER CONSTRAINT … [NOT] ENFORCED</code>. Vlastnosti a generované DDL publikací a předplatných znají novější nastavení od PostgreSQL 13." },
+						"de": { "title": "PostgreSQL-19-Unterstützung", "text": "Die SQL-Vorlagen folgen der neuen Syntax: eine Aktion <strong>Repack Table</strong> (<code>REPACK</code>, Nachfolger von <code>VACUUM FULL</code> / <code>CLUSTER</code>), <code>ALL SEQUENCES</code> und <code>ALL TABLES EXCEPT</code> für Publikationen, neue Subscription-Optionen und <code>ALTER CONSTRAINT … [NOT] ENFORCED</code>. Eigenschaften und erzeugtes DDL von Publikationen und Subscriptions kennen die neueren Einstellungen ab PostgreSQL 13." },
+						"es": { "title": "Compatibilidad con PostgreSQL 19", "text": "Las plantillas SQL siguen la nueva sintaxis: una acción <strong>Repack Table</strong> (<code>REPACK</code>, sucesor de <code>VACUUM FULL</code> / <code>CLUSTER</code>), <code>ALL SEQUENCES</code> y <code>ALL TABLES EXCEPT</code> para publicaciones, nuevas opciones de suscripción y <code>ALTER CONSTRAINT … [NOT] ENFORCED</code>. Las propiedades y el DDL generado de publicaciones y suscripciones conocen los ajustes más recientes desde PostgreSQL 13." },
+						"fr": { "title": "Prise en charge de PostgreSQL 19", "text": "Les modèles SQL suivent la nouvelle syntaxe : une action <strong>Repack Table</strong> (<code>REPACK</code>, successeur de <code>VACUUM FULL</code> / <code>CLUSTER</code>), <code>ALL SEQUENCES</code> et <code>ALL TABLES EXCEPT</code> pour les publications, de nouvelles options d’abonnement et <code>ALTER CONSTRAINT … [NOT] ENFORCED</code>. Les propriétés et le DDL généré des publications et abonnements connaissent les réglages récents dès PostgreSQL 13." },
+						"it": { "title": "Supporto per PostgreSQL 19", "text": "I template SQL seguono la nuova sintassi: un’azione <strong>Repack Table</strong> (<code>REPACK</code>, successore di <code>VACUUM FULL</code> / <code>CLUSTER</code>), <code>ALL SEQUENCES</code> e <code>ALL TABLES EXCEPT</code> per le pubblicazioni, nuove opzioni di sottoscrizione e <code>ALTER CONSTRAINT … [NOT] ENFORCED</code>. Proprietà e DDL generato di pubblicazioni e sottoscrizioni conoscono le impostazioni più recenti a partire da PostgreSQL 13." },
+						"pt": { "title": "Suporte para PostgreSQL 19", "text": "Os modelos SQL seguem a nova sintaxe: uma ação <strong>Repack Table</strong> (<code>REPACK</code>, sucessor de <code>VACUUM FULL</code> / <code>CLUSTER</code>), <code>ALL SEQUENCES</code> e <code>ALL TABLES EXCEPT</code> para publicações, novas opções de subscrição e <code>ALTER CONSTRAINT … [NOT] ENFORCED</code>. As propriedades e o DDL gerado de publicações e subscrições conhecem as definições mais recentes desde o PostgreSQL 13." }
+					}
+				},
+				{
+					"icon": "🧪",
+					"t": {
+						"en": { "title": "Explain options", "text": "A new button next to Explain / Explain Analyze chooses the <code>EXPLAIN</code> options they use: VERBOSE, COSTS, BUFFERS, TIMING, SETTINGS, WAL, MEMORY, SERIALIZE, GENERIC_PLAN and, on PostgreSQL 19, IO. Options the connected server is too old for are disabled." },
+						"cs": { "title": "Volby pro Explain", "text": "Nové tlačítko vedle Explain / Explain Analyze volí, které volby <code>EXPLAIN</code> se použijí: VERBOSE, COSTS, BUFFERS, TIMING, SETTINGS, WAL, MEMORY, SERIALIZE, GENERIC_PLAN a v PostgreSQL 19 také IO. Volby, na které je připojený server příliš starý, jsou zakázané." },
+						"de": { "title": "Explain-Optionen", "text": "Eine neue Schaltfläche neben Explain / Explain Analyze wählt die verwendeten <code>EXPLAIN</code>-Optionen: VERBOSE, COSTS, BUFFERS, TIMING, SETTINGS, WAL, MEMORY, SERIALIZE, GENERIC_PLAN und bei PostgreSQL 19 IO. Optionen, für die der verbundene Server zu alt ist, sind deaktiviert." },
+						"es": { "title": "Opciones de Explain", "text": "Un botón nuevo junto a Explain / Explain Analyze elige las opciones de <code>EXPLAIN</code> que usan: VERBOSE, COSTS, BUFFERS, TIMING, SETTINGS, WAL, MEMORY, SERIALIZE, GENERIC_PLAN y, en PostgreSQL 19, IO. Las opciones que el servidor conectado es demasiado antiguo para admitir están desactivadas." },
+						"fr": { "title": "Options d’Explain", "text": "Un nouveau bouton à côté d’Explain / Explain Analyze choisit les options d’<code>EXPLAIN</code> utilisées : VERBOSE, COSTS, BUFFERS, TIMING, SETTINGS, WAL, MEMORY, SERIALIZE, GENERIC_PLAN et, sous PostgreSQL 19, IO. Les options que le serveur connecté est trop ancien pour gérer sont désactivées." },
+						"it": { "title": "Opzioni di Explain", "text": "Un nuovo pulsante accanto a Explain / Explain Analyze sceglie le opzioni di <code>EXPLAIN</code> che usano: VERBOSE, COSTS, BUFFERS, TIMING, SETTINGS, WAL, MEMORY, SERIALIZE, GENERIC_PLAN e, su PostgreSQL 19, IO. Le opzioni non supportate dal server connesso, troppo vecchio, sono disattivate." },
+						"pt": { "title": "Opções do Explain", "text": "Um novo botão junto a Explain / Explain Analyze escolhe as opções de <code>EXPLAIN</code> que usam: VERBOSE, COSTS, BUFFERS, TIMING, SETTINGS, WAL, MEMORY, SERIALIZE, GENERIC_PLAN e, no PostgreSQL 19, IO. As opções que o servidor ligado é demasiado antigo para suportar ficam desativadas." }
+					}
+				},
+				{
+					"icon": "📊",
+					"t": {
+						"en": { "title": "Four new monitoring units for PostgreSQL 19", "text": "<strong>Lock Waits</strong>, <strong>Recovery Replay Delay</strong>, <strong>Running REPACK</strong> and <strong>Autovacuum Priority</strong> are available from “Manage Units” (they are not added to existing dashboards). On an older server they report that PostgreSQL 19 is required." },
+						"cs": { "title": "Čtyři nové monitorovací jednotky pro PostgreSQL 19", "text": "<strong>Lock Waits</strong>, <strong>Recovery Replay Delay</strong>, <strong>Running REPACK</strong> a <strong>Autovacuum Priority</strong> najdete v „Správě jednotek“ (do stávajících dashboardů se nepřidávají). Na starším serveru hlásí, že je potřeba PostgreSQL 19." },
+						"de": { "title": "Vier neue Überwachungseinheiten für PostgreSQL 19", "text": "<strong>Lock Waits</strong>, <strong>Recovery Replay Delay</strong>, <strong>Running REPACK</strong> und <strong>Autovacuum Priority</strong> sind über „Einheiten verwalten“ verfügbar (bestehenden Dashboards werden sie nicht hinzugefügt). Auf einem älteren Server melden sie, dass PostgreSQL 19 erforderlich ist." },
+						"es": { "title": "Cuatro nuevas unidades de monitorización para PostgreSQL 19", "text": "<strong>Lock Waits</strong>, <strong>Recovery Replay Delay</strong>, <strong>Running REPACK</strong> y <strong>Autovacuum Priority</strong> están disponibles en «Gestionar unidades» (no se añaden a los paneles existentes). En un servidor más antiguo indican que se requiere PostgreSQL 19." },
+						"fr": { "title": "Quatre nouvelles unités de supervision pour PostgreSQL 19", "text": "<strong>Lock Waits</strong>, <strong>Recovery Replay Delay</strong>, <strong>Running REPACK</strong> et <strong>Autovacuum Priority</strong> sont disponibles via « Gérer les unités » (elles ne sont pas ajoutées aux tableaux de bord existants). Sur un serveur plus ancien, elles indiquent que PostgreSQL 19 est requis." },
+						"it": { "title": "Quattro nuove unità di monitoraggio per PostgreSQL 19", "text": "<strong>Lock Waits</strong>, <strong>Recovery Replay Delay</strong>, <strong>Running REPACK</strong> e <strong>Autovacuum Priority</strong> sono disponibili da «Gestisci unità» (non vengono aggiunte ai dashboard esistenti). Su un server più vecchio segnalano che è richiesto PostgreSQL 19." },
+						"pt": { "title": "Quatro novas unidades de monitorização para PostgreSQL 19", "text": "<strong>Lock Waits</strong>, <strong>Recovery Replay Delay</strong>, <strong>Running REPACK</strong> e <strong>Autovacuum Priority</strong> estão disponíveis em «Gerir unidades» (não são adicionadas aos painéis existentes). Num servidor mais antigo indicam que é necessário o PostgreSQL 19." }
+					}
+				},
+				{
+					"icon": "🖱️",
+					"t": {
+						"en": { "title": "Draggable dialogs", "text": "Modal dialogs (About OmniDB, connection form, settings and others) can be moved by dragging their title bar. The position resets when the dialog is closed, and the title bar cannot be dragged out of the window." },
+						"cs": { "title": "Přesouvatelné dialogy", "text": "Modální dialogy (O aplikaci OmniDB, formulář připojení, nastavení a další) lze přesouvat tažením za záhlaví. Poloha se po zavření dialogu vrátí a záhlaví nelze vytáhnout mimo okno." },
+						"de": { "title": "Verschiebbare Dialoge", "text": "Modale Dialoge (Über OmniDB, Verbindungsformular, Einstellungen und weitere) lassen sich an der Titelleiste verschieben. Die Position wird beim Schließen zurückgesetzt, und die Titelleiste lässt sich nicht aus dem Fenster ziehen." },
+						"es": { "title": "Diálogos movibles", "text": "Los diálogos modales (Acerca de OmniDB, formulario de conexión, ajustes y otros) se pueden mover arrastrando su barra de título. La posición se restablece al cerrar el diálogo y la barra de título no puede arrastrarse fuera de la ventana." },
+						"fr": { "title": "Boîtes de dialogue déplaçables", "text": "Les boîtes de dialogue modales (À propos d’OmniDB, formulaire de connexion, réglages et autres) peuvent être déplacées en faisant glisser leur barre de titre. La position est réinitialisée à la fermeture et la barre de titre ne peut pas être sortie de la fenêtre." },
+						"it": { "title": "Finestre di dialogo trascinabili", "text": "Le finestre di dialogo modali (Informazioni su OmniDB, modulo di connessione, impostazioni e altre) si possono spostare trascinando la barra del titolo. La posizione viene reimpostata alla chiusura e la barra del titolo non può essere trascinata fuori dalla finestra." },
+						"pt": { "title": "Diálogos movíveis", "text": "Os diálogos modais (Acerca do OmniDB, formulário de ligação, definições e outros) podem ser movidos arrastando a barra de título. A posição é reposta ao fechar o diálogo e a barra de título não pode ser arrastada para fora da janela." }
+					}
+				},
+				{
+					"icon": "🔒",
+					"t": {
+						"en": { "title": "Security: safer generated scripts", "text": "In schema/data compare and table dump, a table, column or schema name containing a line break could escape from a <code>--</code> comment in the generated script, so running the sync script or restoring the dump could execute a statement hidden in a name. Names in comments are now flattened and commented-out statements are commented line by line." },
+						"cs": { "title": "Zabezpečení: bezpečnější generované skripty", "text": "V porovnání schémat/dat a ve výpisu tabulky mohl název tabulky, sloupce nebo schématu obsahující zalomení řádku uniknout z komentáře <code>--</code> ve vygenerovaném skriptu, takže spuštění synchronizačního skriptu nebo obnova výpisu mohly provést příkaz ukrytý v názvu. Názvy v komentářích jsou nyní zploštěny a zakomentované příkazy se komentují po řádcích." },
+						"de": { "title": "Sicherheit: sicherere generierte Skripte", "text": "Beim Schema-/Datenvergleich und beim Tabellen-Dump konnte ein Tabellen-, Spalten- oder Schemaname mit Zeilenumbruch aus einem <code>--</code>-Kommentar im erzeugten Skript ausbrechen, sodass das Ausführen des Sync-Skripts oder das Zurückspielen des Dumps eine im Namen versteckte Anweisung hätte ausführen können. Namen in Kommentaren werden jetzt auf eine Zeile reduziert, auskommentierte Anweisungen zeilenweise auskommentiert." },
+						"es": { "title": "Seguridad: scripts generados más seguros", "text": "En la comparación de esquemas/datos y en el volcado de tablas, un nombre de tabla, columna o esquema con un salto de línea podía escapar de un comentario <code>--</code> del script generado, de modo que ejecutar el script de sincronización o restaurar el volcado podía ejecutar una sentencia oculta en un nombre. Los nombres en comentarios ahora se aplanan y las sentencias comentadas se comentan línea a línea." },
+						"fr": { "title": "Sécurité : scripts générés plus sûrs", "text": "Dans la comparaison de schémas/données et le dump de table, un nom de table, de colonne ou de schéma contenant un saut de ligne pouvait s’échapper d’un commentaire <code>--</code> du script généré, si bien que l’exécution du script de synchronisation ou la restauration du dump pouvait exécuter une instruction cachée dans un nom. Les noms dans les commentaires sont désormais aplatis et les instructions commentées le sont ligne par ligne." },
+						"it": { "title": "Sicurezza: script generati più sicuri", "text": "Nel confronto schema/dati e nel dump di tabella, un nome di tabella, colonna o schema contenente un’interruzione di riga poteva uscire da un commento <code>--</code> dello script generato, per cui l’esecuzione dello script di sincronizzazione o il ripristino del dump poteva eseguire un’istruzione nascosta in un nome. I nomi nei commenti vengono ora appiattiti e le istruzioni commentate sono commentate riga per riga." },
+						"pt": { "title": "Segurança: scripts gerados mais seguros", "text": "Na comparação de esquemas/dados e no dump de tabelas, um nome de tabela, coluna ou esquema com uma quebra de linha podia escapar de um comentário <code>--</code> do script gerado, pelo que executar o script de sincronização ou restaurar o dump podia executar uma instrução escondida num nome. Os nomes em comentários são agora achatados e as instruções comentadas são comentadas linha a linha." }
+					}
+				},
+				{
+					"icon": "🐛",
+					"t": {
+						"en": { "title": "Fixes", "text": "Temporary “Connect without saving” connections are now removed after 12 hours of inactivity and on every server start; opening a database URL with query parameters no longer ignores the user name; PostgreSQL generated DDL is correct for generated columns, pre-release server versions and the new PostgreSQL 18 NOT NULL constraints." },
+						"cs": { "title": "Opravy", "text": "Dočasná připojení „Připojit bez uložení“ se nově odstraňují po 12 hodinách nečinnosti a při každém startu serveru; otevření URL databáze s parametry dotazu už neignoruje uživatelské jméno; generované DDL v PostgreSQL je správné pro generované sloupce, předběžné verze serveru i nová omezení NOT NULL z PostgreSQL 18." },
+						"de": { "title": "Korrekturen", "text": "Temporäre Verbindungen aus „Ohne Speichern verbinden“ werden jetzt nach 12 Stunden Inaktivität und bei jedem Serverstart entfernt; das Öffnen einer Datenbank-URL mit Abfrageparametern ignoriert den Benutzernamen nicht mehr; das erzeugte PostgreSQL-DDL ist für generierte Spalten, Vorabversionen des Servers und die neuen NOT-NULL-Constraints von PostgreSQL 18 korrekt." },
+						"es": { "title": "Correcciones", "text": "Las conexiones temporales de «Conectar sin guardar» ahora se eliminan tras 12 horas de inactividad y en cada inicio del servidor; abrir una URL de base de datos con parámetros ya no ignora el nombre de usuario; el DDL generado de PostgreSQL es correcto para columnas generadas, versiones preliminares del servidor y las nuevas restricciones NOT NULL de PostgreSQL 18." },
+						"fr": { "title": "Corrections", "text": "Les connexions temporaires « Se connecter sans enregistrer » sont désormais supprimées après 12 heures d’inactivité et à chaque démarrage du serveur ; l’ouverture d’une URL de base de données avec paramètres ne perd plus le nom d’utilisateur ; le DDL PostgreSQL généré est correct pour les colonnes générées, les versions préliminaires du serveur et les nouvelles contraintes NOT NULL de PostgreSQL 18." },
+						"it": { "title": "Correzioni", "text": "Le connessioni temporanee «Connetti senza salvare» vengono ora rimosse dopo 12 ore di inattività e a ogni avvio del server; l’apertura di un URL di database con parametri non ignora più il nome utente; il DDL PostgreSQL generato è corretto per colonne generate, versioni preliminari del server e i nuovi vincoli NOT NULL di PostgreSQL 18." },
+						"pt": { "title": "Correções", "text": "As ligações temporárias de «Ligar sem guardar» são agora removidas após 12 horas de inatividade e em cada arranque do servidor; abrir um URL de base de dados com parâmetros já não ignora o nome de utilizador; o DDL gerado do PostgreSQL está correto para colunas geradas, versões preliminares do servidor e as novas restrições NOT NULL do PostgreSQL 18." }
+					}
+				}
+			]
+		}
+	]
+}

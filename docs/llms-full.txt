@@ -38,6 +38,16 @@ In 2025–2026, the project was revived with major releases (3.1.x), focusing on
 
 ---
 
+# What's New
+URL: https://www.omnidb.net/en/whats_new.html
+RSS feed: https://www.omnidb.net/en/whats_new.xml
+
+**Full Content:**
+
+Release notes for every OmniDB version, newest first: new features, improvements and fixes. The page exists in every documentation language (cs, de, es, fr, it, pt) and each has its own RSS feed (whats_new.xml, with an XSLT stylesheet for browsers).
+
+---
+
 # Installation
 URL: https://www.omnidb.net/en/installation.html
 

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Novedades – ridad y servidor multiusuario — Documentación de OmniDB</title>
+	<meta name="description" content="Qué cambió en cada versión de OmniDB: nuevas funciones, mejoras y correcciones, con canal RSS.">
+	<link rel="canonical" href="https://www.omnidb.net/es/whats_new.html">
+	<link rel="alternate" hreflang="en" href="https://www.omnidb.net/en/whats_new.html">
+	<link rel="alternate" hreflang="cs" href="https://www.omnidb.net/cs/whats_new.html">
+	<link rel="alternate" hreflang="de" href="https://www.omnidb.net/de/whats_new.html">
+	<link rel="alternate" hreflang="es" href="https://www.omnidb.net/es/whats_new.html">
+	<link rel="alternate" hreflang="fr" href="https://www.omnidb.net/fr/whats_new.html">
+	<link rel="alternate" hreflang="it" href="https://www.omnidb.net/it/whats_new.html">
+	<link rel="alternate" hreflang="pt" href="https://www.omnidb.net/pt/whats_new.html">
+	<link rel="alternate" hreflang="x-default" href="https://www.omnidb.net/en/whats_new.html">
+	<meta name="robots" content="index, follow">
+	<meta name="theme-color" content="#192e4d">
+	<link rel="manifest" href="../manifest.json">
+	<link rel="apple-touch-icon" href="../assets/omnidb_logo.png">
+
+	<meta property="og:type" content="article">
+	<meta property="og:url" content="https://www.omnidb.net/es/whats_new.html">
+	<meta property="og:title" content="Novedades - ridad y servidor multiusuario — Documentación de OmniDB">
+	<meta property="og:description" content="Qué cambió en cada versión de OmniDB: nuevas funciones, mejoras y correcciones, con canal RSS.">
+	<meta property="og:image" content="https://www.omnidb.net/assets/omnidb_logo.png">
+	<meta property="og:site_name" content="OmniDB">
+
+	<link rel="stylesheet" href="../assets/topbar.css">
+	<link rel="stylesheet" href="../assets/style.css">
+	<script src="../assets/theme-switcher.js"></script>
+	<link rel="alternate" type="text/plain" title="llms.txt" href="../llms.txt">
+	<link rel="alternate" type="application/rss+xml" title="Novedades – OmniDB" href="whats_new.xml">
+	<link rel="alternate" type="text/plain" title="llms-full.txt" href="../llms-full.txt">
+
+	<script type="application/ld+json">
+	{
+		"@context": "https://schema.org",
+		"@type": "BreadcrumbList",
+		"itemListElement": [
+			{ "@type": "ListItem", "position": 1, "name": "OmniDB", "item": "https://www.omnidb.net/es/" },
+			{ "@type": "ListItem", "position": 2, "name": "Documentación", "item": "https://www.omnidb.net/es/introduction.html" },
+			{ "@type": "ListItem", "position": 3, "name": "Novedades", "item": "https://www.omnidb.net/es/whats_new.html" }
+		]
+	}
+	</script>
+</head>
+<body>
+	<header class="site-topbar">
+		<div class="site-topbar-inner">
+			<button class="menu-toggle" id="menuToggle" aria-label="Alternar navegación">☰</button>
+			<a class="site-topbar-brand" href="./index.html">
+				<img src="../assets/logo.svg" alt="OmniDB" class="brand-logo">
+				<img src="../assets/net.png" alt=".NET" class="brand-net">
+			</a>
+			<nav class="site-topbar-links">
+				<a href="introduction.html" class="active">Documentación</a>
+				<a href="https://github.com/heptau/omnidb" target="_blank" rel="noopener">GitHub</a>
+			</nav>
+			<div class="site-topbar-spacer"></div>
+			<div class="site-topbar-actions">
+				<a class="nav-icon-btn nav-heart" href="https://github.com/sponsors/heptau" target="_blank" rel="noopener" aria-label="Patrocinar" title="Patrocinar">
+					<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-.87-.6-2.02-1.44C6.1 16.9 2 13.5 2 9.5c0-2.8 2.2-5 5-5 1.6 0 3.15.75 4.13 1.94L12 7.5l.87-1.06C13.85 5.25 15.4 4.5 17 4.5c2.8 0 5 2.2 5 5 0 4-4.1 7.4-7.98 10.06C12.87 20.4 12 21 12 21z"></path></svg>
+				</a>
+				<a class="nav-icon-btn nav-star" href="https://github.com/heptau/omnidb" target="_blank" rel="noopener" aria-label="Estrella en GitHub" title="Estrella en GitHub">
+					<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>
+				</a>
+				<div class="dropdown" data-dropdown="lang">
+					<button class="dropdown-trigger" aria-label="Cambiar idioma" aria-haspopup="true" aria-expanded="false">
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+					</button>
+					<div class="dropdown-menu">
+						<button class="dropdown-option" data-lang-value="auto"><span class="dropdown-option-icon">🖥️</span><span>Automático</span></button>
+						<button class="dropdown-option" data-lang-value="en"><span class="dropdown-option-icon">🇬🇧</span><span>Inglés</span></button>
+						<button class="dropdown-option" data-lang-value="cs"><span class="dropdown-option-icon">🇨🇿</span><span>Checo</span></button>
+						<button class="dropdown-option" data-lang-value="de"><span class="dropdown-option-icon">🇩🇪</span><span>Deutsch</span></button>
+						<button class="dropdown-option" data-lang-value="es"><span class="dropdown-option-icon">🇪🇸</span><span>Español</span></button>
+						<button class="dropdown-option" data-lang-value="fr"><span class="dropdown-option-icon">🇫🇷</span><span>Français</span></button>
+						<button class="dropdown-option" data-lang-value="it"><span class="dropdown-option-icon">🇮🇹</span><span>Italiano</span></button>
+						<button class="dropdown-option" data-lang-value="pt"><span class="dropdown-option-icon">🇵🇹</span><span>Português</span></button>
+					</div>
+				</div>
+				<div class="dropdown" data-dropdown="theme">
+					<button class="dropdown-trigger" aria-label="Cambiar tema" aria-haspopup="true" aria-expanded="false">
+						<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm0 18V4c4.42 0 8 3.58 8 8s-3.58 8-8 8z"></path></svg>
+					</button>
+					<div class="dropdown-menu">
+						<button class="dropdown-option" data-theme-value="auto"><span class="dropdown-option-icon">🖥️</span><span>Automático</span></button>
+						<button class="dropdown-option" data-theme-value="light"><span class="dropdown-option-icon">☀️</span><span>Claro</span></button>
+						<button class="dropdown-option" data-theme-value="dark"><span class="dropdown-option-icon">🌙</span><span>Oscuro</span></button>
+					</div>
+				</div>
+			</div>
+		</div>
+	</header>
+	<div class="docs-shell">
+		<div class="menu-overlay" id="menuOverlay"></div>
+		<nav>
+					<a href="./index.html" class="nav-home">Inicio</a>
+		<div class="nav-group">
+			<span class="nav-group-label">Primeros pasos</span>
+			<a href="introduction.html">Introducción</a>
+			<a href="whats_new.html" class="active">Novedades</a>
+			<a href="installation.html">Instalación</a>
+			<a href="desktop_app.html">Aplicación de escritorio</a>
+			<a href="creating_users_and_connections.html">Creación de usuarios y conexiones</a>
+			<a href="settings_and_languages.html">Configuración e idiomas</a>
+		</div>
+		<div class="nav-group">
+			<span class="nav-group-label">Trabajar con datos</span>
+			<a href="managing_databases.html">Administración de bases de datos</a>
+			<a href="creating_changing_and_removing_tables.html">Creación, modificación y eliminación de tablas</a>
+			<a href="managing_table_data.html">Administración de datos de tablas</a>
+			<a href="writing_sql_queries.html">Escritura de consultas SQL</a>
+			<a href="productivity_tools.html">Herramientas de productividad</a>
+			<a href="snippets.html">Snippets</a>
+			<a href="visualizing_query_plans.html">Visualización de planes de consulta</a>
+			<a href="visualizing_data.html">Visualización de datos</a>
+			<a href="managing_other_elements.html">Administración de otros elementos</a>
+		</div>
+		<div class="nav-group">
+			<span class="nav-group-label">Avanzado</span>
+			<a href="additional_features.html">Funciones adicionales</a>
+			<a href="omnidb_config_tool.html">Herramienta de configuración de OmniDB</a>
+			<a href="writing_plpgsql_functions.html">Escritura de funciones PL/pgSQL</a>
+			<a href="monitoring_dashboard.html">Panel de monitorización</a>
+			<a href="notify.html">Notificaciones</a>
+			<a href="connected_users.html">Usuarios conectados</a>
+			<a href="permissions.html">Roles y permisos</a>
+			<a href="logical_replication.html">Replicación lógica</a>
+		</div>
+		<div class="nav-group">
+			<span class="nav-group-label">Servidor y herramientas</span>
+			<a href="deploying_omnidb-server.html">Despliegue de omnidb-server</a>
+			<a href="security.html">Seguridad y servidor multiusuario</a>
+			<a href="console_tab.html">Pestaña de consola</a>
+			<a href="editor_keyboard_shortcuts.html">Atajos de teclado del editor</a>
+		</div>
+		<div class="nav-group">
+			<span class="nav-group-label">Referencia</span>
+			<a href="legacy_features_and_history.html">Funciones heredadas e historial</a>
+		</div>
+		</nav>
+		<main>
+		<h1>Novedades</h1>
+<p>Qué cambió en cada versión de OmniDB. Todos los detalles están en la <a href="https://github.com/heptau/omnidb/blob/master/CHANGELOG.md" target="_blank" rel="noopener">lista completa de cambios en GitHub</a>. <a class="wn-rss" href="whats_new.xml" type="application/rss+xml">Canal RSS</a></p>
+<h2 id="v5.6.2">OmniDB 5.6.2 <time datetime="2026-12-19" class="wn-date">2026-12-19</time></h2>
+<ul class="whats-new">
+<li><span class="wn-icon" aria-hidden="true">🪟</span><strong>Sin ventana de consola en Windows</strong>: <code>omnidb-server</code> ya no se abre en una ventana de consola visible. Cerrarla antes detenía el servidor mientras la aplicación seguía abierta con el aviso «el servidor no está en ejecución».</li>
+<li><span class="wn-icon" aria-hidden="true">🎨</span><strong>Icono redondeado en Windows</strong>: El icono de la aplicación y del instalador en Windows tiene ahora esquinas redondeadas sobre fondo transparente, como el de macOS.</li>
+<li><span class="wn-icon" aria-hidden="true">📦</span><strong>Las actualizaciones por winget funcionan de nuevo</strong>: winget se había quedado en la 5.5.1 porque el manifiesto incluía un bloque <code>Icons</code> que winget-pkgs solo acepta de editores verificados. El bloque se ha eliminado y las nuevas versiones vuelven a aceptarse.</li>
+</ul>
+<h2 id="v5.6.1">OmniDB 5.6.1 <time datetime="2026-12-14" class="wn-date">2026-12-14</time></h2>
+<ul class="whats-new">
+<li><span class="wn-icon" aria-hidden="true">🔎</span><strong>Filtro del árbol de objetos</strong>: Un campo de filtro sobre el árbol busca objetos por nombre y muestra la ruta de cada coincidencia. Las ramas aún no cargadas se cargan en segundo plano; en PostgreSQL una única consulta al catálogo indica qué ramas cargar, así que incluso miles de tablas se recorren en segundos. «Buscar en todas partes» ahora también encuentra vistas.</li>
+<li><span class="wn-icon" aria-hidden="true">📋</span><strong>Copiar el resultado al portapapeles</strong>: Un botón nuevo junto a exportar copia todo el resultado en el formato elegido en el selector de exportación (las hojas de cálculo reciben texto separado por tabuladores), siempre como UTF-8 plano. La exportación a Markdown ahora empieza con la consulta ejecutada.</li>
+<li><span class="wn-icon" aria-hidden="true">🎨</span><strong>Un único campo de búsqueda y cuadrículas más claras</strong>: Todos los campos de filtro comparten un campo de búsqueda redondeado con botón de borrado. «Cargar más», «Cargar todo» y el filtro de filas pasaron a la barra de pestañas del resultado, y la fila seleccionada se resalta en todas sus celdas tanto en el tema claro como en el oscuro.</li>
+<li><span class="wn-icon" aria-hidden="true">🐛</span><strong>Correcciones</strong>: Las tablas foráneas y los foreign data wrappers de PostgreSQL se abren de nuevo sin error; tras un largo periodo de inactividad (por ejemplo, el equipo en suspensión) las peticiones ya no fallan con «Datos de la petición no válidos o ausentes»; una consulta rechazada ya no deja su pestaña atascada en «actividad en curso»; la fila seleccionada se ve en el tema oscuro; algunos iconos de la barra de herramientas ya no aparecen como cuadrados negros.</li>
+</ul>
+<h2 id="v5.6.0">OmniDB 5.6.0 <time datetime="2026-12-08" class="wn-date">2026-12-08</time></h2>
+<ul class="whats-new">
+<li><span class="wn-icon" aria-hidden="true">🐘</span><strong>Compatibilidad con PostgreSQL 19</strong>: Las plantillas SQL siguen la nueva sintaxis: una acción <strong>Repack Table</strong> (<code>REPACK</code>, sucesor de <code>VACUUM FULL</code> / <code>CLUSTER</code>), <code>ALL SEQUENCES</code> y <code>ALL TABLES EXCEPT</code> para publicaciones, nuevas opciones de suscripción y <code>ALTER CONSTRAINT … [NOT] ENFORCED</code>. Las propiedades y el DDL generado de publicaciones y suscripciones conocen los ajustes más recientes desde PostgreSQL 13.</li>
+<li><span class="wn-icon" aria-hidden="true">🧪</span><strong>Opciones de Explain</strong>: Un botón nuevo junto a Explain / Explain Analyze elige las opciones de <code>EXPLAIN</code> que usan: VERBOSE, COSTS, BUFFERS, TIMING, SETTINGS, WAL, MEMORY, SERIALIZE, GENERIC_PLAN y, en PostgreSQL 19, IO. Las opciones que el servidor conectado es demasiado antiguo para admitir están desactivadas.</li>
+<li><span class="wn-icon" aria-hidden="true">📊</span><strong>Cuatro nuevas unidades de monitorización para PostgreSQL 19</strong>: <strong>Lock Waits</strong>, <strong>Recovery Replay Delay</strong>, <strong>Running REPACK</strong> y <strong>Autovacuum Priority</strong> están disponibles en «Gestionar unidades» (no se añaden a los paneles existentes). En un servidor más antiguo indican que se requiere PostgreSQL 19.</li>
+<li><span class="wn-icon" aria-hidden="true">🖱️</span><strong>Diálogos movibles</strong>: Los diálogos modales (Acerca de OmniDB, formulario de conexión, ajustes y otros) se pueden mover arrastrando su barra de título. La posición se restablece al cerrar el diálogo y la barra de título no puede arrastrarse fuera de la ventana.</li>
+<li><span class="wn-icon" aria-hidden="true">🔒</span><strong>Seguridad: scripts generados más seguros</strong>: En la comparación de esquemas/datos y en el volcado de tablas, un nombre de tabla, columna o esquema con un salto de línea podía escapar de un comentario <code>--</code> del script generado, de modo que ejecutar el script de sincronización o restaurar el volcado podía ejecutar una sentencia oculta en un nombre. Los nombres en comentarios ahora se aplanan y las sentencias comentadas se comentan línea a línea.</li>
+<li><span class="wn-icon" aria-hidden="true">🐛</span><strong>Correcciones</strong>: Las conexiones temporales de «Conectar sin guardar» ahora se eliminan tras 12 horas de inactividad y en cada inicio del servidor; abrir una URL de base de datos con parámetros ya no ignora el nombre de usuario; el DDL generado de PostgreSQL es correcto para columnas generadas, versiones preliminares del servidor y las nuevas restricciones NOT NULL de PostgreSQL 18.</li>
+</ul>
+		</main>
+	</div>
+	<script src="../assets/dropdown.js"></script>
+	<script src="../assets/lang-switcher.js"></script>
+	<script src="../assets/script.js"></script>
+</body>
+</html>

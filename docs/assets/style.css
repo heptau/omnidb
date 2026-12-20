@@ -296,3 +296,10 @@ ol {
 		margin-top: 0;
 	}
 }
+
+/* What's New page */
+ul.whats-new { list-style: none; padding-left: 0; }
+ul.whats-new li { position: relative; padding-left: 2rem; margin: 0.9rem 0; }
+ul.whats-new .wn-icon { position: absolute; left: 0; top: 0; }
+.wn-date { font-size: 0.8rem; font-weight: 400; color: var(--text-secondary); margin-left: 0.4rem; }
+.wn-rss::before { content: "\25CF\00a0"; color: #f26522; }

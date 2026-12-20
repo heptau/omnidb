@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<?xml-stylesheet type="text/xsl" href="../assets/rss.xsl"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>
+<title>OmniDB – Novinky</title>
+<link>https://www.omnidb.net/cs/whats_new.html</link>
+<description>Novinky ve verzích OmniDB. Odebírejte zkopírováním adresy tohoto kanálu do čtečky RSS.</description>
+<language>cs</language>
+<lastBuildDate>Sat, 19 Dec 2026 00:00:00 +0000</lastBuildDate>
+<image><url>https://www.omnidb.net/assets/omnidb_logo.png</url><title>OmniDB</title><link>https://www.omnidb.net/cs/whats_new.html</link></image>
+<atom:link href="https://www.omnidb.net/cs/whats_new.xml" rel="self" type="application/rss+xml"/>
+<item><title>OmniDB 5.6.2</title><link>https://www.omnidb.net/cs/whats_new.html#v5.6.2</link><guid isPermaLink="false">omnidb-5.6.2</guid><pubDate>Sat, 19 Dec 2026 00:00:00 +0000</pubDate><description><![CDATA[<ul>
+<li>🪟 <strong>Na Windows už žádné okno konzole</strong>: <code>omnidb-server</code> se už neotevírá ve viditelném okně konzole. Zavření tohoto okna dříve zabilo server, zatímco aplikace zůstala otevřená s hláškou „server neběží“.</li>
+<li>🎨 <strong>Zaoblená ikona na Windows</strong>: Ikona aplikace a instalátoru na Windows má nově zaoblené rohy na průhledném pozadí, stejně jako ikona na macOS.</li>
+<li>📦 <strong>Aktualizace přes winget opět fungují</strong>: winget uvízl na verzi 5.5.1, protože manifest obsahoval blok <code>Icons</code>, který winget-pkgs přijímá jen od ověřených vydavatelů. Blok je pryč, takže nové verze se opět přijímají.</li>
+</ul>]]></description></item>
+<item><title>OmniDB 5.6.1</title><link>https://www.omnidb.net/cs/whats_new.html#v5.6.1</link><guid isPermaLink="false">omnidb-5.6.1</guid><pubDate>Mon, 14 Dec 2026 00:00:00 +0000</pubDate><description><![CDATA[<ul>
+<li>🔎 <strong>Filtr stromu objektů</strong>: Pole filtru nad stromem hledá objekty podle názvu a ukazuje cestu ke každé shodě. Dosud nenačtené větve se načítají na pozadí; v PostgreSQL stačí jeden dotaz do katalogu, který určí, které větve načíst, takže i tisíce tabulek se prohledají během vteřin. Hledat všude nově najde i pohledy.</li>
+<li>📋 <strong>Kopírování výsledku do schránky</strong>: Nové tlačítko vedle exportu zkopíruje celý výsledek ve formátu zvoleném v selektoru exportu (tabulkové procesory dostanou text oddělený tabulátory), vždy jako čisté UTF-8. Export do Markdownu nově začíná provedeným dotazem.</li>
+<li>🎨 <strong>Jedno vyhledávací pole, přehlednější mřížky výsledků</strong>: Všechna filtrovací pole sdílejí jedno zaoblené vyhledávací pole s tlačítkem pro smazání. „Načíst další“, „Načíst vše“ a filtr řádků se přesunuly do pruhu záložek výsledku a vybraný řádek je ve světlém i tmavém motivu zvýrazněn přes všechny buňky.</li>
+<li>🐛 <strong>Opravy</strong>: Cizí tabulky a wrappery cizích dat v PostgreSQL se opět otevírají bez chyby; po delší nečinnosti (například uspání počítače) už požadavky nekončí hláškou „Neplatná nebo chybějící data požadavku“; odmítnutý dotaz už nenechá záložku zaseknutou na „probíhá aktivita“; vybraný řádek je vidět i v tmavém motivu; některé ikony v panelu nástrojů se už nezobrazují jako černé čtverce.</li>
+</ul>]]></description></item>
+<item><title>OmniDB 5.6.0</title><link>https://www.omnidb.net/cs/whats_new.html#v5.6.0</link><guid isPermaLink="false">omnidb-5.6.0</guid><pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate><description><![CDATA[<ul>
+<li>🐘 <strong>Podpora PostgreSQL 19</strong>: Šablony SQL sledují novou syntaxi: akce <strong>Repack Table</strong> (<code>REPACK</code>, nástupce <code>VACUUM FULL</code> / <code>CLUSTER</code>), <code>ALL SEQUENCES</code> a <code>ALL TABLES EXCEPT</code> pro publikace, nové volby předplatných a <code>ALTER CONSTRAINT … [NOT] ENFORCED</code>. Vlastnosti a generované DDL publikací a předplatných znají novější nastavení od PostgreSQL 13.</li>
+<li>🧪 <strong>Volby pro Explain</strong>: Nové tlačítko vedle Explain / Explain Analyze volí, které volby <code>EXPLAIN</code> se použijí: VERBOSE, COSTS, BUFFERS, TIMING, SETTINGS, WAL, MEMORY, SERIALIZE, GENERIC_PLAN a v PostgreSQL 19 také IO. Volby, na které je připojený server příliš starý, jsou zakázané.</li>
+<li>📊 <strong>Čtyři nové monitorovací jednotky pro PostgreSQL 19</strong>: <strong>Lock Waits</strong>, <strong>Recovery Replay Delay</strong>, <strong>Running REPACK</strong> a <strong>Autovacuum Priority</strong> najdete v „Správě jednotek“ (do stávajících dashboardů se nepřidávají). Na starším serveru hlásí, že je potřeba PostgreSQL 19.</li>
+<li>🖱️ <strong>Přesouvatelné dialogy</strong>: Modální dialogy (O aplikaci OmniDB, formulář připojení, nastavení a další) lze přesouvat tažením za záhlaví. Poloha se po zavření dialogu vrátí a záhlaví nelze vytáhnout mimo okno.</li>
+<li>🔒 <strong>Zabezpečení: bezpečnější generované skripty</strong>: V porovnání schémat/dat a ve výpisu tabulky mohl název tabulky, sloupce nebo schématu obsahující zalomení řádku uniknout z komentáře <code>--</code> ve vygenerovaném skriptu, takže spuštění synchronizačního skriptu nebo obnova výpisu mohly provést příkaz ukrytý v názvu. Názvy v komentářích jsou nyní zploštěny a zakomentované příkazy se komentují po řádcích.</li>
+<li>🐛 <strong>Opravy</strong>: Dočasná připojení „Připojit bez uložení“ se nově odstraňují po 12 hodinách nečinnosti a při každém startu serveru; otevření URL databáze s parametry dotazu už neignoruje uživatelské jméno; generované DDL v PostgreSQL je správné pro generované sloupce, předběžné verze serveru i nová omezení NOT NULL z PostgreSQL 18.</li>
+</ul>]]></description></item>
+</channel></rss>
