@@ -329,7 +329,7 @@ URL: https://www.omnidb.net/en/logical_replication.html
 
 URL: https://www.omnidb.net/en/deploying_omnidb-server.html
 
-**Description:** Deploying and configuring OmniDB server — a single Go binary with no configuration file, no separate websocket process and no built-in TLS; all command-line options (-A, -H, -p, -d, --set-password) and a reverse-proxy setup that forwards a loopback Host header.
+**Description:** Deploying and configuring OmniDB server — a single Go binary with no configuration file, no separate websocket process and no built-in TLS; all command-line options (-A, -H, -p, -d, --set-password, --public-url, --reset-passkeys) and a reverse-proxy setup that forwards a loopback Host header.
 
 **Key Topics:**
 - Command-line options
@@ -342,12 +342,13 @@ URL: https://www.omnidb.net/en/deploying_omnidb-server.html
 
 URL: https://www.omnidb.net/en/security.html
 
-**Description:** How OmniDB protects saved credentials and a multi-user server: AES-256-GCM encryption of saved passwords with the key in the OS secret store (or a .connection_secret_key file), the one-time initial admin password, sign-in lockout (10 failures / 15 minutes), session invalidation, server-mode restrictions for SQLite and PostgreSQL file parameters, public connection protections, per-user exports, SSH host key verification via known_hosts, and loopback Host allowlist.
+**Description:** How OmniDB protects saved credentials and a multi-user server: AES-256-GCM encryption of saved passwords with the key in the OS secret store (or a .connection_secret_key file), the one-time initial admin password, passkey (WebAuthn) sign-in and invitation links, sign-in lockout (10 failures / 15 minutes), session invalidation, server-mode restrictions for SQLite and PostgreSQL file parameters, public connection protections, per-user exports, SSH host key verification via known_hosts, and loopback Host allowlist.
 
 **Key Topics:**
 - Encryption of saved passwords at rest
 - Initial admin password and --set-password
 - Sign-in lockout and sessions
+- Passkeys (WebAuthn) sign-in for multi-user servers: enforced once registered, HTTPS and public host name (X-Forwarded-Host / --public-url), --reset-passkeys, single-use invitation links
 - Server-mode restrictions (SQLite, PostgreSQL connection-string parameters)
 - Public connections and exports
 - SSH known_hosts requirement

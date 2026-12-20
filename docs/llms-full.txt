@@ -369,6 +369,10 @@ OmniDB's own keyboard shortcuts, in two groups. To change one, click its button,
 
 The text-editing shortcuts of the SQL editor itself (selection, multiple cursors, folding, find & replace, …) are listed separately in Editor Keyboard Shortcuts. The desktop app's menu bar adds shortcuts for switching sections (see Desktop App).
 
+**Passkeys**
+
+Shown in server mode only. Lists your passkeys (name, created, last used) and lets you add one with Add a passkey — optionally naming it first, for example after the device — or remove one. After signing in with the password, a user who has no passkey yet is offered to add one. Once you have a passkey, the password no longer signs you in unless a superuser turns Require passkey off for you — see Security and Multi-user Server. The desktop app does not show this category.
+
 **Password**
 
 Type the New Password and repeat it in Confirm; Change Password becomes available once both match. Changing your password signs out your other sessions. This category is only useful in server mode — the desktop app signs in automatically.
@@ -1289,12 +1293,19 @@ Options:
       --set-password=USER
                          set USER's password in the app database and exit
                          (prompts for it; does not start the server)
+      --public-url=URL
+                         public https:// address, used for passkeys (default:
+                         taken from the request's Host / X-Forwarded-Host)
+      --reset-passkeys=USER
+                         turn passkey enforcement off for USER and exit
 ```
 
 - `-H` specifies the address to listen on. Defaults to `127.0.0.1` (loopback-only) — pass `0.0.0.0` to accept connections from other machines, or a specific interface address.
 - `-p` specifies the port to listen on, used in the browser's URL when accessing OmniDB directly. If omitted, the OS picks a free port and prints it to stderr on startup. Since that port changes on every start, always pass `-p` for a server other people (or a reverse proxy) connect to.
 - `-d` lets you choose the folder that stores `omnidb.db` (the application database) and the `temp` folder used for exported files. The folder must already exist; without `-d`, `~/.omnidb/omnidb-server` is used (created automatically). With this option it's possible to run several instances of `omnidb-server`, each pointing at a different directory — handy for Docker deployments where you mount a volume there.
 - `--set-password USER` sets an existing user's password directly in the app database and exits without starting the server — see OmniDB Config Tool.
+- `--public-url URL` sets the public `https://` address of a server behind a reverse proxy; passkeys are bound to its domain. Normally unnecessary when the proxy forwards `X-Forwarded-Host` — see Security and Multi-user Server.
+- `--reset-passkeys USER` turns passkey enforcement off for that user and exits, so the password works again (the passkeys stay registered).
 
 Security note: a server started with `-H` set to anything other than loopback should never also be started with `-A`/`--app` — the desktop auto-login link that mode generates is only meant to be reachable locally, so `-A` always forces loopback binding regardless of `-H`, ignoring it entirely rather than risk that combination.
 
@@ -1386,6 +1397,16 @@ The desktop app never shows a sign-in page; it signs in to its own local, loopba
 
 - After 10 failed sign-in attempts for the same user name, or from the same client address, within 15 minutes, further attempts are refused with Too many failed sign-in attempts. Please try again in 15 minutes. The counters are kept in memory and reset when the server restarts. Behind a reverse proxy the client address is the proxy's address.
 - Deleting a user ends all of that user's sessions immediately, and removing superuser status takes effect immediately. Changing a password (in Settings or with `--set-password`) applies to new sign-ins at once; a password changed in Settings also signs out that user's other sessions.
+
+**Passkeys**
+
+Users of a multi-user server can sign in with a passkey (WebAuthn): fingerprint, face or device PIN, with no user name or password to type. Passkeys are on by default and need no configuration. Add one under Settings > Passkeys; the login page then offers Sign in with a passkey (and the browser may offer it in the user name field). Synced passkeys (iCloud Keychain, Google Password Manager, 1Password and others) work. The server stores only the public key.
+
+- Enforced by default. Once a user has a passkey, password sign-in is refused for that user (after a correct password the login page says the account requires a passkey). A user without a passkey keeps signing in with the password and is offered to add one. A superuser can turn Require passkey off per user under Settings > Account > Manage Users to allow both, and can remove all of a user's passkeys.
+- HTTPS is required. Browsers offer passkeys only on HTTPS and `localhost`, so a user whose passkey is required cannot sign in over plain HTTP — put a TLS-terminating reverse proxy in front. The server takes its domain from the `Host` or `X-Forwarded-Host` header (and `X-Forwarded-Proto`), so the proxy must pass the public host name: add `proxy_set_header X-Forwarded-Host $host;` in Nginx, or start the server with `--public-url https://omnidb.example.com`. A passkey is bound to that domain; changing the domain makes existing passkeys unusable.
+- Lost passkey. `omnidb-server --reset-passkeys USER [-d /path/to/homedir]` turns enforcement off for that user so the password works again; the passkeys stay registered.
+- Invitation links. Under Settings > Account > Manage Users, a superuser can invite a new user by name (no password is needed: the account has none anyone knows) or create an invitation link for an existing user, for example after a lost passkey. The link is single use and valid for 7 days; it is shown once, so copy it then. Opening it shows a page where the user creates their first passkey and is signed in. The link carries its token after a `#`, so it never reaches server logs, and only a hash of it is stored.
+- The desktop app does not use passkeys; it signs in automatically.
 
 **Restrictions in server mode**
 

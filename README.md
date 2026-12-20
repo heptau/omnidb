@@ -30,6 +30,7 @@ An open-source database client and administration tool for PostgreSQL, MySQL, Ma
 - **Notify Panel**: Live `LISTEN`/`NOTIFY` (PostgreSQL), `DBMS_ALERT` (Oracle) and `POST_EVENT` (Firebird) message streaming
 - **SSH Tunneling**: Secure database connections via SSH
 - **User Management**: Built-in user system (users and superusers) for the multi-user server
+- **Passkeys**: Passwordless WebAuthn sign-in for `omnidb-server` (Touch ID, Windows Hello, security keys, synced passkeys), enforced per user, with single-use invitation links for new users
 
 ## Desktop app or web server
 

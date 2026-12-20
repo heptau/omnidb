@@ -5,6 +5,7 @@
 /build
 /build_work
 /.dev-home
+/plans
 .claude/settings.local.json
 /go-server/omnidb-server
 /go-server/frontend/node_modules
