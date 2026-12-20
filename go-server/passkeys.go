@@ -459,25 +459,34 @@ func handlePasskeyRegisterFinish(upstream *url.URL) http.HandlerFunc {
 			writeEnvelope(w, passkeyMsg(r, "passkey.error.failed"), true, -1)
 			return
 		}
-		name := strings.TrimSpace(req.Name)
-		if runes := []rune(name); len(runes) > passkeyMaxNameRunes {
-			name = string(runes[:passkeyMaxNameRunes])
-		}
-		if name == "" {
-			name = "Passkey"
-		}
-		_, err = db.Exec(
-			`insert into OmniDB_app_passkey (user_id, credential_id, public_key, sign_count, flags, transports, aaguid, name, created_at)
-			 values (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-			user.id, cred.ID, cred.PublicKey, int64(cred.Authenticator.SignCount), int64(credentialFlagsByte(cred.Flags)),
-			joinTransports(cred.Transport), cred.Authenticator.AAGUID, name, time.Now().UTC().Format(time.RFC3339),
-		)
+		err = insertPasskey(db, user.id, cred, req.Name)
 		if err != nil {
 			writeEnvelope(w, passkeyMsg(r, "passkey.error.failed"), true, -1)
 			return
 		}
 		writeEnvelope(w, 0, false, -1)
 	}
+}
+
+// insertPasskey stores a freshly registered credential. exec is a *sql.DB or a
+// *sql.Tx.
+func insertPasskey(exec interface {
+	Exec(string, ...any) (sql.Result, error)
+}, userID int64, cred *webauthn.Credential, name string) error {
+	name = strings.TrimSpace(name)
+	if runes := []rune(name); len(runes) > passkeyMaxNameRunes {
+		name = string(runes[:passkeyMaxNameRunes])
+	}
+	if name == "" {
+		name = "Passkey"
+	}
+	_, err := exec.Exec(
+		`insert into OmniDB_app_passkey (user_id, credential_id, public_key, sign_count, flags, transports, aaguid, name, created_at)
+		 values (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		userID, cred.ID, cred.PublicKey, int64(cred.Authenticator.SignCount), int64(credentialFlagsByte(cred.Flags)),
+		joinTransports(cred.Transport), cred.Authenticator.AAGUID, name, time.Now().UTC().Format(time.RFC3339),
+	)
+	return err
 }
 
 func handlePasskeyLoginBegin(upstream *url.URL) http.HandlerFunc {

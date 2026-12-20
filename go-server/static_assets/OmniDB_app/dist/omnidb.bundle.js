@@ -45803,6 +45803,70 @@ ${r2.message}`).join("\n\n");
     __proto__: null,
     activateHook
   }, Symbol.toStringTag, { value: "Module" }));
+  let lastInvite = null;
+  function appendInviteLink(parent, url, expires) {
+    const row = document.createElement("div");
+    row.className = "w-100 mt-2";
+    const label = document.createElement("div");
+    label.className = "small";
+    label.textContent = t$1("users.invite.link_label", { date: new Date(expires).toLocaleString() });
+    const group = document.createElement("div");
+    group.className = "input-group input-group-sm";
+    const input = document.createElement("input");
+    input.type = "text";
+    input.readOnly = true;
+    input.className = "form-control";
+    input.value = url;
+    input.addEventListener("focus", () => input.select());
+    const copy = document.createElement("button");
+    copy.type = "button";
+    copy.className = "btn btn-sm omnidb__theme__btn--primary";
+    copy.textContent = t$1("users.invite.copy");
+    copy.addEventListener("click", () => {
+      input.select();
+      const done = () => {
+        copy.textContent = t$1("users.invite.copied");
+      };
+      if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, () => {
+      });
+      else if (document.execCommand("copy")) done();
+    });
+    group.appendChild(input);
+    group.appendChild(copy);
+    row.appendChild(label);
+    row.appendChild(group);
+    parent.appendChild(row);
+  }
+  function renderInviteBox(container, onCreated) {
+    container.replaceChildren();
+    const group = document.createElement("div");
+    group.className = "input-group input-group-sm";
+    const input = document.createElement("input");
+    input.type = "text";
+    input.className = "form-control";
+    input.maxLength = 150;
+    input.autocomplete = "off";
+    input.placeholder = t$1("users.invite.username_placeholder");
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "btn omnidb__theme__btn--primary";
+    btn.textContent = t$1("users.invite.button");
+    btn.addEventListener("click", () => {
+      const username = input.value.trim();
+      if (!username) return;
+      execAjax$2("/invite/new_user", JSON.stringify({ username }), (ret) => {
+        lastInvite = { url: ret.v_data.url, expires: ret.v_data.expires_at };
+        onCreated();
+      });
+    });
+    group.appendChild(input);
+    group.appendChild(btn);
+    container.appendChild(group);
+    if (lastInvite) {
+      appendInviteLink(container, lastInvite.url, lastInvite.expires);
+      lastInvite = null;
+    }
+  }
   function renderUserPasskeys(card, userId, username) {
     const box = document.createElement("div");
     box.className = "mt-2 pt-2 border-top d-flex align-items-center flex-wrap";
@@ -45838,6 +45902,21 @@ ${r2.message}`).join("\n\n");
         label.appendChild(check);
         label.appendChild(document.createTextNode(t$1("users.passkeys.require")));
         box.appendChild(label);
+        const invite = document.createElement("button");
+        invite.type = "button";
+        invite.className = "btn btn-sm omnidb__theme__btn--primary me-2";
+        invite.textContent = t$1("users.invite.link_button");
+        invite.addEventListener(
+          "click",
+          () => execAjax$2(
+            "/invite/create",
+            JSON.stringify({ user_id: userId }),
+            (r2) => appendInviteLink(box, r2.v_data.url, r2.v_data.expires_at),
+            null,
+            "box"
+          )
+        );
+        box.appendChild(invite);
         if (entry.count > 0) {
           const btn = document.createElement("button");
           btn.type = "button";
@@ -46085,7 +46164,7 @@ ${r2.message}`).join("\n\n");
             var v_user_is_selected = p_options && p_options.focus_last && i2 + 1 == window.newUsersObject.newUsers.length ? " selected " : "";
             v_user_list_html += "<option class='bg-warning' value='" + v_user_item_index + "' " + v_user_is_selected + ">" + v_user_item_name + "</option>";
           }
-          v_user_list_html += "</select><button id='omnidb_utilities_menu_btn_new_user' type='button' class='btn omnidb__theme__btn--primary ms-2'><i class='fas fa-user-plus'></i><span class='ms-2'>" + t$1("users.add_new_user") + "</span></button></div><div id='omnidb_user_content' class='row'>" + v_users_update_html + "</div><div class='text-center'><button type='button' id='div_save_users' class='btn btn-success ms-1' style='visibility: hidden;'>" + t$1("common.save") + "</button></div><button type='submit' disabled style='display: none' aria-hidden='true'></button></div>";
+          v_user_list_html += "</select><button id='omnidb_utilities_menu_btn_new_user' type='button' class='btn omnidb__theme__btn--primary ms-2'><i class='fas fa-user-plus'></i><span class='ms-2'>" + t$1("users.add_new_user") + "</span></button></div><div id='omnidb_invite_box' class='mb-3'></div><div id='omnidb_user_content' class='row'>" + v_users_update_html + "</div><div class='text-center'><button type='button' id='div_save_users' class='btn btn-success ms-1' style='visibility: hidden;'>" + t$1("common.save") + "</button></div><button type='submit' disabled style='display: none' aria-hidden='true'></button></div>";
           v_user_list_element.innerHTML = v_user_list_html;
           document.getElementById("div_users")?.classList.add("isActive");
           window.scrollTo(0, 0);
@@ -46106,6 +46185,11 @@ ${r2.message}`).join("\n\n");
           document.getElementById("div_save_users").addEventListener(
             "click",
             () => saveUsers()
+          );
+          renderInviteBox(
+            /** @type {HTMLElement} */
+            document.getElementById("omnidb_invite_box"),
+            () => listUsers(true)
           );
           if (p_options) {
             if (p_options.focus_last) {

@@ -212,6 +212,9 @@ func migrateAppDB(db *sql.DB) error {
 	if _, err := db.Exec(passkeyTableDDL); err != nil {
 		return fmt.Errorf("create OmniDB_app_passkey: %w", err)
 	}
+	if _, err := db.Exec(inviteTableDDL); err != nil {
+		return fmt.Errorf("create OmniDB_app_invite: %w", err)
+	}
 	var hasPasskeyRequired string
 	err = db.QueryRow(`select name from pragma_table_info('OmniDB_app_userdetails') where name = 'passkey_required'`).Scan(&hasPasskeyRequired)
 	if err == sql.ErrNoRows {

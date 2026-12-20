@@ -568,6 +568,7 @@ func run() error {
 	mux.Handle("/sign_in/", handleSignIn(upstream))
 	mux.Handle("/logout/", handleLogout())
 	registerPasskeyRoutes(mux, upstream)
+	registerInviteRoutes(mux, upstream)
 
 	// Fáze 8b: native /workspace/ page render + root "/" (check_session) +
 	// check_session_message — see workspace_page.go.

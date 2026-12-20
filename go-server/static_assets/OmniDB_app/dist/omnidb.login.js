@@ -14,7 +14,10 @@
     window.v_i18n = cfg.i18n;
   }
   function interpolate(s, vars) {
-    return s;
+    if (!vars) return s;
+    return s.replace(/\{(\w+)\}/g, function(whole, name) {
+      return Object.prototype.hasOwnProperty.call(vars, name) ? String(vars[name]) : whole;
+    });
   }
   function t(key, vars) {
     var dict = typeof v_i18n !== "undefined" ? v_i18n : null;
@@ -23,7 +26,7 @@
       console.warn('i18n: missing translation key "' + key + '"');
       template = key;
     }
-    return interpolate(template);
+    return interpolate(template, vars);
   }
   function applyStaticI18n() {
     if (typeof v_language !== "undefined" && v_language) {
@@ -430,8 +433,42 @@
   function passkeysSupported() {
     return typeof window.PublicKeyCredential !== "undefined" && !!navigator.credentials;
   }
+  function passkeysUsable() {
+    return passkeysSupported() && window.isSecureContext;
+  }
   function decodeDescriptors(descriptors) {
     return (descriptors || []).map((d) => ({ ...d, id: b64urlToBuffer(d.id) }));
+  }
+  async function createCredential(options) {
+    const pk = options.publicKey;
+    const cred = (
+      /** @type {PublicKeyCredential | null} */
+      await navigator.credentials.create({
+        publicKey: {
+          ...pk,
+          challenge: b64urlToBuffer(pk.challenge),
+          user: { ...pk.user, id: b64urlToBuffer(pk.user.id) },
+          excludeCredentials: decodeDescriptors(pk.excludeCredentials)
+        }
+      })
+    );
+    if (!cred) throw new Error("no credential");
+    const resp = (
+      /** @type {AuthenticatorAttestationResponse} */
+      cred.response
+    );
+    return {
+      id: cred.id,
+      rawId: bufferToB64url(cred.rawId),
+      type: cred.type,
+      authenticatorAttachment: cred.authenticatorAttachment || void 0,
+      clientExtensionResults: cred.getClientExtensionResults(),
+      response: {
+        clientDataJSON: bufferToB64url(resp.clientDataJSON),
+        attestationObject: bufferToB64url(resp.attestationObject),
+        transports: resp.getTransports ? resp.getTransports() : []
+      }
+    };
   }
   async function getAssertion(options, opts = {}) {
     const pk = options.publicKey;
@@ -541,6 +578,78 @@
       conditional ? quiet : false
     );
   }
+  function startInvite(token) {
+    execAjax$1(
+      "/invite/info",
+      JSON.stringify({ token }),
+      (info) => {
+        for (const el2 of document.querySelectorAll(".omnidb__login__input-wrapper, #bt_sign_in, #bt_passkey_sign_in")) {
+          el2.style.display = "none";
+        }
+        const block = (
+          /** @type {HTMLElement} */
+          document.getElementById("invite_block")
+        );
+        block.style.display = "";
+        const text = (
+          /** @type {HTMLElement} */
+          document.getElementById("invite_text")
+        );
+        text.textContent = t("login.invite_welcome", { name: info.v_data.username });
+        const button = (
+          /** @type {HTMLButtonElement} */
+          document.getElementById("bt_invite_register")
+        );
+        if (!passkeysUsable()) {
+          const hint = (
+            /** @type {HTMLElement} */
+            document.getElementById("invite_hint")
+          );
+          hint.textContent = passkeysSupported() ? t("login.invite_https") : t("settings.passkeys.unsupported");
+          hint.style.display = "";
+          button.disabled = true;
+          return;
+        }
+        button.addEventListener("click", () => acceptInvite(token));
+      },
+      (err) => showAlert$1(err.v_data)
+    );
+  }
+  function acceptInvite(token) {
+    execAjax$1(
+      "/invite/register/begin",
+      JSON.stringify({ token }),
+      async (begin) => {
+        let credential;
+        try {
+          credential = await createCredential(begin.v_data.options);
+        } catch (e) {
+          if (!(e instanceof DOMException) || e.name !== "NotAllowedError" && e.name !== "AbortError") {
+            showAlert$1(t("passkey.error.failed"));
+          }
+          return;
+        }
+        execAjax$1(
+          "/invite/register/finish",
+          JSON.stringify({
+            token,
+            session_id: begin.v_data.session_id,
+            name: t("settings.passkeys.default_name"),
+            credential
+          }),
+          (ret) => {
+            if (ret.v_data === 0) openWorkspace();
+            else showAlert$1(t("passkey.error.failed"));
+          },
+          null,
+          "box"
+        );
+      },
+      null,
+      "box",
+      false
+    );
+  }
   async function startConditionalPasskeySignIn() {
     try {
       if (!await PublicKeyCredential.isConditionalMediationAvailable?.()) return;
@@ -592,11 +701,16 @@
     }
     const signInButton = document.getElementById("bt_sign_in");
     if (signInButton) signInButton.addEventListener("click", () => signIn());
+    const inviteToken = new URLSearchParams(window.location.hash.slice(1)).get("invite");
+    if (inviteToken) {
+      window.history.replaceState(null, "", startURL.pathname + startURL.search);
+      startInvite(inviteToken);
+    }
     const passkeyButton = document.getElementById("bt_passkey_sign_in");
     if (passkeyButton && passkeysSupported()) {
       passkeyButton.style.display = "";
       passkeyButton.addEventListener("click", () => passkeySignIn(false));
-      startConditionalPasskeySignIn();
+      if (!inviteToken) startConditionalPasskeySignIn();
     }
     if (v_cancel_button) {
       v_cancel_button.addEventListener("click", cancelAjax);

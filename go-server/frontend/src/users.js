@@ -36,7 +36,7 @@ import { endLoading, execAjax, startLoading } from "./ajax_control_bridge.js";
 import { t } from "./i18n.js";
 import { showConfirm } from "./notification_control.js";
 import { escapeHtml, escapeHtmlAttribute } from "./query.js";
-import { renderUserPasskeys } from "./users_passkeys.js";
+import { renderInviteBox, renderUserPasskeys } from "./users_passkeys.js";
 
 export function newUserConfirm() {
 	execAjax(
@@ -357,6 +357,7 @@ export function getUsers(p_options = false) {
 					t("users.add_new_user") +
 					"</span></button>" +
 					"</div>" +
+					"<div id='omnidb_invite_box' class='mb-3'></div>" +
 					"<div id='omnidb_user_content' class='row'>" +
 					v_users_update_html +
 					"</div>" +
@@ -391,6 +392,9 @@ export function getUsers(p_options = false) {
 				);
 				/** @type {HTMLElement} */ (document.getElementById("div_save_users")).addEventListener("click", () =>
 					saveUsers(),
+				);
+				renderInviteBox(/** @type {HTMLElement} */ (document.getElementById("omnidb_invite_box")), () =>
+					listUsers(true),
 				);
 
 				if (p_options) {

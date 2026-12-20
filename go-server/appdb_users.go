@@ -152,6 +152,7 @@ func deleteUserCascade(db *sql.DB, userID int64) error {
 		`delete from OmniDB_app_notifychannel where user_id = ? or connection_id in (select id from OmniDB_app_connection where user_id = ?1)`,
 		`delete from OmniDB_app_uipref where user_id = ?`,
 		`delete from OmniDB_app_passkey where user_id = ?`,
+		`delete from OmniDB_app_invite where user_id = ?`,
 		`delete from OmniDB_app_connection where user_id = ?`,
 		`delete from OmniDB_app_groupconnection where group_id in (select id from OmniDB_app_group where user_id = ?)`,
 		`delete from OmniDB_app_group where user_id = ?`,
