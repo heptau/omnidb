@@ -146,6 +146,12 @@
 		<main>
 		<h1>What&#39;s New</h1>
 <p>What changed in each OmniDB release. For every detail see the <a href="https://github.com/heptau/omnidb/blob/master/CHANGELOG.md" target="_blank" rel="noopener">full list of changes on GitHub</a>. <a class="wn-rss" href="whats_new.xml" type="application/rss+xml">RSS feed</a></p>
+<h2 id="v5.7.0">OmniDB 5.7.0 <time datetime="2026-12-21" class="wn-date">2026-12-21</time></h2>
+<ul class="whats-new">
+<li><span class="wn-icon" aria-hidden="true">🔑</span><strong>Sign in with a passkey</strong>: <code>omnidb-server</code> supports passkeys (WebAuthn): sign in with fingerprint, face or a security key, without typing a user name or password. Add passkeys under Settings &gt; Passkeys; once a user has one, password sign-in is refused for them until an administrator turns <strong>Require passkey</strong> off. Passkeys work in iCloud Keychain, Google Password Manager, 1Password and hardware keys. Behind a reverse proxy pass <code>X-Forwarded-Host</code> or set <code>--public-url</code>.</li>
+<li><span class="wn-icon" aria-hidden="true">✉️</span><strong>Invite users with a link</strong>: In Manage Users an administrator can create an account with no password and send a single-use invitation link (valid 7 days). The invited user opens it, creates a passkey and is signed in. The same works for an existing user who lost their passkey, and <code>omnidb-server --reset-passkeys &lt;user&gt;</code> is the recovery option for a locked-out administrator.</li>
+<li><span class="wn-icon" aria-hidden="true">📰</span><strong>What&#39;s New, comparison and About pages</strong>: The website has a What's New page with an RSS feed in every language, plus a new <strong>Compare with Other Tools</strong> page and an <strong>About the Project</strong> page.</li>
+</ul>
 <h2 id="v5.6.2">OmniDB 5.6.2 <time datetime="2026-12-19" class="wn-date">2026-12-19</time></h2>
 <ul class="whats-new">
 <li><span class="wn-icon" aria-hidden="true">🪟</span><strong>No console window on Windows</strong>: <code>omnidb-server</code> no longer opens in a visible console window. Closing that window used to kill the server while the app stayed open with “server not running”.</li>

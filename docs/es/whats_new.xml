@@ -5,9 +5,14 @@
 <link>https://www.omnidb.net/es/whats_new.html</link>
 <description>Novedades de las versiones de OmniDB. Suscríbase copiando la dirección de este canal en su lector RSS.</description>
 <language>es</language>
-<lastBuildDate>Sat, 19 Dec 2026 00:00:00 +0000</lastBuildDate>
+<lastBuildDate>Mon, 21 Dec 2026 00:00:00 +0000</lastBuildDate>
 <image><url>https://www.omnidb.net/assets/omnidb_logo.png</url><title>OmniDB</title><link>https://www.omnidb.net/es/whats_new.html</link></image>
 <atom:link href="https://www.omnidb.net/es/whats_new.xml" rel="self" type="application/rss+xml"/>
+<item><title>OmniDB 5.7.0</title><link>https://www.omnidb.net/es/whats_new.html#v5.7.0</link><guid isPermaLink="false">omnidb-5.7.0</guid><pubDate>Mon, 21 Dec 2026 00:00:00 +0000</pubDate><description><![CDATA[<ul>
+<li>🔑 <strong>Inicio de sesión con passkey</strong>: <code>omnidb-server</code> admite passkeys (WebAuthn): inicie sesión con huella, rostro o una llave de seguridad, sin escribir usuario ni contraseña. Añada passkeys en Ajustes &gt; Passkeys; cuando un usuario tiene una, se rechaza su inicio con contraseña hasta que un administrador desactive <strong>Exigir passkey</strong>. Funciona con Llavero de iCloud, Gestor de contraseñas de Google, 1Password y llaves físicas. Tras un proxy inverso, pase <code>X-Forwarded-Host</code> o use <code>--public-url</code>.</li>
+<li>✉️ <strong>Invitar a usuarios con un enlace</strong>: En Gestionar usuarios, un administrador puede crear una cuenta sin contraseña y enviar un enlace de invitación de un solo uso (válido 7 días). El usuario invitado lo abre, crea una passkey y queda conectado. Lo mismo sirve para quien perdió su passkey, y para un administrador bloqueado existe <code>omnidb-server --reset-passkeys &lt;usuario&gt;</code>.</li>
+<li>📰 <strong>Novedades, comparativa y Acerca del proyecto</strong>: El sitio web tiene una página de Novedades con feed RSS en cada idioma, y nuevas páginas <strong>Comparación con otras herramientas</strong> y <strong>Acerca del proyecto</strong>.</li>
+</ul>]]></description></item>
 <item><title>OmniDB 5.6.2</title><link>https://www.omnidb.net/es/whats_new.html#v5.6.2</link><guid isPermaLink="false">omnidb-5.6.2</guid><pubDate>Sat, 19 Dec 2026 00:00:00 +0000</pubDate><description><![CDATA[<ul>
 <li>🪟 <strong>Sin ventana de consola en Windows</strong>: <code>omnidb-server</code> ya no se abre en una ventana de consola visible. Cerrarla antes detenía el servidor mientras la aplicación seguía abierta con el aviso «el servidor no está en ejecución».</li>
 <li>🎨 <strong>Icono redondeado en Windows</strong>: El icono de la aplicación y del instalador en Windows tiene ahora esquinas redondeadas sobre fondo transparente, como el de macOS.</li>

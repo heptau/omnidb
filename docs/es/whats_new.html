@@ -146,6 +146,12 @@
 		<main>
 		<h1>Novedades</h1>
 <p>Qué cambió en cada versión de OmniDB. Todos los detalles están en la <a href="https://github.com/heptau/omnidb/blob/master/CHANGELOG.md" target="_blank" rel="noopener">lista completa de cambios en GitHub</a>. <a class="wn-rss" href="whats_new.xml" type="application/rss+xml">Canal RSS</a></p>
+<h2 id="v5.7.0">OmniDB 5.7.0 <time datetime="2026-12-21" class="wn-date">2026-12-21</time></h2>
+<ul class="whats-new">
+<li><span class="wn-icon" aria-hidden="true">🔑</span><strong>Inicio de sesión con passkey</strong>: <code>omnidb-server</code> admite passkeys (WebAuthn): inicie sesión con huella, rostro o una llave de seguridad, sin escribir usuario ni contraseña. Añada passkeys en Ajustes &gt; Passkeys; cuando un usuario tiene una, se rechaza su inicio con contraseña hasta que un administrador desactive <strong>Exigir passkey</strong>. Funciona con Llavero de iCloud, Gestor de contraseñas de Google, 1Password y llaves físicas. Tras un proxy inverso, pase <code>X-Forwarded-Host</code> o use <code>--public-url</code>.</li>
+<li><span class="wn-icon" aria-hidden="true">✉️</span><strong>Invitar a usuarios con un enlace</strong>: En Gestionar usuarios, un administrador puede crear una cuenta sin contraseña y enviar un enlace de invitación de un solo uso (válido 7 días). El usuario invitado lo abre, crea una passkey y queda conectado. Lo mismo sirve para quien perdió su passkey, y para un administrador bloqueado existe <code>omnidb-server --reset-passkeys &lt;usuario&gt;</code>.</li>
+<li><span class="wn-icon" aria-hidden="true">📰</span><strong>Novedades, comparativa y Acerca del proyecto</strong>: El sitio web tiene una página de Novedades con feed RSS en cada idioma, y nuevas páginas <strong>Comparación con otras herramientas</strong> y <strong>Acerca del proyecto</strong>.</li>
+</ul>
 <h2 id="v5.6.2">OmniDB 5.6.2 <time datetime="2026-12-19" class="wn-date">2026-12-19</time></h2>
 <ul class="whats-new">
 <li><span class="wn-icon" aria-hidden="true">🪟</span><strong>Sin ventana de consola en Windows</strong>: <code>omnidb-server</code> ya no se abre en una ventana de consola visible. Cerrarla antes detenía el servidor mientras la aplicación seguía abierta con el aviso «el servidor no está en ejecución».</li>

@@ -146,6 +146,12 @@
 		<main>
 		<h1>Nouveautés</h1>
 <p>Ce qui a changé dans chaque version d’OmniDB. Tous les détails figurent dans la <a href="https://github.com/heptau/omnidb/blob/master/CHANGELOG.md" target="_blank" rel="noopener">liste complète des changements sur GitHub</a>. <a class="wn-rss" href="whats_new.xml" type="application/rss+xml">Flux RSS</a></p>
+<h2 id="v5.7.0">OmniDB 5.7.0 <time datetime="2026-12-21" class="wn-date">2026-12-21</time></h2>
+<ul class="whats-new">
+<li><span class="wn-icon" aria-hidden="true">🔑</span><strong>Connexion avec une passkey</strong>: <code>omnidb-server</code> prend en charge les passkeys (WebAuthn) : connectez-vous par empreinte, visage ou clé de sécurité, sans saisir d’identifiant ni de mot de passe. Ajoutez-les dans Réglages &gt; Passkeys ; dès qu’un utilisateur en a une, sa connexion par mot de passe est refusée tant qu’un administrateur n’a pas désactivé <strong>Exiger une passkey</strong>. Compatible avec le Trousseau iCloud, le gestionnaire de mots de passe Google, 1Password et les clés matérielles. Derrière un proxy inverse, transmettez <code>X-Forwarded-Host</code> ou définissez <code>--public-url</code>.</li>
+<li><span class="wn-icon" aria-hidden="true">✉️</span><strong>Inviter des utilisateurs par lien</strong>: Dans Gérer les utilisateurs, un administrateur peut créer un compte sans mot de passe et envoyer un lien d’invitation à usage unique (valable 7 jours). L’invité l’ouvre, crée une passkey et est connecté. Cela fonctionne aussi pour un utilisateur ayant perdu sa passkey, et <code>omnidb-server --reset-passkeys &lt;utilisateur&gt;</code> permet de récupérer un administrateur verrouillé.</li>
+<li><span class="wn-icon" aria-hidden="true">📰</span><strong>Nouveautés, comparatif et À propos</strong>: Le site propose une page Nouveautés avec un flux RSS dans chaque langue, ainsi que de nouvelles pages <strong>Comparaison avec d’autres outils</strong> et <strong>À propos du projet</strong>.</li>
+</ul>
 <h2 id="v5.6.2">OmniDB 5.6.2 <time datetime="2026-12-19" class="wn-date">2026-12-19</time></h2>
 <ul class="whats-new">
 <li><span class="wn-icon" aria-hidden="true">🪟</span><strong>Plus de fenêtre de console sous Windows</strong>: <code>omnidb-server</code> ne s’ouvre plus dans une fenêtre de console visible. La fermer arrêtait auparavant le serveur alors que l’application restait ouverte avec « serveur non démarré ».</li>

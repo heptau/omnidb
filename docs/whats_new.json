@@ -2,6 +2,48 @@
 	"_comment": "Source of the What's New pages and RSS feeds (docs/<lang>/whats_new.html + whats_new.xml). Newest release first. Every release needs all seven languages. After editing run: make docs-news (go run scripts/gen_whats_new.go). Item text may contain <code>, <strong> and <a>; it is used verbatim in HTML and RSS.",
 	"releases": [
 		{
+			"version": "5.7.0",
+			"date": "2026-12-21",
+			"items": [
+				{
+					"icon": "🔑",
+					"t": {
+						"en": { "title": "Sign in with a passkey", "text": "<code>omnidb-server</code> supports passkeys (WebAuthn): sign in with fingerprint, face or a security key, without typing a user name or password. Add passkeys under Settings &gt; Passkeys; once a user has one, password sign-in is refused for them until an administrator turns <strong>Require passkey</strong> off. Passkeys work in iCloud Keychain, Google Password Manager, 1Password and hardware keys. Behind a reverse proxy pass <code>X-Forwarded-Host</code> or set <code>--public-url</code>." },
+						"cs": { "title": "Přihlášení pomocí passkey", "text": "<code>omnidb-server</code> podporuje passkey (WebAuthn): přihlaste se otiskem prstu, obličejem nebo bezpečnostním klíčem, bez zadávání jména a hesla. Passkey přidáte v Nastavení &gt; Passkeys; jakmile ho uživatel má, přihlášení heslem se mu odmítne, dokud administrátor nevypne <strong>Vyžadovat passkey</strong>. Funguje s iCloud Keychain, Správcem hesel Google, 1Password i hardwarovými klíči. Za reverzní proxy předávejte <code>X-Forwarded-Host</code> nebo nastavte <code>--public-url</code>." },
+						"de": { "title": "Anmeldung mit Passkey", "text": "<code>omnidb-server</code> unterstützt Passkeys (WebAuthn): Anmeldung per Fingerabdruck, Gesicht oder Sicherheitsschlüssel, ohne Benutzername und Passwort. Passkeys fügen Sie unter Einstellungen &gt; Passkeys hinzu; sobald ein Benutzer einen hat, wird die Passwort-Anmeldung abgelehnt, bis ein Administrator <strong>Passkey erforderlich</strong> ausschaltet. Funktioniert mit iCloud-Schlüsselbund, Google Passwortmanager, 1Password und Hardware-Schlüsseln. Hinter einem Reverse-Proxy <code>X-Forwarded-Host</code> weitergeben oder <code>--public-url</code> setzen." },
+						"es": { "title": "Inicio de sesión con passkey", "text": "<code>omnidb-server</code> admite passkeys (WebAuthn): inicie sesión con huella, rostro o una llave de seguridad, sin escribir usuario ni contraseña. Añada passkeys en Ajustes &gt; Passkeys; cuando un usuario tiene una, se rechaza su inicio con contraseña hasta que un administrador desactive <strong>Exigir passkey</strong>. Funciona con Llavero de iCloud, Gestor de contraseñas de Google, 1Password y llaves físicas. Tras un proxy inverso, pase <code>X-Forwarded-Host</code> o use <code>--public-url</code>." },
+						"fr": { "title": "Connexion avec une passkey", "text": "<code>omnidb-server</code> prend en charge les passkeys (WebAuthn) : connectez-vous par empreinte, visage ou clé de sécurité, sans saisir d’identifiant ni de mot de passe. Ajoutez-les dans Réglages &gt; Passkeys ; dès qu’un utilisateur en a une, sa connexion par mot de passe est refusée tant qu’un administrateur n’a pas désactivé <strong>Exiger une passkey</strong>. Compatible avec le Trousseau iCloud, le gestionnaire de mots de passe Google, 1Password et les clés matérielles. Derrière un proxy inverse, transmettez <code>X-Forwarded-Host</code> ou définissez <code>--public-url</code>." },
+						"it": { "title": "Accesso con passkey", "text": "<code>omnidb-server</code> supporta le passkey (WebAuthn): accedi con impronta, volto o chiave di sicurezza, senza digitare nome utente e password. Aggiungi le passkey in Impostazioni &gt; Passkey; quando un utente ne ha una, l’accesso con password viene rifiutato finché un amministratore non disattiva <strong>Richiedi passkey</strong>. Funziona con Portachiavi iCloud, Gestore password di Google, 1Password e chiavi hardware. Dietro un reverse proxy inoltra <code>X-Forwarded-Host</code> o imposta <code>--public-url</code>." },
+						"pt": { "title": "Início de sessão com passkey", "text": "O <code>omnidb-server</code> suporta passkeys (WebAuthn): inicie sessão com impressão digital, rosto ou chave de segurança, sem escrever utilizador nem palavra-passe. Adicione passkeys em Definições &gt; Passkeys; quando um utilizador tem uma, o início de sessão com palavra-passe é recusado até um administrador desativar <strong>Exigir passkey</strong>. Funciona com o Porta-chaves do iCloud, o Gestor de Palavras-passe da Google, o 1Password e chaves físicas. Atrás de um proxy inverso, passe <code>X-Forwarded-Host</code> ou defina <code>--public-url</code>." }
+					}
+				},
+				{
+					"icon": "✉️",
+					"t": {
+						"en": { "title": "Invite users with a link", "text": "In Manage Users an administrator can create an account with no password and send a single-use invitation link (valid 7 days). The invited user opens it, creates a passkey and is signed in. The same works for an existing user who lost their passkey, and <code>omnidb-server --reset-passkeys &lt;user&gt;</code> is the recovery option for a locked-out administrator." },
+						"cs": { "title": "Pozvání uživatelů odkazem", "text": "V části Správa uživatelů může administrátor vytvořit účet bez hesla a poslat jednorázový odkaz s pozvánkou (platí 7 dní). Pozvaný uživatel jej otevře, vytvoří si passkey a je přihlášen. Totéž funguje u stávajícího uživatele, který o passkey přišel, a pro zamčeného administrátora slouží k obnově <code>omnidb-server --reset-passkeys &lt;uživatel&gt;</code>." },
+						"de": { "title": "Benutzer per Link einladen", "text": "In der Benutzerverwaltung kann ein Administrator ein Konto ohne Passwort anlegen und einen einmaligen Einladungslink senden (7 Tage gültig). Der eingeladene Benutzer öffnet ihn, erstellt einen Passkey und ist angemeldet. Dasselbe funktioniert für Benutzer, die ihren Passkey verloren haben; für einen ausgesperrten Administrator gibt es <code>omnidb-server --reset-passkeys &lt;Benutzer&gt;</code>." },
+						"es": { "title": "Invitar a usuarios con un enlace", "text": "En Gestionar usuarios, un administrador puede crear una cuenta sin contraseña y enviar un enlace de invitación de un solo uso (válido 7 días). El usuario invitado lo abre, crea una passkey y queda conectado. Lo mismo sirve para quien perdió su passkey, y para un administrador bloqueado existe <code>omnidb-server --reset-passkeys &lt;usuario&gt;</code>." },
+						"fr": { "title": "Inviter des utilisateurs par lien", "text": "Dans Gérer les utilisateurs, un administrateur peut créer un compte sans mot de passe et envoyer un lien d’invitation à usage unique (valable 7 jours). L’invité l’ouvre, crée une passkey et est connecté. Cela fonctionne aussi pour un utilisateur ayant perdu sa passkey, et <code>omnidb-server --reset-passkeys &lt;utilisateur&gt;</code> permet de récupérer un administrateur verrouillé." },
+						"it": { "title": "Invita gli utenti con un link", "text": "In Gestione utenti un amministratore può creare un account senza password e inviare un link d’invito monouso (valido 7 giorni). L’utente invitato lo apre, crea una passkey ed è connesso. Lo stesso vale per chi ha perso la passkey, e per un amministratore bloccato c’è <code>omnidb-server --reset-passkeys &lt;utente&gt;</code>." },
+						"pt": { "title": "Convidar utilizadores com uma ligação", "text": "Em Gerir utilizadores, um administrador pode criar uma conta sem palavra-passe e enviar uma ligação de convite de utilização única (válida 7 dias). O utilizador convidado abre-a, cria uma passkey e fica com sessão iniciada. O mesmo serve para quem perdeu a passkey, e para um administrador bloqueado existe <code>omnidb-server --reset-passkeys &lt;utilizador&gt;</code>." }
+					}
+				},
+				{
+					"icon": "📰",
+					"t": {
+						"en": { "title": "What's New, comparison and About pages", "text": "The website has a What's New page with an RSS feed in every language, plus a new <strong>Compare with Other Tools</strong> page and an <strong>About the Project</strong> page." },
+						"cs": { "title": "Novinky, srovnání a O projektu", "text": "Web má stránku Novinky s RSS kanálem v každém jazyce a nové stránky <strong>Srovnání s jinými nástroji</strong> a <strong>O projektu</strong>." },
+						"de": { "title": "Neuigkeiten, Vergleich und Über das Projekt", "text": "Die Website hat eine Seite „Neuigkeiten“ mit RSS-Feed in jeder Sprache sowie neue Seiten <strong>Vergleich mit anderen Tools</strong> und <strong>Über das Projekt</strong>." },
+						"es": { "title": "Novedades, comparativa y Acerca del proyecto", "text": "El sitio web tiene una página de Novedades con feed RSS en cada idioma, y nuevas páginas <strong>Comparación con otras herramientas</strong> y <strong>Acerca del proyecto</strong>." },
+						"fr": { "title": "Nouveautés, comparatif et À propos", "text": "Le site propose une page Nouveautés avec un flux RSS dans chaque langue, ainsi que de nouvelles pages <strong>Comparaison avec d’autres outils</strong> et <strong>À propos du projet</strong>." },
+						"it": { "title": "Novità, confronto e Informazioni sul progetto", "text": "Il sito ha una pagina Novità con feed RSS in ogni lingua, più le nuove pagine <strong>Confronto con altri strumenti</strong> e <strong>Informazioni sul progetto</strong>." },
+						"pt": { "title": "Novidades, comparação e Sobre o projeto", "text": "O site tem uma página de Novidades com feed RSS em cada idioma, e novas páginas <strong>Comparação com outras ferramentas</strong> e <strong>Sobre o projeto</strong>." }
+					}
+				}
+			]
+		},
+		{
 			"version": "5.6.2",
 			"date": "2026-12-19",
 			"items": [
