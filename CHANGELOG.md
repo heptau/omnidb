@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.7.0] - 2026-12-21
+
 ### Added
 
 - **Passkey (WebAuthn) sign-in for `omnidb-server`** The login page gets a "Sign in with a passkey" button and offers passkeys in the username field's autofill; Settings > Passkeys lists, adds and removes your passkeys, and a user without one is offered to add one after signing in, and Manage Users shows each user's passkey count with a "Require passkey" switch and "Remove all passkeys". Endpoints under `/passkey/`
