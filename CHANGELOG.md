@@ -41,6 +41,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Docs: the "Home" page sidebar had no link to "What's New" (all seven languages); added it, and fixed the garbled French/Italian "What's New" nav label (`NouveautÃ©s`, `NovitÃ`) on every page.
 - A brand-new app database now also gets the tables later versions added (UI preferences, scheduled queries, ...)
   on its first start instead of only after a restart: the fresh-install path now runs the incremental migrations too.
 - Windows: `omnidb-server` no longer opens in a visible console window (closing it killed the server while the GUI stayed open with "server not running"); the shell starts it hidden (`CREATE_NO_WINDOW`).
