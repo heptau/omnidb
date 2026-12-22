@@ -2,6 +2,111 @@
 	"_comment": "Source of the What's New pages and RSS feeds (docs/<lang>/whats_new.html + whats_new.xml). Newest release first. Every release needs all seven languages. After editing run: make docs-news (go run scripts/gen_whats_new.go). Item text may contain <code>, <strong> and <a>; it is used verbatim in HTML and RSS.",
 	"releases": [
 		{
+			"version": "5.7.1",
+			"date": "2026-12-22",
+			"items": [
+				{
+					"icon": "🔒",
+					"t": {
+						"en": {
+							"title": "Stronger security",
+							"text": "Read-only connections can no longer be tricked into writing, monitoring units refuse statements that change data, and sign-in protection works better behind a reverse proxy. We recommend updating."
+						},
+						"cs": {
+							"title": "Vyšší bezpečnost",
+							"text": "Připojení jen pro čtení už nelze obejít a zapsat do databáze, monitorovací jednotky odmítnou příkazy měnící data a ochrana přihlášení lépe funguje za reverzní proxy. Aktualizaci doporučujeme."
+						},
+						"de": {
+							"title": "Mehr Sicherheit",
+							"text": "Schreibgeschützte Verbindungen lassen sich nicht mehr zum Schreiben überlisten, Monitoring-Einheiten lehnen datenändernde Anweisungen ab, und der Anmeldeschutz funktioniert hinter einem Reverse-Proxy besser. Wir empfehlen das Update."
+						},
+						"es": {
+							"title": "Más seguridad",
+							"text": "Las conexiones de solo lectura ya no pueden engañarse para escribir, las unidades de monitorización rechazan sentencias que modifican datos y la protección del inicio de sesión funciona mejor tras un proxy inverso. Recomendamos actualizar."
+						},
+						"fr": {
+							"title": "Sécurité renforcée",
+							"text": "Les connexions en lecture seule ne peuvent plus être détournées pour écrire, les unités de supervision refusent les instructions qui modifient des données et la protection de la connexion fonctionne mieux derrière un proxy inverse. Nous recommandons la mise à jour."
+						},
+						"it": {
+							"title": "Sicurezza rafforzata",
+							"text": "Le connessioni in sola lettura non possono più essere aggirate per scrivere, le unità di monitoraggio rifiutano le istruzioni che modificano i dati e la protezione dell’accesso funziona meglio dietro un reverse proxy. Consigliamo di aggiornare."
+						},
+						"pt": {
+							"title": "Mais segurança",
+							"text": "As ligações só de leitura já não podem ser contornadas para escrever, as unidades de monitorização recusam instruções que alteram dados e a proteção do início de sessão funciona melhor atrás de um proxy inverso. Recomendamos atualizar."
+						}
+					}
+				},
+				{
+					"icon": "✏️",
+					"t": {
+						"en": {
+							"title": "More reliable data editing",
+							"text": "A failed save in Edit Data now shows the error and keeps your changes. New rows can leave generated and default columns empty, and you can edit them right away. After switching databases in a tab, tools such as import, dump, compare and search use the selected one."
+						},
+						"cs": {
+							"title": "Spolehlivější úpravy dat",
+							"text": "Neúspěšné uložení v Upravit data teď zobrazí chybu a změny ponechá. U nových řádků lze nechat generované sloupce a sloupce s výchozí hodnotou prázdné a řádky hned upravovat. Po přepnutí databáze v záložce pracují import, dump, porovnání i hledání s tou vybranou."
+						},
+						"de": {
+							"title": "Zuverlässigere Datenbearbeitung",
+							"text": "Ein fehlgeschlagenes Speichern beim Bearbeiten von Daten zeigt jetzt den Fehler und behält Ihre Änderungen. Neue Zeilen können generierte Spalten und Spalten mit Standardwert leer lassen und sofort bearbeitet werden. Nach einem Datenbankwechsel im Tab verwenden Import, Dump, Vergleich und Suche die gewählte Datenbank."
+						},
+						"es": {
+							"title": "Edición de datos más fiable",
+							"text": "Si falla el guardado al editar datos, ahora se muestra el error y se conservan los cambios. Las filas nuevas pueden dejar vacías las columnas generadas o con valor predeterminado y editarse enseguida. Al cambiar de base de datos en una pestaña, la importación, el volcado, la comparación y la búsqueda usan la seleccionada."
+						},
+						"fr": {
+							"title": "Édition des données plus fiable",
+							"text": "Un enregistrement qui échoue lors de l’édition des données affiche désormais l’erreur et conserve vos modifications. Les nouvelles lignes peuvent laisser vides les colonnes générées ou à valeur par défaut et être modifiées aussitôt. Après un changement de base dans un onglet, l’import, le dump, la comparaison et la recherche utilisent la base choisie."
+						},
+						"it": {
+							"title": "Modifica dei dati più affidabile",
+							"text": "Se il salvataggio nella modifica dei dati fallisce, ora viene mostrato l’errore e le modifiche restano. Le nuove righe possono lasciare vuote le colonne generate o con valore predefinito e sono subito modificabili. Dopo aver cambiato database in una scheda, importazione, dump, confronto e ricerca usano quello selezionato."
+						},
+						"pt": {
+							"title": "Edição de dados mais fiável",
+							"text": "Quando a gravação na edição de dados falha, o erro é agora mostrado e as alterações são mantidas. As linhas novas podem deixar vazias as colunas geradas ou com valor predefinido e ser editadas de imediato. Depois de mudar de base de dados num separador, a importação, o dump, a comparação e a pesquisa usam a selecionada."
+						}
+					}
+				},
+				{
+					"icon": "🔁",
+					"t": {
+						"en": {
+							"title": "Import, export and compare fixes",
+							"text": "Dumps, SQL export and data compare handle binary values, reserved column names and generated columns correctly. Schema compare sees more types and lengths, and importing keeps large numbers exact and refuses files that would be damaged."
+						},
+						"cs": {
+							"title": "Opravy importu, exportu a porovnání",
+							"text": "Dumpy, SQL export a porovnání dat správně zacházejí s binárními hodnotami, rezervovanými názvy sloupců i generovanými sloupci. Porovnání schémat vidí více typů a délek a import zachová velká čísla přesně a odmítne soubory, které by poškodil."
+						},
+						"de": {
+							"title": "Korrekturen bei Import, Export und Vergleich",
+							"text": "Dumps, SQL-Export und Datenvergleich behandeln Binärwerte, reservierte Spaltennamen und generierte Spalten korrekt. Der Schemavergleich erkennt mehr Typen und Längen, und der Import übernimmt große Zahlen exakt und lehnt Dateien ab, die beschädigt würden."
+						},
+						"es": {
+							"title": "Correcciones de importación, exportación y comparación",
+							"text": "Los volcados, la exportación SQL y la comparación de datos tratan correctamente los valores binarios, los nombres de columna reservados y las columnas generadas. La comparación de esquemas detecta más tipos y longitudes, y la importación mantiene exactos los números grandes y rechaza los archivos que dañaría."
+						},
+						"fr": {
+							"title": "Correctifs d’import, d’export et de comparaison",
+							"text": "Les dumps, l’export SQL et la comparaison de données gèrent correctement les valeurs binaires, les noms de colonnes réservés et les colonnes générées. La comparaison de schémas voit davantage de types et de longueurs, et l’import conserve les grands nombres à l’identique et refuse les fichiers qu’il abîmerait."
+						},
+						"it": {
+							"title": "Correzioni a importazione, esportazione e confronto",
+							"text": "Dump, esportazione SQL e confronto dati gestiscono correttamente valori binari, nomi di colonna riservati e colonne generate. Il confronto degli schemi rileva più tipi e lunghezze, e l’importazione mantiene esatti i numeri grandi e rifiuta i file che danneggerebbe."
+						},
+						"pt": {
+							"title": "Correções na importação, exportação e comparação",
+							"text": "Os dumps, a exportação SQL e a comparação de dados tratam corretamente valores binários, nomes de coluna reservados e colunas geradas. A comparação de esquemas reconhece mais tipos e comprimentos, e a importação mantém exatos os números grandes e recusa ficheiros que danificaria."
+						}
+					}
+				}
+			]
+		},
+		{
 			"version": "5.7.0",
 			"date": "2026-12-21",
 			"items": [

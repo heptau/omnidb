@@ -5,9 +5,14 @@
 <link>https://www.omnidb.net/de/whats_new.html</link>
 <description>Neuigkeiten in OmniDB-Versionen. Abonnieren Sie, indem Sie die Adresse dieses Feeds in Ihren RSS-Reader kopieren.</description>
 <language>de</language>
-<lastBuildDate>Mon, 21 Dec 2026 00:00:00 +0000</lastBuildDate>
+<lastBuildDate>Tue, 22 Dec 2026 00:00:00 +0000</lastBuildDate>
 <image><url>https://www.omnidb.net/assets/omnidb_logo.png</url><title>OmniDB</title><link>https://www.omnidb.net/de/whats_new.html</link></image>
 <atom:link href="https://www.omnidb.net/de/whats_new.xml" rel="self" type="application/rss+xml"/>
+<item><title>OmniDB 5.7.1</title><link>https://www.omnidb.net/de/whats_new.html#v5.7.1</link><guid isPermaLink="false">omnidb-5.7.1</guid><pubDate>Tue, 22 Dec 2026 00:00:00 +0000</pubDate><description><![CDATA[<ul>
+<li>🔒 <strong>Mehr Sicherheit</strong>: Schreibgeschützte Verbindungen lassen sich nicht mehr zum Schreiben überlisten, Monitoring-Einheiten lehnen datenändernde Anweisungen ab, und der Anmeldeschutz funktioniert hinter einem Reverse-Proxy besser. Wir empfehlen das Update.</li>
+<li>✏️ <strong>Zuverlässigere Datenbearbeitung</strong>: Ein fehlgeschlagenes Speichern beim Bearbeiten von Daten zeigt jetzt den Fehler und behält Ihre Änderungen. Neue Zeilen können generierte Spalten und Spalten mit Standardwert leer lassen und sofort bearbeitet werden. Nach einem Datenbankwechsel im Tab verwenden Import, Dump, Vergleich und Suche die gewählte Datenbank.</li>
+<li>🔁 <strong>Korrekturen bei Import, Export und Vergleich</strong>: Dumps, SQL-Export und Datenvergleich behandeln Binärwerte, reservierte Spaltennamen und generierte Spalten korrekt. Der Schemavergleich erkennt mehr Typen und Längen, und der Import übernimmt große Zahlen exakt und lehnt Dateien ab, die beschädigt würden.</li>
+</ul>]]></description></item>
 <item><title>OmniDB 5.7.0</title><link>https://www.omnidb.net/de/whats_new.html#v5.7.0</link><guid isPermaLink="false">omnidb-5.7.0</guid><pubDate>Mon, 21 Dec 2026 00:00:00 +0000</pubDate><description><![CDATA[<ul>
 <li>🔑 <strong>Anmeldung mit Passkey</strong>: <code>omnidb-server</code> unterstützt Passkeys (WebAuthn): Anmeldung per Fingerabdruck, Gesicht oder Sicherheitsschlüssel, ohne Benutzername und Passwort. Passkeys fügen Sie unter Einstellungen &gt; Passkeys hinzu; sobald ein Benutzer einen hat, wird die Passwort-Anmeldung abgelehnt, bis ein Administrator <strong>Passkey erforderlich</strong> ausschaltet. Funktioniert mit iCloud-Schlüsselbund, Google Passwortmanager, 1Password und Hardware-Schlüsseln. Hinter einem Reverse-Proxy <code>X-Forwarded-Host</code> weitergeben oder <code>--public-url</code> setzen.</li>
 <li>✉️ <strong>Benutzer per Link einladen</strong>: In der Benutzerverwaltung kann ein Administrator ein Konto ohne Passwort anlegen und einen einmaligen Einladungslink senden (7 Tage gültig). Der eingeladene Benutzer öffnet ihn, erstellt einen Passkey und ist angemeldet. Dasselbe funktioniert für Benutzer, die ihren Passkey verloren haben; für einen ausgesperrten Administrator gibt es <code>omnidb-server --reset-passkeys &lt;Benutzer&gt;</code>.</li>

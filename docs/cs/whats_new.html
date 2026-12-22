@@ -146,6 +146,12 @@
 		<main>
 		<h1>Novinky</h1>
 <p>Co se změnilo v jednotlivých verzích OmniDB. Všechny podrobnosti najdete v <a href="https://github.com/heptau/omnidb/blob/master/CHANGELOG.md" target="_blank" rel="noopener">úplném seznamu změn na GitHubu</a>. <a class="wn-rss" href="whats_new.xml" type="application/rss+xml">Kanál RSS</a></p>
+<h2 id="v5.7.1">OmniDB 5.7.1 <time datetime="2026-12-22" class="wn-date">2026-12-22</time></h2>
+<ul class="whats-new">
+<li><span class="wn-icon" aria-hidden="true">🔒</span><strong>Vyšší bezpečnost</strong>: Připojení jen pro čtení už nelze obejít a zapsat do databáze, monitorovací jednotky odmítnou příkazy měnící data a ochrana přihlášení lépe funguje za reverzní proxy. Aktualizaci doporučujeme.</li>
+<li><span class="wn-icon" aria-hidden="true">✏️</span><strong>Spolehlivější úpravy dat</strong>: Neúspěšné uložení v Upravit data teď zobrazí chybu a změny ponechá. U nových řádků lze nechat generované sloupce a sloupce s výchozí hodnotou prázdné a řádky hned upravovat. Po přepnutí databáze v záložce pracují import, dump, porovnání i hledání s tou vybranou.</li>
+<li><span class="wn-icon" aria-hidden="true">🔁</span><strong>Opravy importu, exportu a porovnání</strong>: Dumpy, SQL export a porovnání dat správně zacházejí s binárními hodnotami, rezervovanými názvy sloupců i generovanými sloupci. Porovnání schémat vidí více typů a délek a import zachová velká čísla přesně a odmítne soubory, které by poškodil.</li>
+</ul>
 <h2 id="v5.7.0">OmniDB 5.7.0 <time datetime="2026-12-21" class="wn-date">2026-12-21</time></h2>
 <ul class="whats-new">
 <li><span class="wn-icon" aria-hidden="true">🔑</span><strong>Přihlášení pomocí passkey</strong>: <code>omnidb-server</code> podporuje passkey (WebAuthn): přihlaste se otiskem prstu, obličejem nebo bezpečnostním klíčem, bez zadávání jména a hesla. Passkey přidáte v Nastavení &gt; Passkeys; jakmile ho uživatel má, přihlášení heslem se mu odmítne, dokud administrátor nevypne <strong>Vyžadovat passkey</strong>. Funguje s iCloud Keychain, Správcem hesel Google, 1Password i hardwarovými klíči. Za reverzní proxy předávejte <code>X-Forwarded-Host</code> nebo nastavte <code>--public-url</code>.</li>

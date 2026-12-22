@@ -146,6 +146,12 @@
 		<main>
 		<h1>Nouveautés</h1>
 <p>Ce qui a changé dans chaque version d’OmniDB. Tous les détails figurent dans la <a href="https://github.com/heptau/omnidb/blob/master/CHANGELOG.md" target="_blank" rel="noopener">liste complète des changements sur GitHub</a>. <a class="wn-rss" href="whats_new.xml" type="application/rss+xml">Flux RSS</a></p>
+<h2 id="v5.7.1">OmniDB 5.7.1 <time datetime="2026-12-22" class="wn-date">2026-12-22</time></h2>
+<ul class="whats-new">
+<li><span class="wn-icon" aria-hidden="true">🔒</span><strong>Sécurité renforcée</strong>: Les connexions en lecture seule ne peuvent plus être détournées pour écrire, les unités de supervision refusent les instructions qui modifient des données et la protection de la connexion fonctionne mieux derrière un proxy inverse. Nous recommandons la mise à jour.</li>
+<li><span class="wn-icon" aria-hidden="true">✏️</span><strong>Édition des données plus fiable</strong>: Un enregistrement qui échoue lors de l’édition des données affiche désormais l’erreur et conserve vos modifications. Les nouvelles lignes peuvent laisser vides les colonnes générées ou à valeur par défaut et être modifiées aussitôt. Après un changement de base dans un onglet, l’import, le dump, la comparaison et la recherche utilisent la base choisie.</li>
+<li><span class="wn-icon" aria-hidden="true">🔁</span><strong>Correctifs d’import, d’export et de comparaison</strong>: Les dumps, l’export SQL et la comparaison de données gèrent correctement les valeurs binaires, les noms de colonnes réservés et les colonnes générées. La comparaison de schémas voit davantage de types et de longueurs, et l’import conserve les grands nombres à l’identique et refuse les fichiers qu’il abîmerait.</li>
+</ul>
 <h2 id="v5.7.0">OmniDB 5.7.0 <time datetime="2026-12-21" class="wn-date">2026-12-21</time></h2>
 <ul class="whats-new">
 <li><span class="wn-icon" aria-hidden="true">🔑</span><strong>Connexion avec une passkey</strong>: <code>omnidb-server</code> prend en charge les passkeys (WebAuthn) : connectez-vous par empreinte, visage ou clé de sécurité, sans saisir d’identifiant ni de mot de passe. Ajoutez-les dans Réglages &gt; Passkeys ; dès qu’un utilisateur en a une, sa connexion par mot de passe est refusée tant qu’un administrateur n’a pas désactivé <strong>Exiger une passkey</strong>. Compatible avec le Trousseau iCloud, le gestionnaire de mots de passe Google, 1Password et les clés matérielles. Derrière un proxy inverse, transmettez <code>X-Forwarded-Host</code> ou définissez <code>--public-url</code>.</li>

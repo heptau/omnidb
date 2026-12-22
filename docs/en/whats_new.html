@@ -146,6 +146,12 @@
 		<main>
 		<h1>What&#39;s New</h1>
 <p>What changed in each OmniDB release. For every detail see the <a href="https://github.com/heptau/omnidb/blob/master/CHANGELOG.md" target="_blank" rel="noopener">full list of changes on GitHub</a>. <a class="wn-rss" href="whats_new.xml" type="application/rss+xml">RSS feed</a></p>
+<h2 id="v5.7.1">OmniDB 5.7.1 <time datetime="2026-12-22" class="wn-date">2026-12-22</time></h2>
+<ul class="whats-new">
+<li><span class="wn-icon" aria-hidden="true">🔒</span><strong>Stronger security</strong>: Read-only connections can no longer be tricked into writing, monitoring units refuse statements that change data, and sign-in protection works better behind a reverse proxy. We recommend updating.</li>
+<li><span class="wn-icon" aria-hidden="true">✏️</span><strong>More reliable data editing</strong>: A failed save in Edit Data now shows the error and keeps your changes. New rows can leave generated and default columns empty, and you can edit them right away. After switching databases in a tab, tools such as import, dump, compare and search use the selected one.</li>
+<li><span class="wn-icon" aria-hidden="true">🔁</span><strong>Import, export and compare fixes</strong>: Dumps, SQL export and data compare handle binary values, reserved column names and generated columns correctly. Schema compare sees more types and lengths, and importing keeps large numbers exact and refuses files that would be damaged.</li>
+</ul>
 <h2 id="v5.7.0">OmniDB 5.7.0 <time datetime="2026-12-21" class="wn-date">2026-12-21</time></h2>
 <ul class="whats-new">
 <li><span class="wn-icon" aria-hidden="true">🔑</span><strong>Sign in with a passkey</strong>: <code>omnidb-server</code> supports passkeys (WebAuthn): sign in with fingerprint, face or a security key, without typing a user name or password. Add passkeys under Settings &gt; Passkeys; once a user has one, password sign-in is refused for them until an administrator turns <strong>Require passkey</strong> off. Passkeys work in iCloud Keychain, Google Password Manager, 1Password and hardware keys. Behind a reverse proxy pass <code>X-Forwarded-Host</code> or set <code>--public-url</code>.</li>

@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.7.1] - 2026-12-22
+
 ### Security
 
 - **Read-only connections:** the statement guard, which is the only protection on SQL Server, Oracle and Firebird, no

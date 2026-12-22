@@ -5,9 +5,14 @@
 <link>https://www.omnidb.net/en/whats_new.html</link>
 <description>What&#39;s new in OmniDB releases. Subscribe by copying this feed&#39;s address into your RSS reader.</description>
 <language>en</language>
-<lastBuildDate>Mon, 21 Dec 2026 00:00:00 +0000</lastBuildDate>
+<lastBuildDate>Tue, 22 Dec 2026 00:00:00 +0000</lastBuildDate>
 <image><url>https://www.omnidb.net/assets/omnidb_logo.png</url><title>OmniDB</title><link>https://www.omnidb.net/en/whats_new.html</link></image>
 <atom:link href="https://www.omnidb.net/en/whats_new.xml" rel="self" type="application/rss+xml"/>
+<item><title>OmniDB 5.7.1</title><link>https://www.omnidb.net/en/whats_new.html#v5.7.1</link><guid isPermaLink="false">omnidb-5.7.1</guid><pubDate>Tue, 22 Dec 2026 00:00:00 +0000</pubDate><description><![CDATA[<ul>
+<li>🔒 <strong>Stronger security</strong>: Read-only connections can no longer be tricked into writing, monitoring units refuse statements that change data, and sign-in protection works better behind a reverse proxy. We recommend updating.</li>
+<li>✏️ <strong>More reliable data editing</strong>: A failed save in Edit Data now shows the error and keeps your changes. New rows can leave generated and default columns empty, and you can edit them right away. After switching databases in a tab, tools such as import, dump, compare and search use the selected one.</li>
+<li>🔁 <strong>Import, export and compare fixes</strong>: Dumps, SQL export and data compare handle binary values, reserved column names and generated columns correctly. Schema compare sees more types and lengths, and importing keeps large numbers exact and refuses files that would be damaged.</li>
+</ul>]]></description></item>
 <item><title>OmniDB 5.7.0</title><link>https://www.omnidb.net/en/whats_new.html#v5.7.0</link><guid isPermaLink="false">omnidb-5.7.0</guid><pubDate>Mon, 21 Dec 2026 00:00:00 +0000</pubDate><description><![CDATA[<ul>
 <li>🔑 <strong>Sign in with a passkey</strong>: <code>omnidb-server</code> supports passkeys (WebAuthn): sign in with fingerprint, face or a security key, without typing a user name or password. Add passkeys under Settings &gt; Passkeys; once a user has one, password sign-in is refused for them until an administrator turns <strong>Require passkey</strong> off. Passkeys work in iCloud Keychain, Google Password Manager, 1Password and hardware keys. Behind a reverse proxy pass <code>X-Forwarded-Host</code> or set <code>--public-url</code>.</li>
 <li>✉️ <strong>Invite users with a link</strong>: In Manage Users an administrator can create an account with no password and send a single-use invitation link (valid 7 days). The invited user opens it, creates a passkey and is signed in. The same works for an existing user who lost their passkey, and <code>omnidb-server --reset-passkeys &lt;user&gt;</code> is the recovery option for a locked-out administrator.</li>

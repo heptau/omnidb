@@ -146,6 +146,12 @@
 		<main>
 		<h1>Neuigkeiten</h1>
 <p>Was sich in den einzelnen OmniDB-Versionen geändert hat. Alle Einzelheiten stehen in der <a href="https://github.com/heptau/omnidb/blob/master/CHANGELOG.md" target="_blank" rel="noopener">vollständigen Änderungsliste auf GitHub</a>. <a class="wn-rss" href="whats_new.xml" type="application/rss+xml">RSS-Feed</a></p>
+<h2 id="v5.7.1">OmniDB 5.7.1 <time datetime="2026-12-22" class="wn-date">2026-12-22</time></h2>
+<ul class="whats-new">
+<li><span class="wn-icon" aria-hidden="true">🔒</span><strong>Mehr Sicherheit</strong>: Schreibgeschützte Verbindungen lassen sich nicht mehr zum Schreiben überlisten, Monitoring-Einheiten lehnen datenändernde Anweisungen ab, und der Anmeldeschutz funktioniert hinter einem Reverse-Proxy besser. Wir empfehlen das Update.</li>
+<li><span class="wn-icon" aria-hidden="true">✏️</span><strong>Zuverlässigere Datenbearbeitung</strong>: Ein fehlgeschlagenes Speichern beim Bearbeiten von Daten zeigt jetzt den Fehler und behält Ihre Änderungen. Neue Zeilen können generierte Spalten und Spalten mit Standardwert leer lassen und sofort bearbeitet werden. Nach einem Datenbankwechsel im Tab verwenden Import, Dump, Vergleich und Suche die gewählte Datenbank.</li>
+<li><span class="wn-icon" aria-hidden="true">🔁</span><strong>Korrekturen bei Import, Export und Vergleich</strong>: Dumps, SQL-Export und Datenvergleich behandeln Binärwerte, reservierte Spaltennamen und generierte Spalten korrekt. Der Schemavergleich erkennt mehr Typen und Längen, und der Import übernimmt große Zahlen exakt und lehnt Dateien ab, die beschädigt würden.</li>
+</ul>
 <h2 id="v5.7.0">OmniDB 5.7.0 <time datetime="2026-12-21" class="wn-date">2026-12-21</time></h2>
 <ul class="whats-new">
 <li><span class="wn-icon" aria-hidden="true">🔑</span><strong>Anmeldung mit Passkey</strong>: <code>omnidb-server</code> unterstützt Passkeys (WebAuthn): Anmeldung per Fingerabdruck, Gesicht oder Sicherheitsschlüssel, ohne Benutzername und Passwort. Passkeys fügen Sie unter Einstellungen &gt; Passkeys hinzu; sobald ein Benutzer einen hat, wird die Passwort-Anmeldung abgelehnt, bis ein Administrator <strong>Passkey erforderlich</strong> ausschaltet. Funktioniert mit iCloud-Schlüsselbund, Google Passwortmanager, 1Password und Hardware-Schlüsseln. Hinter einem Reverse-Proxy <code>X-Forwarded-Host</code> weitergeben oder <code>--public-url</code> setzen.</li>

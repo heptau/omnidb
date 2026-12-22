@@ -5,9 +5,14 @@
 <link>https://www.omnidb.net/it/whats_new.html</link>
 <description>Novità delle versioni di OmniDB. Iscriviti copiando l’indirizzo di questo feed nel tuo lettore RSS.</description>
 <language>it</language>
-<lastBuildDate>Mon, 21 Dec 2026 00:00:00 +0000</lastBuildDate>
+<lastBuildDate>Tue, 22 Dec 2026 00:00:00 +0000</lastBuildDate>
 <image><url>https://www.omnidb.net/assets/omnidb_logo.png</url><title>OmniDB</title><link>https://www.omnidb.net/it/whats_new.html</link></image>
 <atom:link href="https://www.omnidb.net/it/whats_new.xml" rel="self" type="application/rss+xml"/>
+<item><title>OmniDB 5.7.1</title><link>https://www.omnidb.net/it/whats_new.html#v5.7.1</link><guid isPermaLink="false">omnidb-5.7.1</guid><pubDate>Tue, 22 Dec 2026 00:00:00 +0000</pubDate><description><![CDATA[<ul>
+<li>🔒 <strong>Sicurezza rafforzata</strong>: Le connessioni in sola lettura non possono più essere aggirate per scrivere, le unità di monitoraggio rifiutano le istruzioni che modificano i dati e la protezione dell’accesso funziona meglio dietro un reverse proxy. Consigliamo di aggiornare.</li>
+<li>✏️ <strong>Modifica dei dati più affidabile</strong>: Se il salvataggio nella modifica dei dati fallisce, ora viene mostrato l’errore e le modifiche restano. Le nuove righe possono lasciare vuote le colonne generate o con valore predefinito e sono subito modificabili. Dopo aver cambiato database in una scheda, importazione, dump, confronto e ricerca usano quello selezionato.</li>
+<li>🔁 <strong>Correzioni a importazione, esportazione e confronto</strong>: Dump, esportazione SQL e confronto dati gestiscono correttamente valori binari, nomi di colonna riservati e colonne generate. Il confronto degli schemi rileva più tipi e lunghezze, e l’importazione mantiene esatti i numeri grandi e rifiuta i file che danneggerebbe.</li>
+</ul>]]></description></item>
 <item><title>OmniDB 5.7.0</title><link>https://www.omnidb.net/it/whats_new.html#v5.7.0</link><guid isPermaLink="false">omnidb-5.7.0</guid><pubDate>Mon, 21 Dec 2026 00:00:00 +0000</pubDate><description><![CDATA[<ul>
 <li>🔑 <strong>Accesso con passkey</strong>: <code>omnidb-server</code> supporta le passkey (WebAuthn): accedi con impronta, volto o chiave di sicurezza, senza digitare nome utente e password. Aggiungi le passkey in Impostazioni &gt; Passkey; quando un utente ne ha una, l’accesso con password viene rifiutato finché un amministratore non disattiva <strong>Richiedi passkey</strong>. Funziona con Portachiavi iCloud, Gestore password di Google, 1Password e chiavi hardware. Dietro un reverse proxy inoltra <code>X-Forwarded-Host</code> o imposta <code>--public-url</code>.</li>
 <li>✉️ <strong>Invita gli utenti con un link</strong>: In Gestione utenti un amministratore può creare un account senza password e inviare un link d’invito monouso (valido 7 giorni). L’utente invitato lo apre, crea una passkey ed è connesso. Lo stesso vale per chi ha perso la passkey, e per un amministratore bloccato c’è <code>omnidb-server --reset-passkeys &lt;utente&gt;</code>.</li>

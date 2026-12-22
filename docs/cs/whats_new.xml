@@ -5,9 +5,14 @@
 <link>https://www.omnidb.net/cs/whats_new.html</link>
 <description>Novinky ve verzích OmniDB. Odebírejte zkopírováním adresy tohoto kanálu do čtečky RSS.</description>
 <language>cs</language>
-<lastBuildDate>Mon, 21 Dec 2026 00:00:00 +0000</lastBuildDate>
+<lastBuildDate>Tue, 22 Dec 2026 00:00:00 +0000</lastBuildDate>
 <image><url>https://www.omnidb.net/assets/omnidb_logo.png</url><title>OmniDB</title><link>https://www.omnidb.net/cs/whats_new.html</link></image>
 <atom:link href="https://www.omnidb.net/cs/whats_new.xml" rel="self" type="application/rss+xml"/>
+<item><title>OmniDB 5.7.1</title><link>https://www.omnidb.net/cs/whats_new.html#v5.7.1</link><guid isPermaLink="false">omnidb-5.7.1</guid><pubDate>Tue, 22 Dec 2026 00:00:00 +0000</pubDate><description><![CDATA[<ul>
+<li>🔒 <strong>Vyšší bezpečnost</strong>: Připojení jen pro čtení už nelze obejít a zapsat do databáze, monitorovací jednotky odmítnou příkazy měnící data a ochrana přihlášení lépe funguje za reverzní proxy. Aktualizaci doporučujeme.</li>
+<li>✏️ <strong>Spolehlivější úpravy dat</strong>: Neúspěšné uložení v Upravit data teď zobrazí chybu a změny ponechá. U nových řádků lze nechat generované sloupce a sloupce s výchozí hodnotou prázdné a řádky hned upravovat. Po přepnutí databáze v záložce pracují import, dump, porovnání i hledání s tou vybranou.</li>
+<li>🔁 <strong>Opravy importu, exportu a porovnání</strong>: Dumpy, SQL export a porovnání dat správně zacházejí s binárními hodnotami, rezervovanými názvy sloupců i generovanými sloupci. Porovnání schémat vidí více typů a délek a import zachová velká čísla přesně a odmítne soubory, které by poškodil.</li>
+</ul>]]></description></item>
 <item><title>OmniDB 5.7.0</title><link>https://www.omnidb.net/cs/whats_new.html#v5.7.0</link><guid isPermaLink="false">omnidb-5.7.0</guid><pubDate>Mon, 21 Dec 2026 00:00:00 +0000</pubDate><description><![CDATA[<ul>
 <li>🔑 <strong>Přihlášení pomocí passkey</strong>: <code>omnidb-server</code> podporuje passkey (WebAuthn): přihlaste se otiskem prstu, obličejem nebo bezpečnostním klíčem, bez zadávání jména a hesla. Passkey přidáte v Nastavení &gt; Passkeys; jakmile ho uživatel má, přihlášení heslem se mu odmítne, dokud administrátor nevypne <strong>Vyžadovat passkey</strong>. Funguje s iCloud Keychain, Správcem hesel Google, 1Password i hardwarovými klíči. Za reverzní proxy předávejte <code>X-Forwarded-Host</code> nebo nastavte <code>--public-url</code>.</li>
 <li>✉️ <strong>Pozvání uživatelů odkazem</strong>: V části Správa uživatelů může administrátor vytvořit účet bez hesla a poslat jednorázový odkaz s pozvánkou (platí 7 dní). Pozvaný uživatel jej otevře, vytvoří si passkey a je přihlášen. Totéž funguje u stávajícího uživatele, který o passkey přišel, a pro zamčeného administrátora slouží k obnově <code>omnidb-server --reset-passkeys &lt;uživatel&gt;</code>.</li>
