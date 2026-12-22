@@ -24,6 +24,7 @@ type sqlInsertExportWriter struct {
 	technology string
 	table      string
 	colList    string
+	overriding bool // PostgreSQL: a GENERATED ALWAYS AS IDENTITY column is written
 }
 
 func newSQLInsertExportWriter(outPath, table, technology string) (*sqlInsertExportWriter, error) {
@@ -43,9 +44,65 @@ var (
 	plainMixedIdent = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
 )
 
-// sqlExportIdent quotes a column name unless it is already a plain
-// identifier that the engine would fold to the very same name.
+func wordSet(words string) map[string]bool {
+	set := map[string]bool{}
+	for _, w := range strings.Fields(words) {
+		set[w] = true
+	}
+	return set
+}
+
+// reservedIdents are words at least one engine refuses as a bare column name.
+// They are quoted everywhere: quoting a name that did not need it is harmless.
+var reservedIdents = wordSet(`
+	access accessible add all alter analyse analyze and any array as asc asensitive asymmetric audit authorization
+	backup before begin between bigint binary blob both break browse bulk by
+	call cascade case cast change char character check checkpoint close cluster clustered coalesce collate collation
+	column comment commit compress compute concurrently condition connect constraint contains containstable continue
+	convert create cross cube cume_dist current current_catalog current_connection current_date current_path current_role
+	current_schema current_time current_timestamp current_transaction current_user cursor
+	database databases date day_hour day_microsecond day_minute day_second dbcc deallocate dec decimal declare default
+	deferrable delayed delete dense_rank deny desc describe deterministic disk distinct distinctrow distributed div do
+	double drop dual dump
+	each else elseif empty enclosed end errlvl escape escaped except exclusive exec execute exists exit explain external
+	false fetch file fillfactor filter first_value float float4 float8 for force foreign freetext freetexttable freeze from
+	full fulltext function
+	generated get glob global goto grant group grouping groups
+	having high_priority holdlock hour hour_microsecond hour_minute hour_second
+	identified identity identity_insert identitycol if ignore ilike immediate in increment index infile initial initially
+	inner inout insensitive insert int int1 int2 int3 int4 int8 integer intersect interval into io_after_gtids
+	io_before_gtids is isnull iterate
+	join json_table key keys kill
+	lag last_value lateral lead leading leave left level like limit linear lineno lines load local localtime
+	localtimestamp lock long longblob longtext loop low_priority
+	match maxextents maxvalue mediumblob mediumint mediumtext merge middleint minus minute minute_microsecond
+	minute_second mlslabel mod mode modifies modify month
+	national natural no no_write_to_binlog noaudit nocheck nocompress nonclustered not notnull nowait nth_value ntile null
+	nullif number numeric
+	of off offline offset offsets on online only open opendatasource openquery openrowset openxml optimize
+	optimizer_costs option optionally or order out outer outfile over overlaps
+	parameter partition pctfree percent percent_rank pivot placing plan position post_event precision primary print prior
+	proc procedure public purge
+	raiserror range rank raw read read_write reads readtext real reconfigure recreate recursive references regexp release
+	rename repeat replace replication require resignal resource restore restrict return returning returns revert revoke
+	right rlike rollback row row_number rowcount rowguidcol rowid rownum rows rule
+	save savepoint schema schemas second second_microsecond securityaudit select sensitive separator session session_user
+	set setuser share show shutdown signal similar size smallint some spatial specific sql sql_big_result
+	sql_calc_found_rows sql_small_result sqlexception sqlstate sqlwarning ssl start starting statistics stored
+	straight_join successful symmetric synonym sysdate system system_user
+	table tablesample terminated textsize then time timestamp tinyblob tinyint tinytext to top trailing tran transaction
+	trigger true truncate try_convert tsequal
+	uid undo union unique unlock unpivot unsigned update updatetext usage use user using utc_date utc_time utc_timestamp
+	validate value values varbinary varchar varchar2 varcharacter variable variadic varying verbose view virtual
+	waitfor when whenever where while window with within write writetext
+	xor year year_month zerofill`)
+
+// sqlExportIdent quotes a column name unless it is already a plain,
+// unreserved identifier that the engine would fold to the very same name.
 func sqlExportIdent(name, technology string) string {
+	if reservedIdents[strings.ToLower(name)] {
+		return quoteRawIdent(technology, name)
+	}
 	switch {
 	case isMySQLFamily(technology):
 		if plainLowerIdent.MatchString(name) {
@@ -67,6 +124,51 @@ func sqlExportIdent(name, technology string) string {
 		}
 	}
 	return `"` + strings.ReplaceAll(name, `"`, `""`) + `"`
+}
+
+// sqlBinary is a value of a binary column, as opposed to text that a driver
+// happens to deliver as bytes. Only the column's type tells the two apart:
+// the bytes of a blob may well be valid UTF-8.
+type sqlBinary []byte
+
+// markBinary wraps the values of a row that come from binary columns.
+func markBinary(technology string, types []string, values []any) {
+	for i, v := range values {
+		b, ok := v.([]byte)
+		if !ok {
+			continue
+		}
+		up := strings.ToUpper(typeAt(types, i))
+		binary := strings.Contains(up, "BLOB") || strings.Contains(up, "BINARY")
+		switch {
+		case technology == "sqlite":
+			binary = true // text arrives as a string, whatever the declared type
+		case technology == "postgresql":
+			binary = up == "BYTEA"
+		case isMySQLFamily(technology):
+			binary = binary || up == "BIT" || up == "GEOMETRY" || up == "VECTOR"
+		case isMSSQL(technology):
+			binary = binary || up == "IMAGE" || up == "UNIQUEIDENTIFIER"
+		case isOracle(technology):
+			binary = binary || strings.Contains(up, "RAW")
+		}
+		if binary {
+			values[i] = sqlBinary(b)
+		}
+	}
+}
+
+func sqlBinaryLiteral(b []byte, technology string) string {
+	h := hex.EncodeToString(b)
+	switch {
+	case technology == "postgresql":
+		return `'\x` + h + `'`
+	case isMSSQL(technology):
+		return "0x" + h
+	case isOracle(technology):
+		return "HEXTORAW('" + h + "')"
+	}
+	return "X'" + h + "'"
 }
 
 // sqlExportLiteral renders one value as a SQL literal for the engine.
@@ -113,17 +215,9 @@ func sqlExportLiteral(v any, technology string) string {
 		if utf8.Valid(x) {
 			return sqlExportString(string(x), technology)
 		}
-		h := hex.EncodeToString(x)
-		switch {
-		case technology == "postgresql":
-			return `'\x` + h + `'`
-		case isMSSQL(technology):
-			return "0x" + h
-		case isOracle(technology):
-			return "HEXTORAW('" + h + "')"
-		default:
-			return "X'" + h + "'"
-		}
+		return sqlBinaryLiteral(x, technology)
+	case sqlBinary:
+		return sqlBinaryLiteral(x, technology)
 	case string:
 		return sqlExportString(x, technology)
 	default:
@@ -169,7 +263,11 @@ func (w *sqlInsertExportWriter) WriteRow(values []any) error {
 	for i, v := range values {
 		lits[i] = sqlExportLiteral(v, w.technology)
 	}
-	_, err := fmt.Fprintf(w.buf, "INSERT INTO %s (%s) VALUES (%s);\n", w.table, w.colList, strings.Join(lits, ", "))
+	overriding := ""
+	if w.overriding {
+		overriding = "OVERRIDING SYSTEM VALUE "
+	}
+	_, err := fmt.Fprintf(w.buf, "INSERT INTO %s (%s) %sVALUES (%s);\n", w.table, w.colList, overriding, strings.Join(lits, ", "))
 	return err
 }
 

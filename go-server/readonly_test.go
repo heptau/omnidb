@@ -21,6 +21,16 @@ func TestCheckReadOnlySQL(t *testing.T) {
 		"(select 1) union (select 2)",
 		"select replace(a, 'x', 'y') from t",
 		"select 1; select 2;",
+		"set nocount on select * from t",
+		"begin transaction isolation level serializable; select 1; end",
+		"begin tran select 1 commit",
+		"start transaction read only",
+		"show create table t",
+		"select truncate(a, 2), insert(b, 1, 2, 'x') from t",
+		"select [a'b] from t",
+		"select arr['k'] from t",
+		"pragma main.index_list('t')",
+		"pragma user_version",
 	}
 	for _, s := range allowed {
 		if err := checkReadOnlySQL(s); err != nil {
@@ -44,6 +54,17 @@ func TestCheckReadOnlySQL(t *testing.T) {
 		"set transaction read write",
 		"pragma query_only = 0",
 		"call do_it()",
+		"set nocount on delete from t",
+		"begin tran delete from t commit",
+		"use db1 delete from t",
+		"begin delete from t; end;",
+		"begin do_it(); end;",
+		"begin read write",
+		"start transaction read write",
+		"select 1 exec sp_rename 'a', 'b'",
+		"select [a'b] from t; delete from t",
+		"pragma query_only(0)",
+		"pragma main.user_version(3)",
 		"merge into t using s on 1=1 when matched then delete",
 	}
 	for _, s := range refused {

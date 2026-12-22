@@ -321,7 +321,7 @@ export function querySQL(
 
 	// Named parameters (:name) are filled in before anything else, so the
 	// destructive-statement check below sees the statement that will really run.
-	var v_params = p_mode == 0 ? findQueryParams(p_query) : [];
+	var v_params = p_mode == 0 ? findQueryParams(p_query, v_connTabControl.selectedTab.tag.selectedDBMS) : [];
 	if (v_params.length > 0) {
 		promptQueryParams(v_params, function (p_values) {
 			v_start(applyQueryParams(p_query, p_values, v_connTabControl.selectedTab.tag.selectedDBMS));
@@ -758,6 +758,8 @@ export function querySQLReturnRender(p_message, p_context) {
 												v_data.v_col_names,
 												[this.getDataAtRow(options[0].start.row)],
 												v_data.v_col_types || null,
+												guessSourceTable(p_context.query),
+												p_context.tab_tag.connTab.tag.selectedDBMS,
 											),
 										);
 									} else if (key === "record_view") {

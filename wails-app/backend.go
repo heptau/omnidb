@@ -143,6 +143,9 @@ func (a *App) streamServerOutput(pipe io.Reader, watchForReadyURL bool) {
 
 		wailsruntime.EventsEmit(a.ctx, "backend:log", line)
 	}
+	// Scan stops at a line over its 64 KB limit. Keep draining, or the server
+	// would block on its next write once the pipe is full.
+	_, _ = io.Copy(io.Discard, pipe)
 }
 
 // stopBackend asks omnidb-server to shut down gracefully over loopback

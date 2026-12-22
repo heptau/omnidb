@@ -144,6 +144,7 @@
   "import.done": "{count} lignes importées dans {table}.",
   "import.nothing": "Associez au moins une colonne du fichier à une colonne de la table.",
   "import.parse_error": "Impossible de lire le fichier : {error}",
+  "import.not_utf8": "ce n'est pas du texte UTF-8. Convertissez-le en UTF-8 et réessayez.",
   "history.title": "Historique local",
   "history.button_title": "Historique local de cet éditeur pour cette connexion",
   "history.empty": "Pas encore d'historique. Les versions sont enregistrées après une pause de frappe et quand l'éditeur perd le focus.",

@@ -54,7 +54,7 @@ func handleGetAutocompleteResults(upstream *url.URL, fallback http.Handler) http
 			writeBadRequest(w)
 			return
 		}
-		db, info, ok := resolveNativeRequest(w, r, upstream, fallback, req.databaseIndex())
+		db, info, ok := resolveNativeRequest(w, r, upstream, fallback, req.databaseIndex(), req.tabID())
 		if !ok {
 			return
 		}

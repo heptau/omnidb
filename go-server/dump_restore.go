@@ -66,7 +66,19 @@ func dumpTable(w io.Writer, db *sql.DB, technology, schema, table string, withDa
 		return err
 	}
 
-	rows, err := db.Query("select * from " + tableRef)
+	verifiedSchema, verifiedTable, err := verifiedSchemaTable(technology, db, schema, table)
+	if err != nil {
+		return err
+	}
+	colInfo, err := readDumpColumnInfo(db, technology, verifiedSchema, verifiedTable)
+	if err != nil {
+		return err
+	}
+	list, err := dumpSelectList(db, technology, tableRef, colInfo)
+	if err != nil {
+		return err
+	}
+	rows, err := db.Query("select " + list + " from " + tableRef)
 	if err != nil {
 		return err
 	}
@@ -76,6 +88,8 @@ func dumpTable(w io.Writer, db *sql.DB, technology, schema, table string, withDa
 		return err
 	}
 	writer := newSQLInsertWriter(w, tableRef, technology)
+	writer.overriding = colInfo.AlwaysIdentity
+	colTypes := columnTypeNames(rows, len(cols))
 	if err := writer.WriteHeader(cols); err != nil {
 		return err
 	}
@@ -84,6 +98,7 @@ func dumpTable(w io.Writer, db *sql.DB, technology, schema, table string, withDa
 		if err != nil {
 			return err
 		}
+		markBinary(technology, colTypes, values)
 		if err := writer.WriteRow(values); err != nil {
 			return err
 		}
@@ -157,7 +172,7 @@ func handleDumpTable(upstream *url.URL, fallback http.Handler) http.HandlerFunc 
 			writeBadRequest(w)
 			return
 		}
-		db, info, ok := resolveNativeRequest(w, r, upstream, fallback, req.databaseIndex())
+		db, info, ok := resolveNativeRequest(w, r, upstream, fallback, req.databaseIndex(), req.tabID())
 		if !ok {
 			return
 		}
@@ -221,7 +236,7 @@ func handleRestoreScript(upstream *url.URL, fallback http.Handler) http.HandlerF
 			writeBadRequest(w)
 			return
 		}
-		db, info, ok := resolveNativeRequest(w, r, upstream, fallback, req.databaseIndex())
+		db, info, ok := resolveNativeRequest(w, r, upstream, fallback, req.databaseIndex(), req.tabID())
 		if !ok {
 			return
 		}

@@ -122,7 +122,8 @@ func sqliteForeignKeys(db *sql.DB, table string) ([]sqliteForeignKey, error) {
 	var fks []sqliteForeignKey
 	for rows.Next() {
 		var id, seq int
-		var rTable, from, to, onUpdate, onDelete, match string
+		var rTable, from, onUpdate, onDelete, match string
+		var to sql.NullString // NULL for a plain REFERENCES parent, without a column
 		if err := rows.Scan(&id, &seq, &rTable, &from, &to, &onUpdate, &onDelete, &match); err != nil {
 			return nil, err
 		}
@@ -157,9 +158,12 @@ func sqliteForeignKeyColumns(db *sql.DB, table, fkey string) ([]sqliteForeignKey
 	defer rows.Close()
 
 	var cols []sqliteForeignKeyColumn
+	var seqs []int // position of each column within the key
+	implicit := false
 	for rows.Next() {
 		var id, seq int
-		var rTable, from, to, onUpdate, onDelete, match string
+		var rTable, from, onUpdate, onDelete, match string
+		var to sql.NullString // NULL for a plain REFERENCES parent, without a column
 		if err := rows.Scan(&id, &seq, &rTable, &from, &to, &onUpdate, &onDelete, &match); err != nil {
 			return nil, err
 		}
@@ -169,11 +173,37 @@ func sqliteForeignKeyColumns(db *sql.DB, table, fkey string) ([]sqliteForeignKey
 				DeleteRule:  onDelete,
 				UpdateRule:  onUpdate,
 				ColumnName:  from,
-				RColumnName: to,
+				RColumnName: to.String,
 			})
+			implicit = implicit || !to.Valid
+			seqs = append(seqs, seq)
 		}
 	}
-	return cols, rows.Err()
+	if err := rows.Err(); err != nil || !implicit {
+		return cols, err
+	}
+	rows.Close()
+
+	// The parent's primary key is meant, column by column in its own order.
+	pkRows, err := db.Query(`select name from pragma_table_info(?) where pk > 0 order by pk`, cols[0].RTableName)
+	if err != nil {
+		return nil, err
+	}
+	defer pkRows.Close()
+	var pk []string
+	for pkRows.Next() {
+		var name string
+		if err := pkRows.Scan(&name); err != nil {
+			return nil, err
+		}
+		pk = append(pk, name)
+	}
+	for i, seq := range seqs {
+		if seq < len(pk) {
+			cols[i].RColumnName = pk[seq]
+		}
+	}
+	return cols, pkRows.Err()
 }
 
 // sqliteUniques mirrors SQLite.py's QueryTablesUniques for a single table —

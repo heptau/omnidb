@@ -144,6 +144,7 @@
   "import.done": "{count} Zeilen in {table} importiert.",
   "import.nothing": "Ordnen Sie mindestens eine Dateispalte einer Tabellenspalte zu.",
   "import.parse_error": "Die Datei konnte nicht gelesen werden: {error}",
+  "import.not_utf8": "Sie ist kein UTF-8-Text. Konvertieren Sie sie in UTF-8 und versuchen Sie es erneut.",
   "history.title": "Lokaler Verlauf",
   "history.button_title": "Lokaler Verlauf dieses Editors für diese Verbindung",
   "history.empty": "Noch kein Verlauf. Versionen werden nach einer Schreibpause und beim Verlassen des Editors gespeichert.",

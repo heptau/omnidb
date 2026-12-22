@@ -11,6 +11,8 @@ Portions Copyright (c) 2025-2026, Zbyněk Vanžura
 /// Pure functions only, so they stay trivially testable.
 /// </summary>
 
+import { quoteSQLIdentifier, sqlStringPrefix } from "./sql_text.js";
+
 /** @typedef {"insert" | "json" | "markdown" | "csv"} CopyFormat */
 
 const NUMERIC_TYPE = /^(INT2|INT4|INT8|SMALLINT|INTEGER|BIGINT|TINYINT|MEDIUMINT|INT|NUMERIC|DECIMAL|DEC|REAL|FLOAT|FLOAT4|FLOAT8|DOUBLE|MONEY|NUMBER|BINARY_FLOAT|BINARY_DOUBLE)$/i;
@@ -27,22 +29,16 @@ function isNull(value) {
 /**
  * @param {unknown} value
  * @param {string | null | undefined} type
+ * @param {string | null} technology
  * @returns {string}
  */
-function sqlLiteral(value, type) {
+function sqlLiteral(value, type, technology) {
 	if (isNull(value)) return "NULL";
 	const text = String(value);
 	if (type && NUMERIC_TYPE.test(type) && /^-?\d+(\.\d+)?([eE][-+]?\d+)?$/.test(text)) return text;
 	if (type && BOOL_TYPE.test(type) && /^(true|false)$/i.test(text)) return text.toUpperCase();
-	return "'" + text.replace(/'/g, "''") + "'";
-}
-
-/**
- * @param {string} name
- * @returns {string}
- */
-function quoteIdentifier(name) {
-	return /^[a-z_][a-z0-9_]*$/.test(name) ? name : '"' + name.replace(/"/g, '""') + '"';
+	const escaped = technology === "mysql" || technology === "mariadb" ? text.replace(/\\/g, "\\\\") : text;
+	return sqlStringPrefix(text, technology) + "'" + escaped.replace(/'/g, "''") + "'";
 }
 
 /**
@@ -66,6 +62,22 @@ function markdownCell(value) {
 }
 
 /**
+ * Two columns of a join may share a name, an object's keys may not.
+ * @param {string[]} names
+ * @returns {string[]}
+ */
+function uniqueNames(names) {
+	const used = new Set(names);
+	const seen = new Set();
+	return names.map((name) => {
+		let unique = name;
+		for (let n = 2; seen.has(unique) || (unique !== name && used.has(unique)); n++) unique = name + "_" + n;
+		seen.add(unique);
+		return unique;
+	});
+}
+
+/**
  * Formats the given rows in one of the supported "Copy as" formats.
  *
  * @param {CopyFormat} format
@@ -73,20 +85,21 @@ function markdownCell(value) {
  * @param {Array<Array<unknown>>} rows
  * @param {Array<string | null> | null} [types] per-column database type names
  * @param {string | null} [tableName] target of the INSERT statements, as written in the source query
+ * @param {string | null} [technology] the connection's engine, for its quoting rules
  * @returns {string}
  */
-export function formatRows(format, columns, rows, types = null, tableName = null) {
+export function formatRows(format, columns, rows, types = null, tableName = null, technology = null) {
 	const typeAt = (/** @type {number} */ i) => (types && types[i]) || null;
 	switch (format) {
 		case "insert": {
-			const cols = columns.map(quoteIdentifier).join(", ");
+			const cols = columns.map((c) => quoteSQLIdentifier(c, technology)).join(", ");
 			return rows
-				.map((row) => "INSERT INTO " + (tableName || "table_name") + " (" + cols + ") VALUES (" + row.map((v, i) => sqlLiteral(v, typeAt(i))).join(", ") + ");")
+				.map((row) => "INSERT INTO " + (tableName || "table_name") + " (" + cols + ") VALUES (" + row.map((v, i) => sqlLiteral(v, typeAt(i), technology)).join(", ") + ");")
 				.join("\n");
 		}
 		case "json":
 			return JSON.stringify(
-				rows.map((row) => Object.fromEntries(columns.map((c, i) => [c, isNull(row[i]) ? null : row[i]]))),
+				rows.map((row) => Object.fromEntries(uniqueNames(columns).map((c, i) => [c, isNull(row[i]) ? null : row[i]]))),
 				null,
 				2,
 			);

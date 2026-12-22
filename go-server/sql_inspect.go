@@ -347,7 +347,7 @@ func handleInspectSQL(upstream *url.URL, fallback http.Handler) http.HandlerFunc
 			writeBadRequest(w)
 			return
 		}
-		db, _, ok := resolveNativeRequest(w, r, upstream, fallback, req.databaseIndex())
+		db, _, ok := resolveNativeRequest(w, r, upstream, fallback, req.databaseIndex(), req.tabID())
 		if !ok {
 			return
 		}

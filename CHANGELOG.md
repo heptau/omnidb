@@ -7,6 +7,54 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- **Read-only connections:** the statement guard, which is the only protection on SQL Server, Oracle and Firebird, no
+  longer lets a write through after `SET`, `USE` or `BEGIN TRAN` in the same batch, inside a `BEGIN … END` block, through
+  `EXEC`, behind a quote in a `[bracketed]` name, or as `PRAGMA name(value)`. The Edit Data filter is checked too, and
+  `BEGIN READ WRITE` is refused.
+- **Monitoring units** accepted a query such as `SELECT 1; DELETE FROM t` or a data-modifying `WITH`, and would have run
+  it on every refresh. They now refuse both.
+- **Passkey sign-in** can no longer be blocked for everyone by flooding the server with unfinished sign-ins.
+- **Login throttling behind a reverse proxy** counts failed sign-ins per visitor instead of locking everybody out at
+  once. `X-Forwarded-For` is only trusted from a proxy on the same machine.
+- OAuth requests no longer follow a redirect to an address that is not HTTPS.
+- Role and database names with a line break can no longer escape from a comment in generated permission scripts.
+
+### Fixed
+
+- **Wrong database after switching:** import, restore, dump, compare, rename, generate SQL, search, autocomplete and
+  opening Edit Data used the connection's original database after the tab had been switched to another one.
+- **Edit Data:** a save that failed as a whole (lost connection, missing table) looked successful; the error is now shown
+  and the changes stay pending. New rows can be added without filling in a generated key or columns with a default, and
+  the values the database supplied are read back, so the new row can be edited right away. Clicking into a multi-line
+  value no longer flattens it; it opens in the content editor.
+- **Error messages** could repeat the previously confirmed action when closed with OK.
+- **Dumps, SQL export and data compare:** binary values that happen to be valid text are written as binary, reserved
+  words used as column names are quoted, and dumps skip generated columns and handle PostgreSQL identity columns.
+- **Schema compare** sees array, enum and other user-defined types and lengths on PostgreSQL, and lengths on MySQL,
+  MariaDB and SQL Server, and writes them into the sync script. Data compare keeps the case of the target's column names.
+- **Rename** works for columns of PostgreSQL tables whose name needs quoting, tells `id` from `"ID"`, and handles SQL
+  Server names containing dots or non-ASCII characters.
+- **Import:** large numbers and trailing zeros in JSON files are kept exactly; a file that is not UTF-8 (also when
+  restoring a script) is refused instead of being imported with damaged characters; UTF-16 files are recognised.
+- **Query parameters** are no longer asked for in Oracle triggers (`:NEW`, `:OLD`), Firebird procedures, `[bracketed]`
+  names, MySQL `#` comments and strings with escaped quotes. Non-ASCII values are sent as `N'…'` to SQL Server.
+- **Copy as INSERT** uses the real table name and the engine's own quoting; **Copy as JSON** keeps both of two columns
+  with the same name.
+- **Scheduled queries:** `BEGIN; …; COMMIT` scripts run on a single connection. Run now, Pause and Resume save unsaved
+  edits first instead of discarding them.
+- **Git import** matches schedules and monitoring units with the same name one to one instead of overwriting the first.
+- SQLite foreign keys that do not name the referenced column (`REFERENCES parent`) no longer cause an error.
+- Closing the page cancels queries that were still starting, and Commit/Rollback releases the connection completely.
+- Failed exports leave no partial file behind, a failed native save is reported, a failed invitation update no longer
+  crashes the request, and a very long line of server output no longer stalls the desktop app.
+
+### Changed
+
+- Updated dependencies: Wails 2.17.4, go-git 5.19.5, AWS SDK, modernc SQLite 1.64.0, the Firebird driver, go-keyring and
+  `golang.org/x/*`; in the frontend Vite 8, TypeScript 7.1, Chart.js 4.6.3, Sass 1.109 and the icon sets.
+
 ## [5.7.0] - 2026-12-21
 
 ### Added

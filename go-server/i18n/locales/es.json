@@ -144,6 +144,7 @@
   "import.done": "Se importaron {count} filas en {table}.",
   "import.nothing": "Asigne al menos una columna del archivo a una columna de la tabla.",
   "import.parse_error": "No se pudo leer el archivo: {error}",
+  "import.not_utf8": "no es texto UTF-8. Conviértalo a UTF-8 e inténtelo de nuevo.",
   "history.title": "Historial local",
   "history.button_title": "Historial local de este editor en esta conexión",
   "history.empty": "Aún no hay historial. Las versiones se guardan tras una pausa al escribir y cuando el editor pierde el foco.",

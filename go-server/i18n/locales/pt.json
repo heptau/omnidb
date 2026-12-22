@@ -144,6 +144,7 @@
   "import.done": "{count} linhas importadas para {table}.",
   "import.nothing": "Mapeie pelo menos uma coluna do arquivo para uma coluna da tabela.",
   "import.parse_error": "Não foi possível ler o arquivo: {error}",
+  "import.not_utf8": "não é texto UTF-8. Converta-o para UTF-8 e tente novamente.",
   "history.title": "Histórico local",
   "history.button_title": "Histórico local deste editor nesta conexão",
   "history.empty": "Ainda não há histórico. As versões são salvas após uma pausa na digitação e quando o editor perde o foco.",

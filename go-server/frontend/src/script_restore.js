@@ -13,6 +13,7 @@ Portions Copyright (c) 2025-2026, Zbyněk Vanžura
 
 import { execAjax } from "./ajax_control_bridge.js";
 import { t } from "./i18n.js";
+import { readTextFile } from "./text_file.js";
 import { showAlert, showConfirm } from "./notification_control.js";
 
 /** Matches the server's request body cap with room for the JSON around the text. */
@@ -51,7 +52,13 @@ export function installScriptRestore(p_button, p_getConnId, p_getTabId) {
 			showAlert(t("script.too_large", { mb: Math.round(MAX_SCRIPT_BYTES / (1024 * 1024)) }));
 			return;
 		}
-		const script = await file.text();
+		let script = "";
+		try {
+			script = await readTextFile(file);
+		} catch (e) {
+			showAlert(t("import.parse_error", { error: e instanceof Error ? e.message : String(e) }));
+			return;
+		}
 		showConfirm(
 			t("script.confirm", { file: file.name, size: formatSize(file.size) }),
 			function () {

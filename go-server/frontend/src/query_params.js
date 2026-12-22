@@ -13,6 +13,7 @@ Portions Copyright (c) 2025-2026, Zbyněk Vanžura
 
 import { t } from "./i18n.js";
 import { setMessageModalTitle, showConfirm } from "./notification_control.js";
+import { sqlStringPrefix } from "./sql_text.js";
 
 /** @typedef {"auto" | "text" | "sql"} ParamMode */
 /** @typedef {{ value: string, mode: ParamMode }} ParamValue */
@@ -21,12 +22,20 @@ import { setMessageModalTitle, showConfirm } from "./notification_control.js";
  * Finds every `:name` placeholder outside string literals, quoted
  * identifiers, comments and PostgreSQL dollar-quoted bodies. `::cast`, a colon
  * glued to a preceding identifier or bracket (`arr[a:b]`, `x::int`) and
- * `:=` never count.
+ * `:=` never count. Nor do the variables of procedural code (Oracle's :NEW and
+ * :OLD in a trigger, Firebird's PSQL).
  *
  * @param {string} sql
+ * @param {string} [technology]
  * @returns {Array<{ name: string, start: number, end: number }>}
  */
-export function findParamOccurrences(sql) {
+export function findParamOccurrences(sql, technology = "") {
+	const mysql = technology === "mysql" || technology === "mariadb";
+	// Elsewhere [...] is an array subscript, which may hold a parameter.
+	const brackets = technology === "mssql" || technology === "sqlite";
+	const oracleTrigger = technology === "oracle" && /\btrigger\b/i.test(sql);
+	if (technology === "firebird" && /\b(execute\s+block|(create|alter|recreate)\s[^;]*?\b(procedure|trigger|function|package))\b/i.test(sql)) return [];
+	let escapes = false; // whether a backslash escapes in the current string
 	/** @type {Array<{ name: string, start: number, end: number }>} */
 	const found = [];
 	let state = "normal";
@@ -35,10 +44,15 @@ export function findParamOccurrences(sql) {
 		const ch = sql[i];
 		const next = sql[i + 1];
 		if (state === "normal") {
-			if (ch === "'") state = "single";
-			else if (ch === '"') state = "double";
+			if (ch === "'") {
+				state = "single";
+				escapes = mysql || (technology === "postgresql" && /[eE]/.test(sql[i - 1] || "") && !/\w/.test(sql[i - 2] || ""));
+			} else if (ch === '"') {
+				state = "double";
+				escapes = mysql;
+			} else if (ch === "[" && brackets) state = "bracket";
 			else if (ch === "`") state = "backtick";
-			else if (ch === "-" && next === "-") state = "line_comment";
+			else if ((ch === "-" && next === "-") || (ch === "#" && mysql)) state = "line_comment";
 			else if (ch === "/" && next === "*") {
 				state = "block_comment";
 				i++;
@@ -51,15 +65,21 @@ export function findParamOccurrences(sql) {
 				}
 			} else if (ch === ":" && next !== ":" && /[A-Za-z_]/.test(next || "") && !/[\w\])":]/.test(sql[i - 1] || "")) {
 				const m = /^[A-Za-z_]\w*/.exec(sql.slice(i + 1));
-				if (m) {
+				if (m && oracleTrigger && /^(new|old|parent)$/i.test(m[0])) {
+					i += m[0].length;
+				} else if (m) {
 					found.push({ name: m[0], start: i, end: i + 1 + m[0].length });
 					i += m[0].length;
 				}
 			}
 		} else if (state === "single") {
-			if (ch === "'") state = "normal";
+			if (ch === "\\" && escapes) i++;
+			else if (ch === "'") state = "normal";
 		} else if (state === "double") {
-			if (ch === '"') state = "normal";
+			if (ch === "\\" && escapes) i++;
+			else if (ch === '"') state = "normal";
+		} else if (state === "bracket") {
+			if (ch === "]") state = "normal";
 		} else if (state === "backtick") {
 			if (ch === "`") state = "normal";
 		} else if (state === "line_comment") {
@@ -81,10 +101,11 @@ export function findParamOccurrences(sql) {
 
 /**
  * @param {string} sql
+ * @param {string} [technology]
  * @returns {string[]} distinct parameter names in order of first appearance
  */
-export function findQueryParams(sql) {
-	return [...new Set(findParamOccurrences(sql).map((o) => o.name))];
+export function findQueryParams(sql, technology = "") {
+	return [...new Set(findParamOccurrences(sql, technology).map((o) => o.name))];
 }
 
 /**
@@ -102,7 +123,7 @@ export function paramLiteral(param, technology) {
 	let text = value;
 	// MySQL/MariaDB treat a backslash inside a string as an escape character.
 	if (technology === "mysql" || technology === "mariadb") text = text.replace(/\\/g, "\\\\");
-	return "'" + text.replace(/'/g, "''") + "'";
+	return sqlStringPrefix(text, technology) + "'" + text.replace(/'/g, "''") + "'";
 }
 
 /**
@@ -114,7 +135,7 @@ export function paramLiteral(param, technology) {
 export function applyQueryParams(sql, values, technology) {
 	let out = "";
 	let last = 0;
-	for (const occ of findParamOccurrences(sql)) {
+	for (const occ of findParamOccurrences(sql, technology)) {
 		const param = values[occ.name];
 		if (!param) continue;
 		out += sql.slice(last, occ.start) + paramLiteral(param, technology);

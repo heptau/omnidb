@@ -311,7 +311,7 @@ func renderSQLPlan(steps []pgSQLStep) string {
 		if i > 0 {
 			b.WriteString("\n")
 		}
-		b.WriteString("-- database " + quotePostgresIdentifierDoubleQuoted(step.Database) + "\n")
+		b.WriteString("-- database " + commentText(quotePostgresIdentifierDoubleQuoted(step.Database)) + "\n")
 		for _, stmt := range step.Stmts {
 			b.WriteString(stmt + ";\n")
 		}

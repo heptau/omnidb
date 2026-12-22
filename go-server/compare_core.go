@@ -23,7 +23,9 @@ type tableModel struct {
 type schemaModel struct {
 	Technology string
 	Schema     string // plain
+	Catalog    string // the same in catalog form (quote_ident() output on PostgreSQL)
 	Tables     map[string]tableModel
+	OwnTypes   map[string]bool // PostgreSQL: column types that live in this very schema
 }
 
 func tableKey(technology, name string) string { return strings.ToLower(rawIdent(technology, name)) }
@@ -34,11 +36,25 @@ func readSchemaModel(db *sql.DB, technology, schema string) (*schemaModel, error
 	if err != nil {
 		return nil, err
 	}
-	m := &schemaModel{Technology: technology, Schema: rawIdent(technology, schema), Tables: map[string]tableModel{}}
+	m := &schemaModel{Technology: technology, Schema: rawIdent(technology, schema), Catalog: schema, Tables: map[string]tableModel{}, OwnTypes: map[string]bool{}}
+	var pgTypes map[string]map[string]pgFullType
+	if technology == "postgresql" {
+		if pgTypes, err = postgresqlFullTypes(db, schema); err != nil {
+			return nil, err
+		}
+	}
 	for _, n := range names {
-		cols, err := editDataColumns(technology, db, schema, n)
+		cols, err := compareColumns(technology, db, schema, n)
 		if err != nil {
 			return nil, err
+		}
+		for i, c := range cols {
+			if ft, ok := pgTypes[n][c.Name]; ok {
+				cols[i].DataType = ft.Type
+				if ft.Own {
+					m.OwnTypes[ft.Type] = true
+				}
+			}
 		}
 		m.Tables[tableKey(technology, n)] = tableModel{Name: n, Columns: cols}
 	}
@@ -69,6 +85,14 @@ func normalizeType(t string) string { return strings.Join(strings.Fields(strings
 // diffSchemas compares two models name by name (ignoring case).
 func diffSchemas(src, dst *schemaModel) schemaDiff {
 	var d schemaDiff
+	// A type of the source's own schema corresponds to the same-named one in
+	// the target's.
+	srcType := func(t string) string {
+		if src.OwnTypes[t] && dst.Technology == src.Technology && strings.HasPrefix(t, src.Catalog+".") {
+			return dst.Catalog + strings.TrimPrefix(t, src.Catalog)
+		}
+		return t
+	}
 	keys := func(m *schemaModel) []string {
 		out := make([]string, 0, len(m.Tables))
 		for k := range m.Tables {
@@ -96,9 +120,9 @@ func diffSchemas(src, dst *schemaModel) schemaDiff {
 			dc, ok := dstCols[ck]
 			switch {
 			case !ok:
-				d.AddedColumns = append(d.AddedColumns, columnDiff{Table: plain, Column: rawIdent(src.Technology, c.Name), Source: c.DataType})
-			case normalizeType(dc.DataType) != normalizeType(c.DataType):
-				d.TypeChanges = append(d.TypeChanges, columnDiff{Table: plain, Column: rawIdent(src.Technology, c.Name), Source: c.DataType, Target: dc.DataType})
+				d.AddedColumns = append(d.AddedColumns, columnDiff{Table: plain, Column: rawIdent(src.Technology, c.Name), Source: srcType(c.DataType)})
+			case normalizeType(dc.DataType) != normalizeType(srcType(c.DataType)):
+				d.TypeChanges = append(d.TypeChanges, columnDiff{Table: plain, Column: rawIdent(src.Technology, c.Name), Source: srcType(c.DataType), Target: dc.DataType})
 			}
 		}
 		for _, c := range dt.Columns {
@@ -288,10 +312,7 @@ func safeTypeSQL(t string) bool {
 // schemaOfModel returns the schema in catalog form for helpers that take one
 // (PostgreSQL wants its quote_ident form).
 func schemaOfModel(m *schemaModel) string {
-	if m.Technology == "postgresql" {
-		return sqlExportIdent(m.Schema, m.Technology)
-	}
-	return m.Schema
+	return m.Catalog
 }
 
 // --- data ----------------------------------------------------------------------------------
@@ -342,6 +363,7 @@ func readSide(db *sql.DB, technology, ref string, catalogNames, keyNames []strin
 			}
 		}
 	}
+	colTypes := columnTypeNames(rows, len(catalogNames))
 	for rows.Next() {
 		if len(out.rows) >= maxCompareRows {
 			return nil, fmt.Errorf("the table has more than %d rows, too many to compare here", maxCompareRows)
@@ -350,6 +372,7 @@ func readSide(db *sql.DB, technology, ref string, catalogNames, keyNames []strin
 		if err != nil {
 			return nil, err
 		}
+		markBinary(technology, colTypes, vals)
 		parts := make([]string, len(keyIdx))
 		for i, j := range keyIdx {
 			parts[i] = canonical(vals[j])
@@ -433,8 +456,8 @@ func compareTableData(srcDB *sql.DB, srcTech, srcSchema, srcTable string, dstDB 
 		isKey[k] = true
 	}
 	colSQL := make([]string, len(common))
-	for i, c := range common {
-		colSQL[i] = newIdentifier(dstTech, c)
+	for i, n := range dstNames {
+		colSQL[i] = sqlExportIdent(rawIdent(dstTech, n), dstTech)
 	}
 	where := func(vals []any) string {
 		var conds []string

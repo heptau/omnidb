@@ -155,8 +155,17 @@ func storePasskeyChallenge(kind string, userID int64, s *webauthn.SessionData) (
 				delete(passkeyChallenges, k)
 			}
 		}
+		// Still full: drop the oldest instead of refusing. Anyone can start a
+		// sign-in, so refusing would let a flood of them lock out every user
+		// whose account requires a passkey.
 		if len(passkeyChallenges) >= passkeyMaxChallenges {
-			return "", errors.New("too many pending passkey ceremonies")
+			oldest := ""
+			for k, c := range passkeyChallenges {
+				if oldest == "" || c.expires.Before(passkeyChallenges[oldest].expires) {
+					oldest = k
+				}
+			}
+			delete(passkeyChallenges, oldest)
 		}
 	}
 	passkeyChallenges[id] = &passkeyChallenge{session: *s, userID: userID, kind: kind, expires: now.Add(passkeyChallengeTTL)}

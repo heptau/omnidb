@@ -144,6 +144,7 @@
   "import.done": "Do {table} importováno {count} řádků.",
   "import.nothing": "Namapujte alespoň jeden sloupec souboru na sloupec tabulky.",
   "import.parse_error": "Soubor se nepodařilo přečíst: {error}",
+  "import.not_utf8": "nejde o text v kódování UTF-8. Převeďte jej do UTF-8 a zkuste to znovu.",
   "history.title": "Lokální historie",
   "history.button_title": "Lokální historie editoru pro toto připojení",
   "history.empty": "Zatím žádná historie. Verze se ukládají po pauze v psaní a když editor ztratí fokus.",

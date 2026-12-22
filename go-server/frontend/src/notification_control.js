@@ -153,27 +153,13 @@ export function setMessageModalTitle(p_text, p_icon_class = null) {
 	v_header.insertBefore(v_title, v_header.firstChild);
 }
 
-/** @param {string} p_message */
+/**
+ * Goes through showAlert, which resets the shared OK button's handler: a
+ * handler left by an earlier confirmation would run that action once more.
+ * @param {string} p_message
+ */
 export function showError(p_message) {
-	var v_content_div = el("modal_message_content");
-	var v_button_yes = el("modal_message_yes");
-	var v_button_ok = el("modal_message_ok");
-	var v_button_no = el("modal_message_no");
-	var v_button_cancel = el("modal_message_cancel");
-
-	v_content_div.textContent = p_message;
-	v_button_ok.textContent = t("common.ok");
-
-	v_button_yes.style.display = "none";
-	v_button_ok.style.display = "";
-	v_button_no.style.display = "none";
-	v_button_cancel.style.display = "none";
-
-	showMessageModal();
-
-	setTimeout(function () {
-		v_button_yes.focus();
-	}, 500);
+	showAlert(p_message);
 }
 
 /**
@@ -267,32 +253,33 @@ export function showConfirm(p_info, p_funcYes = null, p_funcNo = null, p_shownCa
  * @param {(() => void)|null} [p_funcNo]
  */
 export function showConfirm2(p_info, p_funcYes, p_funcNo) {
-	var v_content_div = el("modal_message_content");
-	var v_button_yes = el("modal_message_yes");
-	var v_button_ok = el("modal_message_ok");
-	var v_button_no = el("modal_message_no");
-	var v_button_cancel = el("modal_message_cancel");
+	// Filled in by showMessageModal, once a dialog still fading out is gone.
+	showMessageModal(function () {
+		var v_content_div = el("modal_message_content");
+		var v_button_yes = el("modal_message_yes");
+		var v_button_ok = el("modal_message_ok");
+		var v_button_no = el("modal_message_no");
+		var v_button_cancel = el("modal_message_cancel");
 
-	v_content_div.textContent = p_info;
+		v_content_div.textContent = p_info;
 
-	v_button_yes.onclick = function () {
-		p_funcYes();
-	};
+		v_button_yes.onclick = function () {
+			p_funcYes();
+		};
 
-	v_button_no.onclick = function () {
-		if (p_funcNo != null) {
-			p_funcNo();
-		}
-	};
+		v_button_no.onclick = function () {
+			if (p_funcNo != null) {
+				p_funcNo();
+			}
+		};
 
-	v_button_cancel.onclick = function () {};
+		v_button_cancel.onclick = function () {};
 
-	v_button_yes.style.display = "";
-	v_button_no.style.display = "";
-	v_button_ok.style.display = "none";
-	v_button_cancel.style.display = "";
-
-	showMessageModal();
+		v_button_yes.style.display = "";
+		v_button_no.style.display = "";
+		v_button_ok.style.display = "none";
+		v_button_cancel.style.display = "";
+	});
 }
 
 /**
@@ -301,28 +288,29 @@ export function showConfirm2(p_info, p_funcYes, p_funcNo) {
  * @param {(() => void)|null} [p_funcNo]
  */
 export function showConfirm3(p_info, p_funcYes, p_funcNo) {
-	var v_content_div = el("modal_message_content");
-	var v_button_yes = el("modal_message_yes");
-	var v_button_ok = el("modal_message_ok");
-	var v_button_no = el("modal_message_no");
-	var v_button_cancel = el("modal_message_cancel");
+	// Filled in by showMessageModal, once a dialog still fading out is gone.
+	showMessageModal(function () {
+		var v_content_div = el("modal_message_content");
+		var v_button_yes = el("modal_message_yes");
+		var v_button_ok = el("modal_message_ok");
+		var v_button_no = el("modal_message_no");
+		var v_button_cancel = el("modal_message_cancel");
 
-	v_content_div.textContent = p_info;
+		v_content_div.textContent = p_info;
 
-	v_button_yes.onclick = function () {
-		p_funcYes();
-	};
+		v_button_yes.onclick = function () {
+			p_funcYes();
+		};
 
-	v_button_no.onclick = function () {
-		if (p_funcNo != null) {
-			p_funcNo();
-		}
-	};
+		v_button_no.onclick = function () {
+			if (p_funcNo != null) {
+				p_funcNo();
+			}
+		};
 
-	v_button_yes.style.display = "";
-	v_button_no.style.display = "";
-	v_button_ok.style.display = "none";
-	v_button_cancel.style.display = "none";
-
-	showMessageModal();
+		v_button_yes.style.display = "";
+		v_button_no.style.display = "";
+		v_button_ok.style.display = "none";
+		v_button_cancel.style.display = "none";
+	});
 }

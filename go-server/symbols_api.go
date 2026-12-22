@@ -114,7 +114,7 @@ func handleTableDDL(upstream *url.URL, fallback http.Handler) http.HandlerFunc {
 			writeBadRequest(w)
 			return
 		}
-		db, info, ok := resolveNativeRequest(w, r, upstream, fallback, req.databaseIndex())
+		db, info, ok := resolveNativeRequest(w, r, upstream, fallback, req.databaseIndex(), req.tabID())
 		if !ok {
 			return
 		}
@@ -211,6 +211,9 @@ func findUsages(db *sql.DB, userID int64, written string) ([]usageHit, error) {
 		}
 	}
 	rows.Close()
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
 
 	hrows, err := db.Query(`select id, start_time, snippet from OmniDB_app_queryhistory where user_id = ? and snippet like ? escape '\' order by id desc limit 500`, userID, like)
 	if err != nil {

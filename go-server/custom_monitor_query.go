@@ -42,13 +42,13 @@ const (
 	customMonitorQueryTimeout = 10 * time.Second
 )
 
-// isReadOnlyQuery mirrors a minimal "is this a SELECT" check — strips
-// leading whitespace and SQL comments, then requires the query to start
-// with SELECT or WITH (a CTE that itself must end in a SELECT to be valid
-// SQL at all). Not a full parser — a user determined to run something
+// isReadOnlyQuery is an "is this a SELECT" check — strips leading whitespace
+// and SQL comments, requires the query to start with SELECT or WITH, then
+// applies the read-only connections' guard, which refuses a second statement
+// that writes and a data-modifying CTE. Not a full parser — a user determined to run something
 // destructive from inside an otherwise-valid SELECT (e.g. a volatile
 // function call) still can, same as they already can from the SQL editor;
-// this only blocks the common accidental paste of a bare DELETE/UPDATE/DROP
+// this only blocks the common accidental paste of a DELETE/UPDATE/DROP
 // into a unit that then re-fires unattended every refresh interval.
 func isReadOnlyQuery(sqlText string) bool {
 	s := sqlText
@@ -73,7 +73,10 @@ func isReadOnlyQuery(sqlText string) bool {
 		break
 	}
 	upper := strings.ToUpper(s)
-	return strings.HasPrefix(upper, "SELECT") || strings.HasPrefix(upper, "WITH")
+	if !strings.HasPrefix(upper, "SELECT") && !strings.HasPrefix(upper, "WITH") {
+		return false
+	}
+	return checkReadOnlySQL(sqlText) == nil
 }
 
 // runCustomMonitorQuery executes sqlText and shapes the result into the

@@ -40,12 +40,12 @@ func handleCompare(upstream *url.URL, fallback http.Handler) http.HandlerFunc {
 			writeBadRequest(w)
 			return
 		}
-		srcDB, srcInfo, ok := resolveNativeRequest(w, r, upstream, fallback, req.databaseIndex())
+		srcDB, srcInfo, ok := resolveNativeRequest(w, r, upstream, fallback, req.databaseIndex(), req.tabID())
 		if !ok {
 			return
 		}
 		defer srcDB.Close()
-		dstDB, dstInfo, ok := resolveNativeRequest(w, r, upstream, fallback, req.PTargetConn)
+		dstDB, dstInfo, ok := resolveNativeRequest(w, r, upstream, fallback, req.PTargetConn, "")
 		if !ok {
 			return
 		}

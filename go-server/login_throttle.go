@@ -28,11 +28,31 @@ var (
 	loginThrottle   = map[string]*loginFailures{}
 )
 
-func loginThrottleKeys(r *http.Request, username string) []string {
+// loginClientAddr is the address failures are counted against. Behind a
+// reverse proxy on this machine every request comes from loopback, so one
+// visitor's failures would lock out everybody; there the last X-Forwarded-For
+// entry is used, the one the proxy itself appended (earlier ones are whatever
+// the client sent). The header is ignored from any other peer.
+func loginClientAddr(r *http.Request) string {
 	host, _, err := net.SplitHostPort(r.RemoteAddr)
 	if err != nil {
 		host = r.RemoteAddr
 	}
+	if ip := net.ParseIP(host); ip == nil || !ip.IsLoopback() {
+		return host
+	}
+	if fwd := r.Header.Values("X-Forwarded-For"); len(fwd) > 0 {
+		last := fwd[len(fwd)-1]
+		last = strings.TrimSpace(last[strings.LastIndex(last, ",")+1:])
+		if ip := net.ParseIP(last); ip != nil {
+			return ip.String()
+		}
+	}
+	return host
+}
+
+func loginThrottleKeys(r *http.Request, username string) []string {
+	host := loginClientAddr(r)
 	if username == "" {
 		// Passkey sign-in does not know who is signing in yet: IP only, so a
 		// handful of failures cannot lock every account out.

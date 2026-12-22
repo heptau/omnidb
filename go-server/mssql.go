@@ -220,26 +220,3 @@ func mssqlColumns(db *sql.DB, schema, table string) ([]mssqlColumn, error) {
 	}
 	return columns, rows.Err()
 }
-
-// mssqlDatabases lists user databases, skipping the four fixed system
-// databases (master/tempdb/model/msdb always occupy database_id 1-4) — used
-// by console_meta.go's \l, the one meta-command where MSSQL behaves like
-// Postgres (multiple databases per server) rather than Oracle (one database
-// per instance/service).
-func mssqlDatabases(db *sql.DB) ([]string, error) {
-	rows, err := db.Query(`select name from sys.databases where database_id > 4 order by name`)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-
-	var names []string
-	for rows.Next() {
-		var name string
-		if err := rows.Scan(&name); err != nil {
-			return nil, err
-		}
-		names = append(names, name)
-	}
-	return names, rows.Err()
-}

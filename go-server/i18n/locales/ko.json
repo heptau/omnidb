@@ -144,6 +144,7 @@
   "import.done": "{table}에 {count}개 행을 가져왔습니다.",
   "import.nothing": "파일의 열을 하나 이상 테이블 열에 매핑하세요.",
   "import.parse_error": "파일을 읽을 수 없습니다: {error}",
+  "import.not_utf8": "UTF-8 텍스트가 아닙니다. UTF-8로 변환한 후 다시 시도하세요.",
   "history.title": "로컬 기록",
   "history.button_title": "이 연결에서 이 편집기의 로컬 기록",
   "history.empty": "아직 기록이 없습니다. 입력이 잠시 멈추거나 편집기가 포커스를 잃을 때 버전이 저장됩니다.",

@@ -23,7 +23,7 @@ var validNewName = regexp.MustCompile(`^[\p{L}_][\p{L}\p{N}_$]{0,99}$`)
 // (Oracle, Firebird), quoted only when needed elsewhere.
 func newIdentifier(technology, name string) string {
 	if (isOracle(technology) || isFirebird(technology)) && regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_$]*$`).MatchString(name) {
-		return strings.ToUpper(name)
+		name = strings.ToUpper(name)
 	}
 	return sqlExportIdent(name, technology)
 }
@@ -34,7 +34,15 @@ func newIdentifier(technology, name string) string {
 func renameStatement(technology, schema, table, oldColumn, newName string) (string, error) {
 	ref := quotedSchemaTableRef(technology, schema, table)
 	newID := newIdentifier(technology, newName)
-	literal := func(s string) string { return "'" + strings.ReplaceAll(s, "'", "''") + "'" }
+	// sp_rename parses its first argument as a multi-part name, so a part with
+	// a dot in it must be bracketed; the new name is taken literally.
+	literal := func(s string) string { return sqlExportString(s, technology) }
+	parts := func(names ...string) string {
+		for i, n := range names {
+			names[i] = sqlExportIdent(n, technology)
+		}
+		return literal(strings.Join(names, "."))
+	}
 	if oldColumn == "" {
 		switch {
 		case technology == "sqlite", technology == "postgresql", isOracle(technology):
@@ -42,7 +50,7 @@ func renameStatement(technology, schema, table, oldColumn, newName string) (stri
 		case isMySQLFamily(technology):
 			return "RENAME TABLE " + ref + " TO " + quoteMySQLIdent(schema) + "." + newID + ";", nil
 		case isMSSQL(technology):
-			return "EXEC sp_rename " + literal(schema+"."+table) + ", " + literal(newName) + ";", nil
+			return "EXEC sp_rename " + parts(schema, table) + ", " + literal(newName) + ";", nil
 		}
 		return "", fmt.Errorf("renaming a table is not supported on this database")
 	}
@@ -51,7 +59,7 @@ func renameStatement(technology, schema, table, oldColumn, newName string) (stri
 	case technology == "sqlite", technology == "postgresql", isOracle(technology), isMySQLFamily(technology):
 		return "ALTER TABLE " + ref + " RENAME COLUMN " + oldID + " TO " + newID + ";", nil
 	case isMSSQL(technology):
-		return "EXEC sp_rename " + literal(schema+"."+table+"."+oldColumn) + ", " + literal(newName) + ", 'COLUMN';", nil
+		return "EXEC sp_rename " + parts(schema, table, oldColumn) + ", " + literal(newName) + ", 'COLUMN';", nil
 	case isFirebird(technology):
 		return "ALTER TABLE " + ref + " ALTER COLUMN " + oldID + " TO " + newID + ";", nil
 	}
@@ -220,14 +228,23 @@ func buildRenamePlan(db *sql.DB, technology, schema, table, column, newName stri
 			return renamePlan{}, fmt.Errorf("a table or view called %s already exists", newName)
 		}
 	} else {
-		cols, err := editDataColumns(technology, db, vSchema, vTable)
+		colSchema, colTable := vSchema, vTable
+		if technology == "postgresql" {
+			// Its column query matches the quote_ident() form, not the plain one.
+			if err := db.QueryRow(`select quote_ident($1), quote_ident($2)`, vSchema, vTable).Scan(&colSchema, &colTable); err != nil {
+				return renamePlan{}, err
+			}
+		}
+		cols, err := editDataColumns(technology, db, colSchema, colTable)
 		if err != nil {
 			return renamePlan{}, err
 		}
-		found := ""
+		found, exact := "", false
 		for _, c := range cols {
-			if strings.EqualFold(rawIdent(technology, c.Name), rawIdent(technology, column)) {
-				found = c.Name
+			// A table may hold both id and "ID": the exact name wins.
+			plain, wanted := rawIdent(technology, c.Name), rawIdent(technology, column)
+			if !exact && strings.EqualFold(plain, wanted) {
+				found, exact = c.Name, plain == wanted
 			}
 			if strings.EqualFold(rawIdent(technology, c.Name), newName) {
 				return renamePlan{}, fmt.Errorf("the table already has a column called %s", newName)
@@ -282,7 +299,7 @@ func handleRenamePlan(upstream *url.URL, fallback http.Handler) http.HandlerFunc
 			writeBadRequest(w)
 			return
 		}
-		db, info, ok := resolveNativeRequest(w, r, upstream, fallback, req.databaseIndex())
+		db, info, ok := resolveNativeRequest(w, r, upstream, fallback, req.databaseIndex(), req.tabID())
 		if !ok {
 			return
 		}

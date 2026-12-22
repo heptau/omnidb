@@ -549,6 +549,9 @@ func runExportQuery(db *sql.DB, sqlText, format, outPath, csvDelimiter, csvEncod
 				values[i] = narrowFloat4(v, colTypes[i])
 			}
 		}
+		if format == "sql" {
+			markBinary(technology, colTypes, values)
+		}
 		if err := writer.WriteRow(values); err != nil {
 			writer.Close()
 			return err
@@ -623,6 +626,7 @@ func runQueryExport(upstream *url.URL, cookie string, q queryRequestData, format
 	}
 
 	if err := runExportQuery(db, sqlText, format, outPath, csvDelimiter, csvEncoding, info.Technology); err != nil {
+		_ = os.Remove(outPath) // nobody can download a partial export
 		queueQueryError(upstream, cookie, contextCode, err)
 		return
 	}

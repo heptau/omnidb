@@ -144,6 +144,7 @@
   "import.done": "{table} に {count} 行をインポートしました。",
   "import.nothing": "ファイルの列を少なくとも 1 つテーブルの列に割り当ててください。",
   "import.parse_error": "ファイルを読み込めませんでした: {error}",
+  "import.not_utf8": "UTF-8 テキストではありません。UTF-8 に変換してからもう一度お試しください。",
   "history.title": "ローカル履歴",
   "history.button_title": "この接続でのこのエディターのローカル履歴",
   "history.empty": "まだ履歴がありません。入力が止まったときとエディターのフォーカスが外れたときにバージョンが保存されます。",

@@ -259,7 +259,18 @@ type oauthCachedToken struct {
 
 var oauthTokenCache sync.Map // sha256 of the grant parameters -> oauthCachedToken
 
-var oauthHTTPClient = &http.Client{Timeout: 20 * time.Second}
+// A 307/308 redirect repeats the POST, client secret included, so a redirect
+// target must pass the same https-only check as the configured URL.
+var oauthHTTPClient = &http.Client{
+	Timeout: 20 * time.Second,
+	CheckRedirect: func(req *http.Request, via []*http.Request) error {
+		if len(via) >= 5 {
+			return errors.New("too many redirects")
+		}
+		_, err := checkOAuthTokenURL(req.URL.String())
+		return err
+	},
+}
 
 // oauthTokenFromClientCredentials performs the RFC 6749 section 4.4 grant.
 // Tokens are cached until shortly before they expire, so a pool opening

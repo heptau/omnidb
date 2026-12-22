@@ -189,7 +189,7 @@ _prepare_dirs: _sync_version
 _ensure_wails:
 	@if [ ! -x "$(WAILS)" ]; then \
 		echo "Installing Wails CLI..."; \
-		go install github.com/wailsapp/wails/v2/cmd/wails@v2.16.0; \
+		go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.4; \
 	fi
 
 # A literal ad-hoc identity (`codesign --sign -`) does NOT actually enable

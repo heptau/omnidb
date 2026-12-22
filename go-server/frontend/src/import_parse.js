@@ -28,6 +28,7 @@ export function parseCSV(text, delimiter) {
 	let field = "";
 	let inQuotes = false;
 	let fieldStarted = false;
+	let rowQuoted = false; // the row holds a quoted field, so "" is a value and not an empty line
 
 	const endField = () => {
 		row.push(field);
@@ -36,8 +37,9 @@ export function parseCSV(text, delimiter) {
 	};
 	const endRow = () => {
 		endField();
-		if (!(row.length === 1 && row[0] === "")) rows.push(row);
+		if (rowQuoted || !(row.length === 1 && row[0] === "")) rows.push(row);
 		row = [];
+		rowQuoted = false;
 	};
 
 	for (let i = 0; i < text.length; i++) {
@@ -56,6 +58,7 @@ export function parseCSV(text, delimiter) {
 		} else if (ch === '"' && !fieldStarted) {
 			inQuotes = true;
 			fieldStarted = true;
+			rowQuoted = true;
 		} else if (ch === delimiter) {
 			endField();
 		} else if (ch === "\r" || ch === "\n") {
@@ -100,8 +103,25 @@ export function detectDelimiter(text) {
  */
 function jsonCell(value) {
 	if (value === null || value === undefined) return null;
-	if (typeof value === "object") return JSON.stringify(value);
-	return String(value);
+	if (typeof value === "object") return JSON.stringify(value).replace(MARKED_NUMBER, "$1");
+	const text = String(value);
+	return typeof value === "string" && text.startsWith(NUMBER_MARK) ? text.slice(NUMBER_MARK.length) : text;
+}
+
+const NUMBER_MARK = "\u0000#";
+/** A marked number as JSON.stringify writes it. */
+const MARKED_NUMBER = /"\\u0000#([-+0-9.eE]+)"/g;
+
+/**
+ * JSON.parse, except that numbers come out as marked strings holding their
+ * exact text: a double would round a 20-digit id and drop the zeros of 1.50.
+ *
+ * @param {string} text
+ * @returns {unknown}
+ */
+function parseKeepingNumbers(text) {
+	JSON.parse(text); // reports a syntax error against the original text
+	return JSON.parse(text.replace(/"(?:[^"\\]|\\.)*"|-?\d[-+0-9.eE]*/g, (token) => (token[0] === '"' ? token : '"\\u0000#' + token + '"')));
 }
 
 /**
@@ -113,7 +133,7 @@ function jsonCell(value) {
  * @throws {Error} when the text is not JSON or not an array of objects / arrays
  */
 export function parseJSONRows(text) {
-	const data = JSON.parse(text.charCodeAt(0) === 0xfeff ? text.slice(1) : text);
+	const data = parseKeepingNumbers(text.charCodeAt(0) === 0xfeff ? text.slice(1) : text);
 	if (!Array.isArray(data)) throw new Error("expected a JSON array");
 	if (data.length === 0) return { columns: null, rows: [] };
 	if (data.every((item) => Array.isArray(item))) {

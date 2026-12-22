@@ -164,6 +164,16 @@ function buildDetail(schedule, refresh, choose) {
 
 	pane.append(field("schedules.name", name), field("schedules.connection", target), field("schedules.interval", interval), field("schedules.sql", sql));
 
+	/**
+	 * Running, pausing and resuming redraw the form, so edits are saved first --
+	 * which also makes "run now" run the SQL that is on the screen.
+	 * @param {() => void} then
+	 */
+	const saveThen = (then) => {
+		if (!schedule || (name.value === schedule.name && sql.value === schedule.sql && Number(interval.value) === schedule.interval)) return then();
+		call("/update_schedule/", { p_id: schedule.id, p_name: name.value, p_sql: sql.value, p_interval: Number(interval.value) }, then);
+	};
+
 	const actions = el("div", "d-flex flex-wrap gap-2 mb-3");
 	actions.appendChild(
 		button(
@@ -181,8 +191,8 @@ function buildDetail(schedule, refresh, choose) {
 	if (schedule) {
 		const id = schedule.id;
 		actions.append(
-			button(t("schedules.run_now"), () => call("/run_schedule_now/", { p_id: id }, refresh)),
-			button(schedule.enabled ? t("schedules.pause") : t("schedules.resume"), () => call("/set_schedule_enabled/", { p_id: id, p_enabled: !schedule.enabled }, refresh)),
+			button(t("schedules.run_now"), () => saveThen(() => call("/run_schedule_now/", { p_id: id }, refresh))),
+			button(schedule.enabled ? t("schedules.pause") : t("schedules.resume"), () => saveThen(() => call("/set_schedule_enabled/", { p_id: id, p_enabled: !schedule.enabled }, refresh))),
 		);
 	}
 	pane.appendChild(actions);

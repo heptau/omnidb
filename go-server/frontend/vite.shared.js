@@ -8,7 +8,7 @@ const here = (p) => fileURLToPath(new URL(p, import.meta.url))
  *
  * There are two, because the <script> tags they replace sit on opposite sides
  * of an inline classic script that must keep running between them -- see
- * README.md. Rollup cannot emit two IIFE bundles from one build (the format
+ * README.md. The bundler cannot emit two IIFE bundles from one build (the format
  * has no way to express more than one entry), so each gets its own config and
  * they run in sequence.
  *
@@ -46,7 +46,7 @@ export function workspaceBundle({ entry, fileName, name, emptyOutDir = false }) 
       // Selected by Vite's --mode rather than an environment variable: the
       // Windows build runs these same scripts through cmd.exe, where
       // `VAR=1 cmd` is not a thing.
-      minify: mode === 'release' ? 'esbuild' : false,
+      minify: mode === 'release' ? 'oxc' : false,
       // On in both. It is the only way to make sense of a stack trace from a
       // minified bundle, and the whole point of shipping one is that someone
       // eventually reports an error from it.
@@ -80,7 +80,7 @@ export function workspaceBundle({ entry, fileName, name, emptyOutDir = false }) 
           //    with it. `npm run check` now enforces that every `declare let`
           //    names a global something actually creates.
           //  - Strict-mode *syntax* was never at risk: these files carry
-          //    `export`, so esbuild has always parsed them as ES modules,
+          //    `export`, so the bundler has always parsed them as ES modules,
           //    where duplicate parameter names, legacy octal literals and
           //    `with` are already errors. There are none.
           //  - No top-level `this`, so nothing depends on it being the global

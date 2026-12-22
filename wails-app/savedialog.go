@@ -265,10 +265,12 @@ func copySaveDialogFile(root *os.Root, relSrcPath, dstPath string) error {
 	if err != nil {
 		return err
 	}
-	defer out.Close()
-
-	_, err = io.Copy(out, src)
-	return err
+	if _, err := io.Copy(out, src); err != nil {
+		out.Close()
+		return err
+	}
+	// A full or network disk can report the failed write only here.
+	return out.Close()
 }
 
 func writeSaveDialogError(w http.ResponseWriter, msg string) {

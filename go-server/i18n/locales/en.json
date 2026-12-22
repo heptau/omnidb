@@ -144,6 +144,7 @@
   "import.done": "Imported {count} rows into {table}.",
   "import.nothing": "Map at least one file column to a table column.",
   "import.parse_error": "Could not read the file: {error}",
+  "import.not_utf8": "it is not UTF-8 text. Convert it to UTF-8 and try again.",
   "history.title": "Local history",
   "history.button_title": "Local history of this editor on this connection",
   "history.empty": "No history yet. Versions are saved after a pause in typing and when the editor loses focus.",

@@ -360,7 +360,11 @@ func handleInviteRegisterFinish(upstream *url.URL) http.HandlerFunc {
 		defer tx.Rollback()
 		res, err := tx.Exec(`update OmniDB_app_invite set used_at = ? where token_hash = ? and used_at is null and expires_at > ?`,
 			timeStamp(time.Now()), inviteTokenHash(req.Token), timeStamp(time.Now()))
-		if n, _ := res.RowsAffected(); err != nil || n != 1 {
+		if err != nil {
+			writeEnvelope(w, -1, false, -1)
+			return
+		}
+		if n, _ := res.RowsAffected(); n != 1 {
 			inviteInvalid(w, r) // used by a concurrent request, or expired meanwhile
 			return
 		}

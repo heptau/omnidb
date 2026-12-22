@@ -375,6 +375,11 @@ export function queryEditDataReturnRender(p_message, p_context) {
 			// `cells` callback too but are meant to stay read-only — see
 			// VirtualGrid's constructor.
 			omnidbEditable: true,
+			// A one-line input cannot hold line breaks.
+			omnidbEditMultiline: function (display, col, value) {
+				var v_column = v_currTabTag.editDataObject.columns[col - 1];
+				editCellData(this, display, col, value, true, v_column ? v_column.v_type : null);
+			},
 			columns: columnProperties,
 			data: v_data.v_data,
 			colHeaders: true,
@@ -626,6 +631,17 @@ export function saveEditDataReturnRender(p_message, p_context) {
 	var v_div_result = v_currTabTag.div_result;
 	var v_query_info = v_currTabTag.query_info;
 
+	// The save failed as a whole (lost connection, read-only connection, a
+	// table that is gone): nothing was written, so every change stays pending.
+	if (p_message.v_error) {
+		v_currTabTag.button_save.style.visibility = "visible";
+		v_currTabTag.tab_loading_span.style.display = "none";
+		v_currTabTag.tab_check_span.style.display = "none";
+		v_currTabTag.bt_cancel.style.display = "none";
+		showAlert(String(v_data));
+		return;
+	}
+
 	var request_time = p_context.duration;
 	v_query_info.innerHTML = t("edit_data.save_time", { seconds: request_time / 1000 });
 
@@ -634,6 +650,9 @@ export function saveEditDataReturnRender(p_message, p_context) {
 	var v_commands_log = "";
 
 	var v_has_error = false;
+	// A row was inserted with cells left empty, which the database filled in
+	// (a generated key, column defaults).
+	var v_filled_by_db = false;
 
 	v_currTabTag.button_save.style.visibility = "hidden";
 
@@ -656,6 +675,7 @@ export function saveEditDataReturnRender(p_message, p_context) {
 			}
 		} else if (v_data[i].mode == 2) {
 			if (!v_data[i].error) {
+				if (v_currTabTag.editDataObject.ht.getDataAtRow(v_data[i].index).slice(1).some((/** @type {any} */ v) => v === null)) v_filled_by_db = true;
 				v_currTabTag.editDataObject.infoRows[v_data[i].index].mode = 0;
 				v_currTabTag.editDataObject.infoRows[v_data[i].index].old_mode = -1;
 				v_currTabTag.editDataObject.infoRows[v_data[i].index].changed_cols = [];
@@ -664,6 +684,7 @@ export function saveEditDataReturnRender(p_message, p_context) {
 				var v_pk_list = [];
 
 				for (var j = 0; j < v_currTabTag.editDataObject.pk.length; j++) {
+					/** @type {any} */
 					var v_pk = {
 						v_column: v_currTabTag.editDataObject.pk[j].v_column,
 						v_value: v_currTabTag.editDataObject.ht.getDataAtCell(
@@ -671,6 +692,10 @@ export function saveEditDataReturnRender(p_message, p_context) {
 							v_currTabTag.editDataObject.pk[j].v_index + 1,
 						),
 					};
+					if (v_pk.v_value == null || v_pk.v_value === "" || v_pk.v_value === "[null]") {
+						v_pk.v_value = "";
+						v_pk.v_unknown = true;
+					}
 					v_pk_list.push(v_pk);
 				}
 
@@ -697,6 +722,7 @@ export function saveEditDataReturnRender(p_message, p_context) {
 				var v_pk_list = [];
 
 				for (var j = 0; j < v_currTabTag.editDataObject.pk.length; j++) {
+					/** @type {any} */
 					var v_pk = {
 						v_column: v_currTabTag.editDataObject.pk[j].v_column,
 						v_value: v_currTabTag.editDataObject.ht.getDataAtCell(
@@ -704,6 +730,10 @@ export function saveEditDataReturnRender(p_message, p_context) {
 							v_currTabTag.editDataObject.pk[j].v_index + 1,
 						),
 					};
+					if (v_pk.v_value == null || v_pk.v_value === "" || v_pk.v_value === "[null]") {
+						v_pk.v_value = "";
+						v_pk.v_unknown = true;
+					}
 					v_pk_list.push(v_pk);
 				}
 
@@ -735,4 +765,8 @@ export function saveEditDataReturnRender(p_message, p_context) {
 	p_context.tab_tag.tab_loading_span.style.display = "none";
 	p_context.tab_tag.tab_check_span.style.display = "none";
 	p_context.tab_tag.bt_cancel.style.display = "none";
+
+	// Read them back: without its key the new row could not be edited or deleted
+	// any more. With errors other changes are still pending, so the grid stays.
+	if (v_filled_by_db && !v_has_error && v_connTabControl.selectedTab.tag.tabControl.selectedTab.tag === v_currTabTag) queryEditData();
 }

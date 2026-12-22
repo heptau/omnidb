@@ -132,6 +132,14 @@ func closeCursorLocked(c *queryCursor) {
 // locks) indefinitely.
 func closeCursorsForClient(clientID string) {
 	prefix := clientID + "|"
+	// First the runs that have no cursor yet: startCursor checks its context
+	// once more after publishing one, so none can slip in behind this.
+	queryCancels.Range(func(key, v any) bool {
+		if k, ok := key.(string); ok && strings.HasPrefix(k, prefix) {
+			v.(*cancelToken).cancel()
+		}
+		return true
+	})
 	var keys []string
 	queryCursors.Range(func(key, _ any) bool {
 		if k, ok := key.(string); ok && strings.HasPrefix(k, prefix) {
@@ -184,7 +192,9 @@ func startCursor(clientID, tabID string, db *sql.DB, sqlText string, autocommit 
 	key := cursorKey(clientID, tabID)
 	ctx, cancel := context.WithCancel(context.Background())
 	tok := &cancelToken{cancel: cancel}
-	queryCancels.Store(key, tok)
+	if prev, ok := queryCancels.Swap(key, tok); ok {
+		prev.(*cancelToken).cancel() // a run that started at the same moment
+	}
 	defer queryCancels.CompareAndDelete(key, tok)
 
 	var tx *sql.Tx
@@ -276,7 +286,23 @@ func startCursor(clientID, tabID string, db *sql.DB, sqlText string, autocommit 
 	}
 
 	c := &queryCursor{db: db, tx: tx, conn: conn, rows: rows, cols: cols, colTypes: colTypes, autocommit: autocommit, cancel: cancel}
-	queryCursors.Store(key, c)
+	if prev, ok := queryCursors.Swap(key, c); ok {
+		p := prev.(*queryCursor)
+		p.cancel()
+		p.mu.Lock()
+		closeCursorLocked(p)
+		p.mu.Unlock()
+	}
+	// Cancelled between the query's return and the line above: whoever did it
+	// found no cursor to close.
+	if err := ctx.Err(); err != nil {
+		if queryCursors.CompareAndDelete(key, c) {
+			c.mu.Lock()
+			closeCursorLocked(c)
+			c.mu.Unlock()
+		}
+		return nil, err
+	}
 	return c, nil
 }
 
@@ -325,9 +351,7 @@ func commitCursor(clientID, tabID string) (found bool, err error) {
 	if c.tx != nil {
 		err = c.tx.Commit()
 	}
-	if c.db != nil {
-		c.db.Close()
-	}
+	closeCursorLocked(c)
 	return true, err
 }
 
@@ -347,9 +371,7 @@ func rollbackCursor(clientID, tabID string) (found bool, err error) {
 	if c.tx != nil {
 		err = c.tx.Rollback()
 	}
-	if c.db != nil {
-		c.db.Close()
-	}
+	closeCursorLocked(c)
 	return true, err
 }
 
@@ -488,6 +510,8 @@ func formatSQLValue(v any) string {
 	case nil:
 		return ""
 	case []byte:
+		return string(x)
+	case sqlBinary:
 		return string(x)
 	case string:
 		return x

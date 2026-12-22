@@ -27,10 +27,6 @@ var loginAssets embed.FS
 // the URL the frontend actually navigates to.
 var appToken string
 
-// appTokenAlphabet matches omnidb-server.py's own generator exactly
-// (string.ascii_lowercase + string.digits).
-const appTokenAlphabet = "abcdefghijklmnopqrstuvwxyz0123456789"
-
 func isAppMode(args []string) bool {
 	for _, a := range args {
 		if a == "-A" || a == "--app" {

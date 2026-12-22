@@ -678,7 +678,7 @@ func handleRefreshMonitorUnits(upstream *url.URL, fallback http.Handler) http.Ha
 		}
 		lang := i18n.ResolveLanguage(who.Language, r.Header.Get("Accept-Language"))
 
-		db, _, ok := resolveNativeRequest(w, r, upstream, fallback, req.databaseIndex())
+		db, _, ok := resolveNativeRequest(w, r, upstream, fallback, req.databaseIndex(), req.tabID())
 		if !ok {
 			return
 		}
@@ -800,7 +800,7 @@ func handleTestMonitorScript(upstream *url.URL, fallback http.Handler) http.Hand
 			return
 		}
 
-		db, _, ok := resolveNativeRequest(w, r, upstream, fallback, req.databaseIndex())
+		db, _, ok := resolveNativeRequest(w, r, upstream, fallback, req.databaseIndex(), req.tabID())
 		if !ok {
 			return
 		}

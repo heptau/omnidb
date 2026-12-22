@@ -240,18 +240,26 @@ func firstWord(stmt string) string {
 }
 
 // executeScheduledSQL runs the statements of a schedule one after another and
-// describes what each did; it stops at the first one that fails.
+// describes what each did; it stops at the first one that fails. All of them
+// run on one connection: a pool may hand each statement a different one (and
+// pgx discards a connection returned with a transaction open), which would
+// break BEGIN ... COMMIT, SET and temporary tables.
 func executeScheduledSQL(ctx context.Context, db *sql.DB, readOnly bool, sqlText string) (string, error) {
 	if readOnly {
 		if err := checkReadOnlySQL(sqlText); err != nil {
 			return "", err
 		}
 	}
+	conn, err := db.Conn(ctx)
+	if err != nil {
+		return "", err
+	}
+	defer conn.Close()
 	var report []string
 	for i, stmt := range scriptStatements(sqlText) {
 		prefix := fmt.Sprintf("#%d ", i+1)
 		if rowReturningWords[firstWord(stmt)] {
-			rows, err := db.QueryContext(ctx, stmt)
+			rows, err := conn.QueryContext(ctx, stmt)
 			if err != nil {
 				return strings.Join(report, "\n"), fmt.Errorf("%sfailed: %w", prefix, err)
 			}
@@ -268,7 +276,7 @@ func executeScheduledSQL(ctx context.Context, db *sql.DB, readOnly bool, sqlText
 			report = append(report, fmt.Sprintf("%s%d rows, %d columns", prefix, count, len(cols)))
 			continue
 		}
-		res, err := db.ExecContext(ctx, stmt)
+		res, err := conn.ExecContext(ctx, stmt)
 		if err != nil {
 			return strings.Join(report, "\n"), fmt.Errorf("%sfailed: %w", prefix, err)
 		}

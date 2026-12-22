@@ -144,6 +144,7 @@
   "import.done": "{count} righe importate in {table}.",
   "import.nothing": "Associa almeno una colonna del file a una colonna della tabella.",
   "import.parse_error": "Impossibile leggere il file: {error}",
+  "import.not_utf8": "non è testo UTF-8. Convertilo in UTF-8 e riprova.",
   "history.title": "Cronologia locale",
   "history.button_title": "Cronologia locale di questo editor per questa connessione",
   "history.empty": "Nessuna cronologia ancora. Le versioni vengono salvate dopo una pausa di scrittura e quando l'editor perde il focus.",

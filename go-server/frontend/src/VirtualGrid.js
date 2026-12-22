@@ -679,6 +679,10 @@ export class VirtualGrid {
 
 		const rowIndex = this._displayOrder[display];
 		const currentValue = this._rows[rowIndex][colIndex];
+		if (typeof currentValue === "string" && /[\r\n]/.test(currentValue) && typeof this.options.omnidbEditMultiline === "function") {
+			this.options.omnidbEditMultiline.call(this, display, colIndex, currentValue);
+			return;
+		}
 
 		const input = document.createElement("input");
 		input.type = "text";
@@ -690,7 +694,7 @@ export class VirtualGrid {
 		input.focus();
 		input.select();
 
-		this._editingCell = { display, colIndex, input, oldValue: currentValue };
+		this._editingCell = { display, colIndex, input, oldValue: currentValue, shown: input.value };
 
 		input.addEventListener("blur", () => this._commitEdit());
 		input.addEventListener("keydown", (e) => {
@@ -709,14 +713,15 @@ export class VirtualGrid {
 		if (!editing) return;
 		this._editingCell = null;
 
-		const { display, colIndex, input, oldValue } = editing;
+		const { display, colIndex, input, oldValue, shown } = editing;
 		const newValue = input.value;
 		const rowIndex = this._displayOrder[display];
 
-		// Compare as text: the cell may hold null (the spare "+" row) or a
-		// number, while the input always yields a string -- a strict !== would
-		// turn a click-in/click-out into a change (a phantom pending insert).
-		if ((oldValue == null ? "" : String(oldValue)) !== newValue) {
+		// Compare with what the input showed at first: the cell may hold null
+		// (the spare "+" row) or a number, and the input drops line breaks --
+		// comparing with the cell would turn a click-in/click-out into a change
+		// (a phantom pending insert, or a flattened text).
+		if (shown !== newValue) {
 			if (typeof this.options.beforeChange === "function") {
 				this.options.beforeChange.call(this, [[display, colIndex, oldValue, newValue]], "edit");
 			}

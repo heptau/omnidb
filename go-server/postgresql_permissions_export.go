@@ -107,7 +107,7 @@ func buildPermissionsExport(db *sql.DB, info *ConnectionInfo, role string, opts 
 	var b strings.Builder
 	b.WriteString("-- OmniDB permissions export, " + time.Now().UTC().Format("2006-01-02 15:04 UTC") + "\n")
 	if len(names) == 1 {
-		b.WriteString("-- Role: " + quotePostgresIdentifierDoubleQuoted(names[0]) + "\n")
+		b.WriteString("-- Role: " + commentText(quotePostgresIdentifierDoubleQuoted(names[0])) + "\n")
 	} else {
 		b.WriteString("-- Scope: all roles except PostgreSQL's predefined pg_* ones\n")
 	}

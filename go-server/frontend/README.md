@@ -63,7 +63,7 @@ points in the page, not for code-splitting. `ajax_control.js` reads
 `login.html` is a different page that only ever needed three of these files and
 has no use for the workspace's 1.2 MB.
 
-Rollup cannot emit more than one IIFE bundle per build, so each has its own
+The bundler cannot emit more than one IIFE bundle per build, so each has its own
 thin config file and `npm run build` runs them in sequence. The shared options
 live in `vite.shared.js`. The first build in the sequence is the one that
 clears `dist/`.

@@ -18,11 +18,6 @@ type searchTablesRequest struct {
 	PQuery string `json:"p_query"`
 }
 
-type tableHit struct {
-	Schema string
-	Name   string
-}
-
 // searchSchemas lists the schemas to look in: every user schema on PostgreSQL
 // and SQL Server, the connection's own database on MySQL/MariaDB, its own user
 // on Oracle, and the single implicit one on SQLite and Firebird.
@@ -90,7 +85,7 @@ func handleSearchTables(upstream *url.URL, fallback http.Handler) http.HandlerFu
 			writeBadRequest(w)
 			return
 		}
-		db, info, ok := resolveNativeRequest(w, r, upstream, fallback, req.databaseIndex())
+		db, info, ok := resolveNativeRequest(w, r, upstream, fallback, req.databaseIndex(), req.tabID())
 		if !ok {
 			return
 		}

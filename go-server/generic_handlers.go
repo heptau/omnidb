@@ -16,7 +16,9 @@ import (
 // refresh_monitoring, ...) rather than once per engine. Falls back to
 // Django for any connection Go doesn't natively own (today that's just
 // "terminal" — every real DB engine is covered by nativeQueryTechnology).
-func resolveNativeRequest(w http.ResponseWriter, r *http.Request, upstream *url.URL, fallback http.Handler, databaseIndex string) (*sql.DB, *ConnectionInfo, bool) {
+// tabID is the requesting tab, whose switched database is honoured; pass ""
+// for a connection that is not the tab's own.
+func resolveNativeRequest(w http.ResponseWriter, r *http.Request, upstream *url.URL, fallback http.Handler, databaseIndex, tabID string) (*sql.DB, *ConnectionInfo, bool) {
 	cookie := r.Header.Get("Cookie")
 	who, err := resolveIdentity(upstream, cookie)
 	if err != nil || !who.Authenticated {
@@ -30,6 +32,7 @@ func resolveNativeRequest(w http.ResponseWriter, r *http.Request, upstream *url.
 		return nil, nil, false
 	}
 	applyRememberedPassword(r, databaseIndex, info)
+	applyActiveDatabaseOverride(r, tabID, info)
 
 	db, err := openNativeQueryTarget(info)
 	if err != nil {
@@ -61,7 +64,7 @@ func handleStartEditData(upstream *url.URL, fallback http.Handler) http.HandlerF
 			writeBadRequest(w)
 			return
 		}
-		db, info, ok := resolveNativeRequest(w, r, upstream, fallback, reqBody.databaseIndex())
+		db, info, ok := resolveNativeRequest(w, r, upstream, fallback, reqBody.databaseIndex(), reqBody.tabID())
 		if !ok {
 			return
 		}
@@ -167,7 +170,7 @@ func handleRefreshMonitoring(upstream *url.URL, fallback http.Handler) http.Hand
 			writeBadRequest(w)
 			return
 		}
-		db, _, ok := resolveNativeRequest(w, r, upstream, fallback, reqBody.databaseIndex())
+		db, _, ok := resolveNativeRequest(w, r, upstream, fallback, reqBody.databaseIndex(), reqBody.tabID())
 		if !ok {
 			return
 		}
@@ -243,7 +246,7 @@ func handleGetCompletionsTable(upstream *url.URL, fallback http.Handler) http.Ha
 			writeBadRequest(w)
 			return
 		}
-		db, info, ok := resolveNativeRequest(w, r, upstream, fallback, reqBody.databaseIndex())
+		db, info, ok := resolveNativeRequest(w, r, upstream, fallback, reqBody.databaseIndex(), reqBody.tabID())
 		if !ok {
 			return
 		}
@@ -283,7 +286,7 @@ func handleGetCompletions(upstream *url.URL, fallback http.Handler) http.Handler
 			writeBadRequest(w)
 			return
 		}
-		db, _, ok := resolveNativeRequest(w, r, upstream, fallback, reqBody.databaseIndex())
+		db, _, ok := resolveNativeRequest(w, r, upstream, fallback, reqBody.databaseIndex(), reqBody.tabID())
 		if !ok {
 			return
 		}

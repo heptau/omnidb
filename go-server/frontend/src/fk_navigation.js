@@ -11,6 +11,8 @@ Portions Copyright (c) 2025-2026, Zbyněk Vanžura
 /// the row it points at. Pure helpers; edit_data.js does the DOM and requests.
 /// </summary>
 
+import { sqlStringPrefix } from "./sql_text.js";
+
 /**
  * @typedef {{ columns: string[], r_schema: string, r_table: string, r_columns: string[], r_columns_sql: string[] }} EditDataFK
  * @typedef {{ v_column: string, v_type: string }} EditDataColumn
@@ -41,7 +43,7 @@ function literal(value, type, technology) {
 	if (type && NUMERIC_TYPE.test(type) && /^-?\d+(\.\d+)?([eE][-+]?\d+)?$/.test(text.trim())) return text.trim();
 	let escaped = text;
 	if (technology === "mysql" || technology === "mariadb") escaped = escaped.replace(/\\/g, "\\\\");
-	return "'" + escaped.replace(/'/g, "''") + "'";
+	return sqlStringPrefix(text, technology) + "'" + escaped.replace(/'/g, "''") + "'";
 }
 
 /**

@@ -14,6 +14,7 @@ Portions Copyright (c) 2025-2026, Zbyněk Vanžura
 
 import { execAjax } from "./ajax_control_bridge.js";
 import { t } from "./i18n.js";
+import { readTextFile } from "./text_file.js";
 import { buildImportPayload, detectDelimiter, parseCSV, parseJSONRows, suggestMapping } from "./import_parse.js";
 import { setMessageModalTitle, showAlert, showConfirm } from "./notification_control.js";
 
@@ -212,8 +213,17 @@ function openWizard(p_table, p_schema, p_columns) {
 		const file = fileInput.files && fileInput.files[0];
 		if (!file) return;
 		fileName = file.name;
-		fileText = await file.text();
 		mapping = [];
+		parsed = null;
+		try {
+			fileText = await readTextFile(file);
+		} catch (e) {
+			fileText = "";
+			table.innerHTML = "";
+			status.classList.add("text-danger");
+			status.textContent = t("import.parse_error", { error: e instanceof Error ? e.message : String(e) });
+			return;
+		}
 		render();
 	});
 	delimiterSelect.addEventListener("change", () => {

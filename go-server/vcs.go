@@ -229,6 +229,47 @@ func importSnippetFiles(db *sql.DB, userID int64, files []vcsrepo.File) (vcsImpo
 // dedupeSuffix matches the " (n)" uniquePath adds to a repeated file name.
 var dedupeSuffix = regexp.MustCompile(`^(.*) \((\d+)\)$`)
 
+// inDedupeOrder sorts files so that "x.json" comes before "x (2).json" and
+// "x (3).json", the order uniquePath numbered them in. (By path, " (2)" sorts
+// first.) Same-named definitions are then matched one to one: each file takes
+// the first definition of its name, by id, that no earlier file took.
+func inDedupeOrder(files []vcsrepo.File) []vcsrepo.File {
+	ordinal := func(f vcsrepo.File) int {
+		if m := dedupeSuffix.FindStringSubmatch(strings.TrimSuffix(f.Path, fileExt(f.Path))); m != nil {
+			if n, err := strconv.Atoi(m[2]); err == nil {
+				return n
+			}
+		}
+		return 1
+	}
+	out := append([]vcsrepo.File(nil), files...)
+	sort.SliceStable(out, func(i, j int) bool { return ordinal(out[i]) < ordinal(out[j]) })
+	return out
+}
+
+// firstUntaken returns the first id query lists that is not in taken yet, or
+// sql.ErrNoRows.
+func firstUntaken(db *sql.DB, taken map[int64]bool, query string, args ...any) (int64, error) {
+	rows, err := db.Query(query, args...)
+	if err != nil {
+		return 0, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var id int64
+		if err := rows.Scan(&id); err != nil {
+			return 0, err
+		}
+		if !taken[id] {
+			return id, nil
+		}
+	}
+	if err := rows.Err(); err != nil {
+		return 0, err
+	}
+	return 0, sql.ErrNoRows
+}
+
 func fileExt(path string) string {
 	if i := strings.LastIndex(path, "."); i > strings.LastIndex(path, "/") {
 		return path[i:]
@@ -285,7 +326,8 @@ func exportMonitoringFiles(db *sql.DB, userID int64) ([]vcsrepo.File, error) {
 
 func importMonitoringFiles(db *sql.DB, userID int64, files []vcsrepo.File) (vcsImportResult, error) {
 	var res vcsImportResult
-	for _, f := range files {
+	taken := map[int64]bool{}
+	for _, f := range inDedupeOrder(files) {
 		tech, _, ok := strings.Cut(f.Path, "/")
 		var m monitoringFile
 		if !ok || !strings.EqualFold(fileExt(f.Path), ".json") || json.Unmarshal([]byte(f.Text), &m) != nil || strings.TrimSpace(m.Title) == "" {
@@ -296,17 +338,22 @@ func importMonitoringFiles(db *sql.DB, userID int64, files []vcsrepo.File) (vcsI
 			res.Skipped++
 			continue
 		}
-		var id int64
 		var cur monitoringFile
-		err := db.QueryRow(`select u.id, u.type, u.interval, u.script_chart, u.script_data
+		id, err := firstUntaken(db, taken, `select u.id
 			from OmniDB_app_monunits u join OmniDB_app_technology t on t.id = u.technology_id
-			where u.user_id = ? and t.name = ? and u.title = ? order by u.id limit 1`, userID, tech, m.Title).
-			Scan(&id, &cur.Type, &cur.Interval, &cur.ScriptChart, &cur.ScriptData)
+			where u.user_id = ? and t.name = ? and u.title = ? order by u.id`, userID, tech, m.Title)
+		if err == nil {
+			taken[id] = true
+			err = db.QueryRow(`select type, interval, script_chart, script_data from OmniDB_app_monunits where id = ?`, id).
+				Scan(&cur.Type, &cur.Interval, &cur.ScriptChart, &cur.ScriptData)
+		}
 		switch {
 		case err == sql.ErrNoRows:
-			if _, err := saveCustomMonitorUnit(db, userID, nil, tech, m.Title, m.Type, m.Interval, m.ScriptChart, m.ScriptData); err != nil {
+			newID, err := saveCustomMonitorUnit(db, userID, nil, tech, m.Title, m.Type, m.Interval, m.ScriptChart, m.ScriptData)
+			if err != nil {
 				return res, err
 			}
+			taken[newID] = true
 			res.Created++
 		case err != nil:
 			return res, err
@@ -356,7 +403,8 @@ func exportScheduleFiles(db *sql.DB, userID int64) ([]vcsrepo.File, error) {
 // database unattended -- review it, then resume it.
 func importScheduleFiles(db *sql.DB, userID int64, files []vcsrepo.File) (vcsImportResult, error) {
 	var res vcsImportResult
-	for _, f := range files {
+	taken := map[int64]bool{}
+	for _, f := range inDedupeOrder(files) {
 		alias, _, ok := strings.Cut(f.Path, "/")
 		var s scheduleFile
 		if !ok || !strings.EqualFold(fileExt(f.Path), ".json") || json.Unmarshal([]byte(f.Text), &s) != nil ||
@@ -370,11 +418,14 @@ func importScheduleFiles(db *sql.DB, userID int64, files []vcsrepo.File) (vcsImp
 			res.Skipped++
 			continue
 		}
-		var id int64
 		var curSQL string
 		var curInterval int
-		err := db.QueryRow(`select id, sql, interval_minutes from OmniDB_app_schedule where user_id = ? and connection_id = ? and name = ? order by id limit 1`,
-			userID, connID, s.Name).Scan(&id, &curSQL, &curInterval)
+		id, err := firstUntaken(db, taken, `select id from OmniDB_app_schedule where user_id = ? and connection_id = ? and name = ? order by id`,
+			userID, connID, s.Name)
+		if err == nil {
+			taken[id] = true
+			err = db.QueryRow(`select sql, interval_minutes from OmniDB_app_schedule where id = ?`, id).Scan(&curSQL, &curInterval)
+		}
 		switch {
 		case err == sql.ErrNoRows:
 			newID, err := addSchedule(db, userID, connID, s.Name, s.SQL, s.Interval, time.Now())
@@ -385,6 +436,7 @@ func importScheduleFiles(db *sql.DB, userID int64, files []vcsrepo.File) (vcsImp
 			if _, err := db.Exec(`update OmniDB_app_schedule set enabled = 0 where id = ?`, newID); err != nil {
 				return res, err
 			}
+			taken[newID] = true
 			res.Created++
 		case err != nil:
 			return res, err
